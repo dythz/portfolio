@@ -253,7 +253,7 @@ function instagram() {
   igc.dataset.cur = 'Drag';
   const N = PROJECTS.length, reps = Math.max(1, Math.ceil(18 / N)), M = N * reps, step = 360 / M;
   const items = Array.from({ length: M }, (_, j) => PROJECTS[j % N]);
-  ring.innerHTML = items.map((p, j) => `<a style="--i:${j}" href="${esc(p.post || IG.profile)}" target="_blank" rel="noopener" draggable="false" aria-label="${esc(p.title)} on Instagram"${j >= N ? ' aria-hidden="true"' : ''}><div class="post"><div class="ph"><span class="av">${logo()}</span><b>${esc(IG.handle)}</b></div><div class="im">${poster(p)}</div><div class="pa">${ICON.heart}${ICON.com}${ICON.send}<span style="flex:1"></span>${ICON.save}</div><div class="cap"><b>${esc(IG.handle)}</b> ${esc(p.title)}, ${esc(p.services)}</div></div></a>`).join('');
+  ring.innerHTML = items.map((p, j) => `<a style="--i:${j}" href="${esc(p.post || IG.profile)}" target="_blank" rel="noopener" draggable="false" aria-label="${esc(p.title)} on Instagram"${j >= N ? ' aria-hidden="true"' : ''}><div class="post"><div class="im">${poster(p)}</div><div class="cap"><span>${esc(p.services)}</span><span class="yr">${esc(p.year || '')}</span></div></div></a>`).join('');
   dots.innerHTML = PROJECTS.map(() => '<i></i>').join('');
   const cards = $$('a', ring), dl = $$('i', dots);
   let R = 600, off = 0, vel = 0, drag = false, lx = 0, dist = 0, target = null, rot = 0, front = -1, spd = 9, hov = false, idle = 0;
@@ -356,13 +356,9 @@ function pricing() {
   if (RM) lvl.setAttribute('y', y - size - 70);
   watch(ink, () => tween(2200, p => lvl.setAttribute('y', lerp(y + 40, y - size - 70, eio(p)))));
   // tiers
-  $('.tiers', sec).innerHTML = P.packages.map(k => `<article class="tier ${k.highlight ? 'mid' : ''}"><h3>${esc(k.name)}</h3><div class="price">${k.price ? esc(k.price) : '$ —'}<small>${esc(P.currency)}</small> ${k.price ? '' : tag('Price coming')}</div><ul>${k.includes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${igLink('Get it on Instagram', `Hi! I want the ${k.name} package for my music video.`)}</article>`).join('');
-  $('.rules', sec).innerHTML = P.rules.map(r => `<span>${r}</span>`).join('');
+  $('.tiers', sec).innerHTML = P.packages.map(k => `<article class="tier${k.highlight ? ' mid' : ''}"><h3>${esc(k.name)}</h3><p class="inc">${k.includes.map(esc).join(', ')}</p><div class="price">${k.price ? esc(k.price) : '$&thinsp;—'}<small>${k.price ? esc(P.currency) : 'Price soon'}</small></div>${igLink('Book on Instagram', `Hi! I want the ${k.name} package for my music video.`)}</article>`).join('');
+  $('.rules', sec).innerHTML = P.rules.map((r, i) => i ? r.replace(/^([A-Z])/, c => c.toLowerCase()) : r).join(', ') + '.';
   if (!P.packages.some(k => k.price)) $('#price-note').innerHTML = tag('Package names and prices are examples');
-  if (!RM && matchMedia('(hover:hover)').matches) $$('.tier', sec).forEach(t => {
-    t.addEventListener('pointermove', e => { const r = t.getBoundingClientRect(); t.style.transform = `rotateX(${((e.clientY - r.top) / r.height - .5) * -7}deg) rotateY(${((e.clientX - r.left) / r.width - .5) * 9}deg)`; });
-    t.addEventListener('pointerleave', () => t.style.transform = '');
-  });
 }
 
 /* ---------- tools + about: pinned scroll ---------- */
