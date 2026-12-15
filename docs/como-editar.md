@@ -1,15 +1,16 @@
 # Como editar o site
 
-Tudo que muda no site fica em um arquivo só: `assets/js/content.js`.
+Os projetos ficam em `meus-projetos.js`, na pasta principal do site. O resto (textos da página, preços, sobre) fica em `assets/js/content.js`.
 
-## Projeto novo
-1. Copie um bloco de `projects` e cole **no topo da lista**. O primeiro da lista é sempre o mais recente e ganha o selo New.
-2. Preencha `title`, `artist`, `year`, `services`.
-3. `video`: cole o link de compartilhamento do Dropbox do clipe final (o site troca `?dl=0` por `?raw=1` sozinho). Para o menu de qualidade, suba versões do mesmo clipe e escreva `video: { '4K': 'link', '1080p': 'link', '720p': 'link' }`. No celular o player começa na versão mais leve a partir de 720p.
-4. `before` (opcional): link do mesmo clipe sem VFX. Liga o botão No VFX / With VFX no player.
-5. `thumb`: link de uma imagem de capa. Sem ela, o site desenha uma capa provisória.
-6. `post`: link do post no Instagram.
-7. `story`: os três textos da página do projeto (The brief, What I did, The result).
+## Projetos
+Abra `meus-projetos.js` no Bloco de Notas ou no VS Code. As instruções estão no topo do arquivo. Em resumo:
+1. Cada projeto começa com `=== nome` (letras minúsculas, números e hífen). A ordem do arquivo é a ordem do site: o primeiro é o mais novo e ganha o selo New.
+2. Mude o que vem depois dos dois-pontos: `title`, `artist`, `year`, `type`, `video`, `no vfx`, `cover`, `post`.
+3. Escreva os textos embaixo de `[The brief]`, `[What I did]` e `[The result]`. Pode ter vários parágrafos, com uma linha em branco entre eles.
+4. O que ficar vazio não aparece no site.
+5. Para o menu de qualidade do vídeo, troque `video:` por uma linha para cada versão: `video 4K:`, `video 1080p:`, `video 720p:`.
+6. Não use o acento grave (a tecla do lado do 1).
+7. Salve e atualize a página (F5).
 
 ## Antes e depois
 Em `beforeAfter`, escolha os 3 projetos (`project` é o `id`) e coloque os links de uma imagem do mesmo quadro sem VFX (`beforeImg`) e com VFX (`afterImg`).

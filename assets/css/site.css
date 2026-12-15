@@ -744,3 +744,9 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .pl .ctl .qm button[aria-checked="true"]{color:var(--yellow)}
 .pl .qm i{font-style:normal}
 .pl .qm small{display:block;padding:6px 12px 4px;font:500 11px var(--ui);color:#f2e8cf8c}
+
+/* project write-ups: real paragraphs; with none, the side buttons take the row */
+.story dd p{margin:0 0 .7em}
+.story dd p:last-child{margin-bottom:0}
+.info.nostory .story{display:none}
+@media(min-width:860px){.proj .info.nostory{grid-template-columns:1fr}}

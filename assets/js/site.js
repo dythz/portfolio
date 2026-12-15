@@ -32,7 +32,44 @@ const ICON = {
   save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
   ig: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'
 };
-const PROJECTS = S.projects.filter(p => p && p.title);
+/* Projects come from meus-projetos.js (plain text the owner edits); content.js is the fallback
+   and still lends each project its stand-in poster. */
+const fromText = txt => {
+  const KEY = { title: 'title', 'título': 'title', titulo: 'title', artist: 'artist', artista: 'artist', year: 'year', ano: 'year',
+    type: 'services', tipo: 'services', services: 'services', video: 'video', 'vídeo': 'video', 'no vfx': 'before', 'sem vfx': 'before', before: 'before',
+    cover: 'thumb', capa: 'thumb', thumb: 'thumb', post: 'post' };
+  const SEC = { 'the brief': 'brief', brief: 'brief', briefing: 'brief', 'what i did': 'did', 'o que eu fiz': 'did', 'the result': 'result', result: 'result', resultado: 'result' };
+  const slug = t => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const out = [];
+  String(txt).replace(/\r/g, '').split(/^===/m).slice(1).forEach(blk => {
+    const lines = blk.split('\n'), p = { id: slug(lines.shift()), story: {} };
+    let sec = '', vids = {};
+    lines.forEach(l => {
+      const h = /^\s*\[([^\]]+)\]\s*$/.exec(l);
+      if (h) { sec = SEC[h[1].trim().toLowerCase()] || ''; if (sec) p.story[sec] = ''; return; }
+      if (sec) { p.story[sec] += l + '\n'; return; }
+      const m = /^\s*([^:]+?)\s*:\s*(.*)$/.exec(l); if (!m) return;
+      const k = m[1].trim().toLowerCase(), v = m[2].trim();
+      const vq = /^v[ií]deo\s+(\S+)$/.exec(k);
+      if (vq) { if (v) vids[vq[1].toUpperCase().replace(/P$/, 'p')] = v; return; }
+      if (KEY[k]) p[KEY[k]] = v;
+    });
+    Object.keys(p.story).forEach(k => p.story[k] = p.story[k].trim());
+    if (Object.keys(vids).length) p.video = p.video ? Object.assign({ [(p.video && 'Original')]: p.video }, vids) : vids;
+    if (!p.id) p.id = slug(p.title);
+    if (!p.title || !p.id) return;
+    const base = (S.projects || []).find(b => b && b.id === p.id) || {};
+    out.push(Object.assign({ poster: base.poster || { material: 'chrome', scene: 'night' } }, base, p));
+  });
+  return out;
+};
+let fromFile = [];
+try { if (typeof window.PROJETOS === 'string') fromFile = fromText(window.PROJETOS); } catch (e) { fromFile = []; }
+const PROJECTS = (fromFile.length ? fromFile : S.projects).filter(p => p && p.title);
+S.projects = PROJECTS;
+/* a write-up: paragraphs split by a blank line */
+const paras = v => String(v || '').trim().split(/\n\s*\n/).filter(Boolean).map(x => `<p>${esc(x.trim()).replace(/\n/g, '<br>')}</p>`).join('');
+const storyDL = s => { s = s || {}; const r = [['The brief', s.brief], ['What I did', s.did], ['The result', s.result]].filter(x => x[1]); return r.length ? `<dl>${r.map(([k, v]) => `<dt>${k}</dt><dd>${paras(v)}</dd>`).join('')}</dl>` : ''; };
 const byId = id => PROJECTS.find(p => p.id === id);
 
 /* ---------- helpers ---------- */
@@ -385,8 +422,7 @@ function beforeAfter() {
   const host = $('#bas');
   const story = p => {
     const s = p.story || {};
-    const row = (k, v) => `<dt>${k}</dt><dd>${v ? esc(v) : tag('Write-up coming')}</dd>`;
-    return `<div class="story"><h3>${esc(p.title)}</h3><dl>${row('The brief', s.brief)}${row('What I did', s.did)}${row('The result', s.result)}</dl></div>`;
+    return `<div class="story"><h3>${esc(p.title)}</h3>${storyDL(s)}</div>`;
   };
   host.innerHTML = S.beforeAfter.map(cfg => { const p = byId(cfg.project); return p ? `<div class="bapair">${baHTML(p, cfg)}${story(p)}</div>` : ''; }).join('');
   $$('.ba', host).forEach(wireBA);
@@ -597,14 +633,13 @@ function openProject(id, from) {
   current = p;
   const i = PROJECTS.indexOf(p), prev = PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length], next = PROJECTS[(i + 1) % PROJECTS.length];
   const s = p.story || {}, ba = S.beforeAfter.find(b => b.project === p.id);
-  const row = (k, v) => `<dt>${k}</dt><dd>${v ? esc(v) : tag('Write-up coming')}</dd>`;
   box.innerHTML = `
     <div class="ptitle"><div><p class="kicker">${i === 0 ? 'Newest project' : 'Project'}</p><h2 class="H2" id="proj-title">${esc(p.title)}</h2></div>
-      <div class="meta">${p.artist ? esc(p.artist) : tag('Artist')} · ${esc(p.services)} · ${p.year ? esc(p.year) : tag('Year')}</div></div>
+      <div class="meta">${esc([p.artist, p.services, p.year].filter(Boolean).join(' · '))}</div></div>
     <div class="player"></div>
-    <div class="info"><div class="story"><dl>${row('The brief', s.brief)}${row('What I did', s.did)}${row('The result', s.result)}</dl></div>
+    <div class="info${storyDL(s) ? '' : ' nostory'}"><div class="story">${storyDL(s)}</div>
       <div class="side"><a class="cta red" href="${esc(IG.dm)}" target="_blank" rel="noopener" data-msg="Hi! I saw ${esc(p.title)} on your site and I want VFX for my music video."><span>DM “VFX” on Instagram</span><i>↗</i></a>
-      ${p.post ? `<a class="ghost" href="${esc(p.post)}" target="_blank" rel="noopener">See the post <i>↗</i></a>` : `<a class="ghost" href="${esc(IG.profile)}" target="_blank" rel="noopener">See it on Instagram <i>↗</i></a> ${tag('Post link coming')}`}</div></div>
+      ${p.post ? `<a class="ghost" href="${esc(p.post)}" target="_blank" rel="noopener">See the post <i>↗</i></a>` : `<a class="ghost" href="${esc(IG.profile)}" target="_blank" rel="noopener">See it on Instagram <i>↗</i></a>`}</div></div>
     ${ba ? `<div class="baone"><p class="kicker">No VFX → With VFX</p>${baHTML(p, ba)}</div>` : ''}
     <div class="nextp"><button type="button" data-id="${esc(prev.id)}">← ${esc(prev.title)}</button><button type="button" data-id="${esc(next.id)}">${esc(next.title)} →</button></div>`;
   curPlayer = player($('.player', box), p);
