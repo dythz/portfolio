@@ -17,7 +17,7 @@
   --soft:#14201aa6;
   --r:22px;
   /* fonts */
-  --head:'Archivo','Arial Narrow',Impact,sans-serif; /* used condensed + heavy, close to the Helvetica Now look of the Ugly Cash reference */
+  --head:'Big Shoulders Display','Arial Narrow',Impact,sans-serif; /* tall condensed display (OFL, Google Fonts): free stand-in for the Confidence look */
   --body:'Inter',system-ui,sans-serif;
   --ui:'Inter Tight','Inter',system-ui,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1);

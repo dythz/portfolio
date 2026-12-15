@@ -469,7 +469,7 @@ function drawClip(ctx, w, h, t, p, vfx) {
   ctx.beginPath(); ctx.arc(cx + Math.sin(t * 1.3 + .4) * 4, h * .5, h * .11, 0, 7); ctx.fill();
   if (vfx && t > .8) {
     const k = ease(clamp((t - .8) / .9, 0, 1)), fs = Math.min(h * .27, w * .9 / Math.max(3, p.title.length * .5)) * (.75 + .25 * k);
-    ctx.save(); ctx.globalAlpha = k; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `800 ${fs}px Archivo, Impact, sans-serif`;
+    ctx.save(); ctx.globalAlpha = k; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `800 ${fs}px "Big Shoulders Display", Impact, sans-serif`;
     const ty = h * .42 - (1 - k) * 30, T = p.title.toUpperCase();
     for (let i = 10; i >= 1; i--) { ctx.fillStyle = `rgba(0,0,0,${.12 + i * .03})`; ctx.fillText(T, w / 2 + i * .7, ty + i); }
     const mg = ctx.createLinearGradient(0, ty - fs / 2, 0, ty + fs / 2); mg.addColorStop(0, m[0]); mg.addColorStop(.5, m[1]); mg.addColorStop(.55, m[2]); mg.addColorStop(1, m[0]);
