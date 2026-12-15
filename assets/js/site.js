@@ -548,7 +548,9 @@ function player(host, p) {
     const list = QS.length > 1 ? QS : [QS[0]];
     qm.innerHTML = list.map(k => `<button type="button" role="menuitemradio" aria-checked="${k === q}" data-q="${esc(k)}"><span>${esc(k || qlabel())}</span>${k === q ? '<i aria-hidden="true">✓</i>' : ''}</button>`).join('') + (QS.length > 1 ? '' : '<small>One version for now</small>');
   };
-  const qopen = on => { if (!qm) return; qm.hidden = !on; qb.setAttribute('aria-expanded', on); if (on) { qmenu(); const b = $('[aria-checked="true"]', qm); if (b) b.focus(); } };
+  // while the menu is open, a press anywhere outside it (title, text, backdrop) closes it, not only one on the player
+  const qout = e => { if (!e.target.closest('.qual')) qopen(false); };
+  const qopen = on => { if (!qm) return; qm.hidden = !on; qb.setAttribute('aria-expanded', on); document[on ? 'addEventListener' : 'removeEventListener']('pointerdown', qout, true); if (on) { qmenu(); const b = $('[aria-checked="true"]', qm); if (b) b.focus(); } };
   const setQ = k => {
     if (k === q || !(k in SRC)) { qopen(false); return; }
     const t = v.currentTime, was = !v.paused; q = k; qopen(false);
