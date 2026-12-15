@@ -65,7 +65,7 @@ with vfx: assets/projects/memorized/ba3-after.jpg
 caption: Here I worked on the lighting for the TV. I created it with Nano Banana Pro and then tracked it into the scene.
 
 [Image]
-file: assets/projects/memorized/img1.jpg
+file: assets/projects/memorized/img1.gif
 size: medium
 caption: Fire effect
 
@@ -127,7 +127,7 @@ with vfx: assets/projects/highhoe/ba1-after.jpg
 caption: I added a 3D gun using Blender.
 
 [Image]
-file: assets/projects/highhoe/img1.jpg
+file: assets/projects/highhoe/img1.gif
 size: full
 caption: I tracked the scene and added a lightning bolt in the sky.
 
@@ -146,7 +146,7 @@ post: https://www.instagram.com/p/DeP27SAiWk8/
 Ducking Investigation: a 3-day project with director frogeyevisuals and two artists I've been working with for 3 years. This project redefined my editing style and gave me the chance to pull from a lot of references. I used Blender, Higgsfield, After Effects and SynthEyes.
 
 [Image]
-file: assets/projects/ducking-investigation/img1.jpg
+file: assets/projects/ducking-investigation/img1.gif
 size: full
 caption: 
 
@@ -165,7 +165,7 @@ post: https://www.instagram.com/p/DcmSjSICQ_e/
 Top Dog: a 2-day project with director frogeyevisuals. I went for a style built on freeze frames and mask effects, using SynthEyes, Blender and After Effects. It turned out to be one of my most successful posts.
 
 [Image]
-file: assets/projects/top-dog/img1.jpg
+file: assets/projects/top-dog/img1.gif
 size: full
 caption: I created an effect with Tracery and added a Tesla to the project.
 
@@ -194,7 +194,7 @@ with vfx: assets/projects/why-sneeze/ba2-after.jpg
 caption: I added the 3D guns using Blender and SynthEyes, and did the compositing in After Effects.
 
 [Image]
-file: assets/ig/why-sneeze-3.gif
+file: assets/projects/why-sneeze/img1.gif
 size: full
 caption: For the fire scene I used Kling 4.0, but the result looked off. So I composited the AI shot with the real footage, then added lens dirt and a grade to tie it together.
 
