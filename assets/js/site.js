@@ -871,8 +871,10 @@ function openProject(id, from) {
       <div class="meta">${esc([p.artist, p.services, p.year].filter(Boolean).join(' · '))}</div></div>
     <div class="player"></div>
     <div class="info${storyDL(s) ? '' : ' nostory'}"><div class="story">${storyDL(s)}</div>
-      <div class="side"><a class="cta red" href="${esc(IG.dm)}" target="_blank" rel="noopener" data-msg="Hi! I saw ${esc(p.title)} on your site and I want VFX for my music video."><span>DM “VFX” on Instagram</span><i>↗</i></a>
-      ${p.post ? `<a class="ghost" href="${esc(p.post)}" target="_blank" rel="noopener">See the post <i>↗</i></a>` : `<a class="ghost" href="${esc(IG.profile)}" target="_blank" rel="noopener">See it on Instagram <i>↗</i></a>`}</div></div>
+      <aside class="side"><dl class="credits">${[['Artist', p.artist], ['Year', p.year]].filter(x => x[1]).map(x => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}${p.services ? `<div><dt>Work</dt><dd class="chips">${String(p.services).split(/\s*[·,|]\s*/).filter(Boolean).map(w => `<span>${esc(w)}</span>`).join('')}</dd></div>` : ''}</dl>
+      <p class="ask">Want something like this in your video?</p>
+      <a class="cta red" href="${esc(IG.dm)}" target="_blank" rel="noopener" data-msg="Hi Dythz! I saw ${esc(p.title)} on your site and I want VFX like this for my music video."><span>DM me on Instagram</span><i>↗</i></a>
+      ${p.post ? `<a class="ghost" href="${esc(p.post)}" target="_blank" rel="noopener">See the post <i>↗</i></a>` : `<a class="ghost" href="${esc(IG.profile)}" target="_blank" rel="noopener">See it on Instagram <i>↗</i></a>`}</aside></div>
     <div class="xblocks">${blocksHTML(p, ba)}</div>
     <div class="nextp"><button type="button" data-id="${esc(prev.id)}">← ${esc(prev.title)}</button><button type="button" data-id="${esc(next.id)}">${esc(next.title)} →</button></div>`;
   curPlayer = player($('.player', box), p);

@@ -1023,3 +1023,20 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .tier.mid::before{content:'';position:absolute;inset:-5px;border-radius:25px;padding:5px;background:repeating-linear-gradient(45deg,#BC4749 0 12px,#fff 12px 24px);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .foot .hol{color:#F2C14E}
 .dmsheet .dmcard{border-top:6px solid transparent;background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(45deg,#BC4749 0 10px,#fff 10px 20px) border-box}
+
+/* ---------- project page: the text and the side card under the video ---------- */
+.proj .info{gap:clamp(24px,4vw,56px);align-items:start;margin-top:40px}
+.proj .story p{font-size:clamp(17px,1.45vw,20px);line-height:1.62;color:#14201ad0;letter-spacing:-.02em}
+.proj .side{background:#F4F7F0;border:1px solid #1e35241a;border-radius:26px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:12px;align-items:stretch;box-shadow:0 18px 44px #1e35240f}
+.proj .side .credits{margin:0 0 4px;display:grid;gap:0;font:inherit}
+.proj .side .credits div{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid #1e352414}
+.proj .side .credits div:first-child{padding-top:0}
+.proj .side dt{font:600 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.proj .side dd{margin:0;font:600 15px var(--ui);letter-spacing:-.02em;color:var(--text)}
+.proj .side dd.chips{display:flex;flex-wrap:wrap;gap:6px}
+.proj .side dd.chips span{font:600 12px var(--ui);letter-spacing:0;text-transform:uppercase;padding:5px 9px;border-radius:99px;background:#fff;border:1px solid #1e35241f}
+.proj .side .ask{margin:6px 0 2px;font:700 clamp(18px,1.6vw,21px)/1.15 var(--ui);letter-spacing:-.035em}
+.proj .side .cta,.proj .side .ghost{width:100%;justify-content:space-between}
+.proj .info:not(.nostory) .story::before{content:"About the project";display:block;font:600 13px var(--ui);letter-spacing:-.01em;color:var(--brick);margin-bottom:12px}
+.proj .story>p:first-of-type,.proj .story .story1>p:first-child,.proj .story>dl>dd:first-of-type p:first-child{font-size:clamp(20px,2vw,26px);line-height:1.42;letter-spacing:-.035em;color:var(--text);font-weight:500}
+@media(min-width:860px){.proj .story{position:sticky;top:110px;padding-top:6px}}
