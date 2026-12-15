@@ -101,7 +101,7 @@ function nav() {
   const spy = () => {
     const y = innerHeight * .4; let cur = null;
     secs.forEach((s, i) => { const r = s.getBoundingClientRect(); if (r.top < y && r.bottom > y) cur = links[i]; });
-    links.forEach(a => a.classList.toggle('on', a === cur)); place();
+    links.forEach(a => { a.classList.toggle('on', a === cur); if (a === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); place();
   };
   addEventListener('scroll', spy, { passive: true }); onResize(tabs, place); spy();
 
@@ -324,7 +324,7 @@ function about() {
   const T = S.tools, FX = S.effects;
   pin.insertAdjacentHTML('beforeend', T.map(t => `<div class="tile" style="background:${esc(t.color)}" role="img" aria-label="${esc(t.name)}">${esc(t.short)}<span>${esc(t.name)}</span></div>`).join(''));
   const A = S.about;
-  $('.photo', me).innerHTML = A.photo ? `<img src="${esc(A.photo)}" alt="Dythz">` : `<span>${tag('Your photo')}</span>`;
+  $('.photo', me).innerHTML = A.photo ? `<img src="${esc(A.photo)}" alt="Dythz">` : `<span>${tag('Your photo') || 'Dythz'}</span>`;
   $('.txt', me).innerHTML = `<h2 class="H2">${esc(A.title)}</h2>` + A.text.map(p => p ? `<p>${esc(p)}</p>` : `<p>${tag('More about you, we fill this in together')}</p>`).join('') + (S.toolsAreExample ? `<p>${tag('Tools list is an example')}</p>` : '');
   const tiles = $$('.tile', pin), n = tiles.length;
   const sc = tiles.map((_, i) => (i / n) * Math.PI * 2 + .4);
