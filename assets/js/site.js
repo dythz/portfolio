@@ -650,7 +650,8 @@ function openProject(id, from) {
   document.documentElement.classList.add('lock');
   dlg.scrollTop = 0;
   if (location.hash !== '#' + p.id) history.replaceState(null, '', '#' + p.id);
-  setTimeout(() => $('.x', dlg).focus({ preventScroll: true }), 50);
+  // not inside the editor's preview: it reloads and reopens this project while the owner types, and would pull the keyboard out of the editor's field
+  if (!EMBED) setTimeout(() => $('.x', dlg).focus({ preventScroll: true }), 50);
 }
 function closeProject() {
   const dlg = $('#proj'); if (!current) return;
