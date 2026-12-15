@@ -106,6 +106,7 @@ A music video I edited with Bearish and delivered the same day. It became one of
 no vfx: assets/projects/no-hook/ba1-before.jpg
 with vfx: assets/projects/no-hook/ba1-after.jpg
 caption: I created the fire scenes with Kling 4.0.
+arrow: 41, 13, Kling 4.0 fire
 
 [Image]
 file: assets/projects/no-hook/img1.gif
@@ -130,11 +131,13 @@ A music video for nomoreleann, done in 3 days. She shared some references and I 
 no vfx: assets/projects/highhoe/ba1-before.jpg
 with vfx: assets/projects/highhoe/ba1-after.jpg
 caption: I added a 3D gun using Blender.
+arrow: 25, 55, Blender 3D gun
 
 [Image]
 file: assets/projects/highhoe/img1.gif
 size: full
 caption: I tracked the scene and added a lightning bolt in the sky.
+arrow: 85, 30, Lightning in the sky
 
 
 === ducking-investigation
@@ -173,6 +176,8 @@ Top Dog: a 2-day project with director frogeyevisuals. I went for a style built 
 file: assets/projects/top-dog/img1.gif
 size: full
 caption: I created an effect with Tracery and added a Tesla to the project.
+arrow: 30, 64, Tracery effect
+arrow: 20, 52, Added Tesla
 
 
 === why-sneeze
@@ -192,11 +197,14 @@ Why Sneeze: a project with director frogeyevisuals for Baccendz Bo. The director
 no vfx: assets/projects/why-sneeze/ba1-before.jpg
 with vfx: assets/projects/why-sneeze/ba1-after.jpg
 caption: I added smoke to this scene, along with extra fog.
+arrow: 78, 62, Added smoke
+arrow: 22, 46, Extra fog
 
 [No VFX / With VFX]
 no vfx: assets/projects/why-sneeze/ba2-before.jpg
 with vfx: assets/projects/why-sneeze/ba2-after.jpg
 caption: I added the 3D guns using Blender and SynthEyes, and did the compositing in After Effects.
+arrow: 12, 46, 3D guns
 
 [Image]
 file: assets/projects/why-sneeze/img1.gif
