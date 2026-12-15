@@ -250,7 +250,7 @@ function textMorph(el, list, hold = 2.8) {
     layer._c = $$('.c', layer).map(c => ({ el: c, f: 0, tf: 0, y: 0, at: 0, x: -1e4, cy: -1e4 }));
   };
   // gradient words: one gradient across the whole word, each letter shows its own slice
-  const paintWords = layer => $$('.w.g', layer).forEach(w => { const ww = w.offsetWidth || 1; $$('.c', w).forEach(c => { c.style.setProperty('--bs', ww + 'px'); c.style.setProperty('--bp', -c.offsetLeft + 'px'); }); });
+  const paintWords = layer => $$('.w.g', layer).forEach(w => { const ww = w.offsetWidth || 1; $$('.c', w).forEach(c => { c.style.setProperty('--bs', ww + 'px'); c.style.setProperty('--bp', -(c.offsetLeft - w.offsetLeft) + 'px'); }); });
   const measure = () => { const r = el.getBoundingClientRect(); L.forEach(ly => (ly._c || []).forEach(o => { const b = o.el.getBoundingClientRect(); o.x = b.left - r.left + b.width / 2; o.cy = b.top - r.top + b.height / 2; })); };
   const refresh = () => { L.forEach(paintWords); measure(); };
   let front = 0, i = 0, cd = hold, phase = 'hold', pt = null, now = 0, fo = 1;
@@ -271,9 +271,9 @@ function textMorph(el, list, hold = 2.8) {
     if (list.length > 1) {
       if (phase === 'hold') {
         cd -= dt;
-        if (cd <= 0) { phase = 'swap'; i = (i + 1) % list.length; drain(fr._c, .012); bk.style.opacity = 1; rise(bk._c, .3, .03); cd = .3 + bk._c.length * .03 + .9; fo = 1; el.setAttribute('aria-label', list[i].replace(/\*/g, '')); }
+        if (cd <= 0) { phase = 'swap'; i = (i + 1) % list.length; drain(fr._c, .012); bk.style.opacity = 0; rise(bk._c, .3, .03); cd = .3 + bk._c.length * .03 + .9; fo = 1; el.setAttribute('aria-label', list[i].replace(/\*/g, '')); }
       } else {
-        cd -= dt; fo = Math.max(0, fo - dt * 1.6); fr.style.opacity = fo.toFixed(3);
+        cd -= dt; fo = Math.max(0, fo - dt * 1.6); fr.style.opacity = fo.toFixed(3); bk.style.opacity = (1 - fo).toFixed(3); // cross-fade, so the two lines never stack
         if (cd <= 0) { front = 1 - front; const nb = L[1 - front]; build(nb, list[(i + 1) % list.length]); nb.style.opacity = 0; paintWords(nb); measure(); phase = 'hold'; cd = hold; }
       }
     }
@@ -350,8 +350,7 @@ function grid() {
   g.innerHTML = PROJECTS.map((p, i) => `<button type="button" class="card" data-id="${esc(p.id)}" data-q="${esc((p.title + ' ' + p.artist).toLowerCase())}" aria-label="Open ${esc(p.title)}">${i ? '' : '<span class="pill yes new">New</span>'}${poster(p)}<span class="meta"><b>${esc(p.title)}</b><small>${esc([p.artist, p.services, p.year].filter(Boolean).join(', '))}</small></span></button>`).join('');
   const cards = $$('.card', g);
   cards.forEach((c, i) => { c.style.transitionDelay = (i % 3) * 90 + 'ms'; c.dataset.cur = 'Play'; c.onclick = () => openProject(c.dataset.id, c); });
-  const cio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); cio.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  cards.forEach(c => cio.observe(c));
+  revealOnPass(cards, 'in', .92);
   $('#count').textContent = `${PROJECTS.length} projects, newest first`;
 }
 function filterGrid(q) {
@@ -842,9 +841,23 @@ function workReveal() {
   if (ln && !ln.querySelector('.rc')) ln.innerHTML = [...ln.textContent].map((ch, i) => ch === ' ' ? ' ' : `<span class="rc" style="--i:${i}">${esc(ch)}</span>`).join('');
   if (top) [...top.children].forEach((c, i) => { c.classList.add('rv'); c.style.setProperty('--i', i); });
   $$('#grid .card').forEach((c, i) => { c.style.transitionDelay = `${(i % 3) * 110 + Math.floor((i % 6) / 3) * 60}ms`; });
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('up'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
-  [top, $('#port-title')].forEach(el => el && io.observe(el));
+  revealOnPass([top, $('#port-title')].filter(Boolean), 'up', .88);
   if (typeof fitAll === 'function') fitAll();
+}
+
+/* reveal each element once its top comes above `line` (share of the viewport height).
+   Anything already scrolled past counts too, so a jump (nav link, #hash, fast fling)
+   that skips over an element never leaves it hidden. */
+function revealOnPass(els, cls, line) {
+  let left = [...els];
+  const check = () => {
+    if (!left.length) return;
+    const y = innerHeight * line;
+    left = left.filter(el => { if (el.getBoundingClientRect().top < y) { el.classList.add(cls); return false; } return true; });
+    if (!left.length) { removeEventListener('scroll', onScroll); removeEventListener('resize', check); }
+  };
+  let raf = 0; const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; check(); }); };
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', check); check();
 }
 
 /* ---------- start ---------- */
