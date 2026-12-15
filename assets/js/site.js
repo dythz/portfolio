@@ -1079,7 +1079,7 @@ function indexView() {
 
 /* ---------- frame ruler on the left edge (metic.studio idea, counted in frames) ---------- */
 function ruler() {
-  const r = $('.ruler'); if (!r) return;
+  const r = $('.ruler'); if (r) r.remove(); return;
   const STEP = 80; let labels = [];
   const build = () => { r.innerHTML = ''; labels = Array.from({ length: Math.ceil(innerHeight / STEP) + 2 }, () => { const s = document.createElement('span'); r.append(s); return s; }); draw(); };
   const draw = () => {
