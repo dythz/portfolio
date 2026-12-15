@@ -30,6 +30,6 @@ Para publicar no GitHub Pages: Settings > Pages > Deploy from a branch > `main` 
 
 ## Arquivos
 - `index.html`: estrutura da página
-- `assets/css/site.css`: cores e fontes ficam no topo, em `:root`
+- `assets/css/site.css`: cores e fontes ficam no topo, em `:root`. O fundo do site é branco (`--bg`), o texto é `--text`, e as cores de Natal ficam nos detalhes
 - `assets/js/site.js`: animações, player, carrossel, antes/depois
 - `preview/`: a página das 3 variações de cada parte

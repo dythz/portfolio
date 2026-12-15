@@ -81,13 +81,13 @@ function poster(p, raw = false) {
 /* ---------- Christmas: snowfall ---------- */
 function snow(host, n = 80) {
   const s = canvasIn(host, 'snow'); if (!s.ctx) return;
-  const fl = Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 2.2, v: .02 + Math.random() * .05, p: Math.random() * 6 }));
+  const fl = Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 2.2, v: .02 + Math.random() * .05, p: Math.random() * 6, c: Math.random() < .25 }));
   watch(host);
   loop(host, (t, dt) => {
     const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h);
     for (const f of fl) {
       if (!RM) { f.y += f.v * dt * (f.r / 1.5); if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } }
-      ctx.fillStyle = `rgba(242,232,207,${.25 + f.r / 4})`;
+      ctx.fillStyle = f.c ? `rgba(188,71,73,${.2 + f.r / 6})` : `rgba(106,153,78,${.22 + f.r / 6})`;
       ctx.beginPath(); ctx.arc(f.x * w + Math.sin(t * .6 + f.p) * 12, f.y * h, f.r, 0, 7); ctx.fill();
     }
   });
@@ -128,8 +128,8 @@ function intro() {
   const sec = $('#top'), pin = $('.pin', sec), brand = $('.nav .brand');
   snow(pin, innerWidth < 600 ? 50 : 90);
   const lg = document.createElement('div'); lg.className = 'lg3d'; lg.setAttribute('aria-hidden', 'true');
-  let layers = `<div class="lay" style="color:var(--cream)">${logo()}</div>`;
-  for (let i = 1; i <= 12; i++) layers += `<div class="lay" style="transform:translateZ(${-i * 2.4}px);color:${i > 9 ? '#0b140e' : i > 4 ? '#13241a' : '#2b5a3a'}">${logo()}</div>`;
+  let layers = `<div class="lay" style="color:var(--pine)">${logo()}</div>`;
+  for (let i = 1; i <= 12; i++) layers += `<div class="lay" style="transform:translateZ(${-i * 2.4}px);color:${i > 9 ? '#A7C957' : i > 4 ? '#6A994E' : '#386641'}">${logo()}</div>`;
   lg.innerHTML = layers; document.body.append(lg);
   const under = $('.under', sec);
   // text morph (gooey) under the logo
@@ -181,7 +181,7 @@ function ribbon() {
   const r = $('.ribbon'), id = nid('wave');
   const txt = esc(S.ribbon.toUpperCase());
   // tall viewBox so the wave peaks never cut the letters; long path + many repeats so there is no gap on the right
-  r.innerHTML = `<svg viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid slice" aria-label="${esc(S.ribbon)}"><defs><path id="${id}" d="M-500 150 C-300 80 -100 220 100 150 S500 80 700 150 S1100 220 1300 150 S1700 80 1900 150"/></defs><use href="#${id}" fill="none" stroke="#f2e8cf40" stroke-width="1"/><text dy="14"><textPath href="#${id}" class="tpx">${txt.repeat(8)}</textPath></text></svg>`;
+  r.innerHTML = `<svg viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid slice" aria-label="${esc(S.ribbon)}"><defs><path id="${id}" d="M-500 150 C-300 80 -100 220 100 150 S500 80 700 150 S1100 220 1300 150 S1700 80 1900 150"/></defs><use href="#${id}" fill="none" stroke="#38664133" stroke-width="1"/><text dy="14"><textPath href="#${id}" class="tpx">${txt.repeat(8)}</textPath></text></svg>`;
   const tp = $('.tpx', r); let L = 0;
   watch(r);
   loop(r, t => { if (!L) { try { L = $('text', r).getComputedTextLength() / 8; } catch (e) { L = 900; } } if (!RM) tp.setAttribute('startOffset', -((t * 60) % (L || 900))); });
@@ -191,13 +191,13 @@ function ribbon() {
 function instagram() {
   const sec = $('#instagram'), pin = $('.pin', sec);
   const s = canvasIn(pin, 'cw'); watch(sec);
-  const cols = ['188,71,73', '167,201,87', '242,232,207'];
+  const cols = ['188,71,73', '106,153,78', '56,102,65'];
   loop(sec, t => {
     const { ctx, w, h } = s; if (!ctx) return; if (RM) t = 2;
-    ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, w, h); ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, w, h);
     const n = w < 600 ? 10 : 16;
     for (let c = 0; c < 3; c++) {
-      ctx.strokeStyle = `rgba(${cols[c]},.35)`; ctx.lineWidth = 1.2;
+      ctx.strokeStyle = `rgba(${cols[c]},.22)`; ctx.lineWidth = 1.2;
       for (let k = 0; k < n; k++) {
         ctx.beginPath();
         for (let x = 0; x <= w; x += 10) { const y = h * (k + 1) / (n + 1) + Math.sin(x * .007 + t * .8 + k * .45 + c * .15) * 26 * Math.sin(t * .3 + k * .2) + Math.sin(x * .018 - t) * 4; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
