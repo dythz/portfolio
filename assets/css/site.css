@@ -651,3 +651,19 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .svl .row:focus-visible{outline:2px solid var(--hunter);outline-offset:2px}
 @media(max-width:700px){.svl .row{grid-template-columns:28px 1fr 22px;gap:10px}.svl .s{grid-column:2;grid-row:2;justify-self:start;text-align:left}.svl .ar{grid-column:3;grid-row:1}}
 @media(prefers-reduced-motion:reduce){.svl li{opacity:1;transform:none;transition:none}}
+
+/* ===== round 10: ideas from the reference study ===== */
+/* credits ticker: the clip titles roll by between the work and the services (baked.design / Collins) */
+.mq.credits{margin:0;border-block:1px solid var(--line);padding:14px 0}
+.mq.credits .tr{animation-duration:48s}
+.mq.credits span{color:var(--pine)}
+.mq.credits span.o{color:transparent;-webkit-text-stroke:1.5px var(--pine)}
+.mq.credits:hover .tr{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.mq.credits .tr{animation:none}}
+/* section index pill, bottom right, desktop only (metic.studio build counter) */
+.sidx{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;align-items:center;gap:9px;padding:9px 15px;border-radius:999px;background:#ffffffe0;border:1px solid var(--line);box-shadow:0 8px 24px #14201a14;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:600 13px/1 var(--body);letter-spacing:-.005em;color:var(--pine);pointer-events:none;opacity:0;translate:0 10px;transition:opacity .4s ease,translate .5s cubic-bezier(.2,.7,.2,1)}
+.sidx.on{opacity:1;translate:0 0}
+.sidx b{font:500 12px var(--mono);font-variant-numeric:tabular-nums;color:var(--hunter)}
+.sidx i{width:16px;height:1px;background:currentColor;opacity:.35}
+.sidx em{font:400 italic 15px/1 var(--serif);color:var(--soft)}
+@media(max-width:899px){.sidx{display:none}}

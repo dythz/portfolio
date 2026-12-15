@@ -639,6 +639,33 @@ function services() {
   io.observe(ol);
 }
 
+/* ---------- credits: the clip titles roll by like end credits (baked.design / Collins idea) ---------- */
+function credits() {
+  const tr = $('.credits .tr'); if (!tr || !PROJECTS.length) return;
+  const one = PROJECTS.map((p, i) => `<span class="${i % 2 ? 'o' : ''}">${esc(p.title)}</span><b>✦</b>`).join('');
+  tr.innerHTML = one + one;
+}
+
+/* ---------- section index: a small pill that says where you are, counted like frames (metic.studio idea) ---------- */
+function sectionIndex() {
+  if (!matchMedia('(min-width:900px)').matches) return;
+  const secs = [['instagram', 'Instagram'], ['portfolio', 'The work'], ['services', 'Services'], ['pricing', 'Pricing'], ['about', 'About'], ['contact', 'Contact']]
+    .map(([id, name]) => [document.getElementById(id), name]).filter(x => x[0]);
+  if (!secs.length) return;
+  const el = document.createElement('div'); el.className = 'sidx'; el.setAttribute('aria-hidden', 'true'); document.body.append(el);
+  const p2 = n => String(n).padStart(2, '0');
+  let cur = -2;
+  const upd = () => {
+    const y = innerHeight * .5; let k = -1;
+    secs.forEach(([s], i) => { if (s.getBoundingClientRect().top <= y) k = i; });
+    if (k === cur) return; cur = k;
+    if (k < 0) { el.classList.remove('on'); return; }
+    el.innerHTML = `<b>${p2(k + 1)}</b><i></i><span>${esc(secs[k][1])}</span><em>/ ${p2(secs.length)}</em>`;
+    el.classList.add('on');
+  };
+  addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true }); addEventListener('resize', upd); upd();
+}
+
 /* ---------- a small frame that follows the pointer over a list of rows ---------- */
 function hoverPreview(list, rows, html) {
   if (!matchMedia('(hover:hover)').matches) return;
@@ -769,7 +796,7 @@ function xray() {
 
 /* ---------- start ---------- */
 const run = (name, fn) => { try { fn(); } catch (e) { console.error('[' + name + ']', e); } };
-run('boot', boot); run('grid', grid); run('index', indexView); run('clock', clock); run('services', services); run('xray', xray); run('nav', nav); run('intro', intro); run('instagram', instagram); run('manifesto', manifesto); run('ruler', ruler); run('split', splitHeads);
+run('boot', boot); run('grid', grid); run('index', indexView); run('clock', clock); run('services', services); run('credits', credits); run('sidx', sectionIndex);run('xray', xray); run('nav', nav); run('intro', intro); run('instagram', instagram); run('manifesto', manifesto); run('ruler', ruler); run('split', splitHeads);
 run('pricing', pricing); run('about', about);
 run('footer', footer); run('project', projectDialog); run('fit', fits); run('roll', rollText); run('cursor', cursor);
 })();
