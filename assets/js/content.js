@@ -110,34 +110,44 @@ window.SITE = {
   /* Pricing: VFX for music videos only. Prices in USD; '' shows "$ —". Names are examples. */
   pricing: {
     currency: 'USD',
+    note: "These prices are for music videos. Need something else? Send me a DM and we'll work it out.",
     packages: [
-      { name: 'Single Shot', price: '', includes: ['1 VFX shot', '3D title or compositing', 'Review on Frame.io'] },
-      { name: 'Music Video', price: '', includes: ['Several VFX shots', '3D titles', 'Review on Frame.io', 'Final files on Dropbox'], highlight: true },
-      { name: 'Full Package', price: '', includes: ['Every VFX shot in the video', '3D titles + cleanup', 'Priority delivery', 'Final files on Dropbox'] }
+      { name: '1 VFX video', count: 1, price: '$180', per: '$180 per video' },
+      { name: '3 VFX videos', count: 3, price: '$480', per: '$160 per video' },
+      { name: '5 VFX videos', count: 5, price: '$680', per: '$136 per video' },
+      { name: '10 VFX videos', count: 10, price: '$1,250', per: '$125 per video', badge: 'Best value', highlight: true }
     ],
-    rules: ['<b>50%</b> to start', '<b>50%</b> on delivery', 'Review on <b>Frame.io</b>', 'Final files on <b>Dropbox</b>']
+    payment: [['50%', 'to start the work'], ['50%', 'on delivery']],
+    rules: ['Review on <b>Frame.io</b>', 'Final files on <b>Dropbox</b>']
   },
+
 
   /* Effects shown in the pinned "About" scroll, then the tools. Tools list is an example: tell Claude which ones you use. */
   effects: ['3D titles', 'Compositing', 'Rotoscoping', 'Tracking', 'Cleanup', 'CGI'],
+  /* The programs shown in "What I do". logo: file in assets/tools. color: the page tint while it is on screen.
+     glow: extra colors for the tint (DaVinci uses its three petals). tile: background behind logos that are not square. */
   tools: [
-    { short: 'Ae', name: 'After Effects', color: '#3b2d6b' },
-    { short: 'C4D', name: 'Cinema 4D', color: '#2c4a6b' },
-    { short: 'Bl', name: 'Blender', color: '#b5642b' },
-    { short: 'Nk', name: 'Nuke', color: '#3d3d3d' },
-    { short: 'Dv', name: 'DaVinci Resolve', color: '#386641' },
-    { short: 'Pr', name: 'Premiere Pro', color: '#4a2d6b' },
-    { short: 'Ps', name: 'Photoshop', color: '#1f4a7a' },
-    { short: 'Mo', name: 'Mocha', color: '#BC4749' }
+    { name: 'After Effects', logo: 'assets/tools/after-effects.svg', color: '#9999FF', short: 'Compositing and VFX', why: 'Compositing and VFX: where every shot gets built, layered and finished.' },
+    { name: 'Photoshop', logo: 'assets/tools/photoshop.svg', color: '#31A8FF', short: 'Image manipulation', why: 'Image manipulation: cleanups, matte paintings and textures for the shots.' },
+    { name: 'SynthEyes', logo: 'assets/tools/syntheyes.svg', color: '#E5173A', short: 'Camera tracking', why: 'Tracking: 3D camera tracks, so everything I add sticks to the real footage.' },
+    { name: 'Higgsfield', logo: 'assets/tools/higgsfield.svg', color: '#C6EA2E', tile: '#DAFD55', short: 'AI generation', why: 'AI: environments, elements and shots generated in a fraction of the time.' },
+    { name: 'DaVinci Resolve', logo: 'assets/tools/davinci-resolve.svg', color: '#009BD8', glow: ['#009BD8', '#FF3044', '#F5E64A'], tile: '#1c1c1c', pad: true, short: 'Color and editing', why: 'Color and editing: the grade and the cut that tie the video together.' },
+    { name: 'Blender', logo: 'assets/tools/blender.svg', color: '#EA7600', glow: ['#EA7600', '#265787'], tile: '#1e1e1e', pad: true, short: '3D projects', why: '3D projects: models, props, titles and full CG scenes.' }
   ],
-  toolsAreExample: true,
+  toolsAreExample: false,
 
   about: {
-    photo: '',
-    title: 'About me',
+    photo: 'assets/eduardo.jpg',
+    kicker: 'About me',
+    title: 'Eduardo Chaves',
+    facts: ['19 years old', 'São Paulo, Brazil', '3 years in VFX', '200+ projects', 'Brazil · US · China', 'Delivered in 1–4 days'],
+    skills: ['3D', 'Compositing', 'VFX', 'Motion'],
     text: [
-      'VFX artist from Brazil, working remote with artists and directors in the US.',
-      ''
-    ]
+      "I'm a VFX artist from São Paulo, working with artists and directors in Brazil, the US and China. In 3 years I've worked on more than 200 projects, adding the shots their budgets couldn't film. I work across 3D, compositing, VFX and motion, mostly in After Effects and Blender.",
+      "Lately I've brought Higgsfield into my workflow, so I can move faster without cutting corners.",
+      'I always deliver on time, with clean, organized files. I offer a lot of services, and whatever your project needs, you are always welcome to bring it to me.',
+      "I'm available at any hour, any time zone. Just send me a DM."
+    ],
+    cta: 'Work with me'
   }
 };

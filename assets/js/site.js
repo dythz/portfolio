@@ -463,9 +463,38 @@ function beforeAfter() {
 
 /* ---------- pricing: aurora (light) + rising ink + tiers ---------- */
 function igLink(label, msg) { return `<a class="ig" href="${esc(IG.dm)}" target="_blank" rel="noopener" data-msg="${esc(msg)}">${ICON.ig}${esc(label)}</a>`; }
+// clicking a DM button: copy the ready message right away, then show it with a button that opens the DM
+function copyText(t) {
+  let ok = false;
+  try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0'; document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, t.length); ok = document.execCommand('copy'); ta.remove(); } catch (err) { }
+  try { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).catch(() => {}); } catch (err) { }
+  return ok;
+}
+function dmSheet(msg, pick, href) {
+  let d = $('#dmsheet');
+  if (!d) {
+    document.body.insertAdjacentHTML('beforeend', `<div id="dmsheet" class="dmsheet" role="dialog" aria-modal="true" aria-labelledby="dm-t" hidden><div class="dmcard"><button type="button" class="x" aria-label="Close">×</button><p class="pk"></p><h3 id="dm-t">Send me this on Instagram</h3><p class="msgtxt"></p><p class="st"></p><div class="row"><button type="button" class="cp">Copy message</button><a class="ig go" target="_blank" rel="noopener">${ICON.ig}Open my DM</a></div></div></div>`);
+    d = $('#dmsheet');
+    const close = () => { d.hidden = true; document.body.classList.remove('dm-open'); };
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('.x')) close(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !d.hidden) close(); });
+    $('.cp', d).addEventListener('click', () => { const ok = copyText(d.dataset.msg); $('.st', d).textContent = ok ? 'Copied! Now open my DM and paste it.' : 'Select the text above and copy it.'; d.classList.toggle('ok', ok); if (!ok) { const r = document.createRange(); r.selectNodeContents($('.msgtxt', d)); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } });
+    $('.go', d).addEventListener('click', () => copyText(d.dataset.msg));
+  }
+  d.dataset.msg = msg;
+  $('.pk', d).textContent = pick ? `You picked ${pick}` : 'Your message';
+  $('.msgtxt', d).textContent = msg;
+  $('.go', d).href = href;
+  const ok = copyText(msg);
+  $('.st', d).textContent = ok ? 'Copied! Now open my DM and paste it.' : 'Tap "Copy message", then open my DM and paste it.';
+  d.classList.toggle('ok', ok);
+  d.hidden = false; document.body.classList.add('dm-open');
+  $('.go', d).focus({ preventScroll: true });
+}
 document.addEventListener('click', e => {
-  const a = e.target.closest('a[data-msg]'); if (!a) return;
-  try { navigator.clipboard.writeText(a.dataset.msg).then(() => toast('Message copied. Paste it in the DM.'), () => {}); } catch (err) { }
+  const a = e.target.closest('a[data-msg]'); if (!a || a.closest('#dmsheet')) return;
+  e.preventDefault();
+  dmSheet(a.dataset.msg, a.dataset.pick || '', a.href);
 });
 function pricing() {
   const sec = $('#pricing'), P = S.pricing;
@@ -479,45 +508,108 @@ function pricing() {
   if (RM) lvl.setAttribute('y', y - size - 70);
   watch(ink, () => tween(2200, p => lvl.setAttribute('y', lerp(y + 40, y - size - 70, eio(p)))));
   // tiers
-  $('.tiers', sec).innerHTML = P.packages.map(k => `<article class="tier${k.highlight ? ' mid' : ''}"><h3>${esc(k.name)}</h3><p class="inc">${k.includes.map(esc).join(', ')}</p><div class="price">${k.price ? esc(k.price) : '$&thinsp;—'}<small>${k.price ? esc(P.currency) : 'Price soon'}</small></div>${igLink('Book on Instagram', `Hi! I want the ${k.name} package for my music video.`)}</article>`).join('');
-  $('.rules', sec).innerHTML = P.rules.map((r, i) => i ? r.replace(/^([A-Z])/, c => c.toLowerCase()) : r).join(', ') + '.';
-  if (!P.packages.some(k => k.price)) $('#price-note').innerHTML = tag('Package names and prices are examples');
+  // payment terms first, big: half to start, half on delivery
+  if (P.payment) $('.tiers', sec).insertAdjacentHTML('beforebegin', `<div class="pay" aria-label="Payment: ${P.payment.map(x => x.join(' ')).join(', ')}">${P.payment.map((x, i) => `<div class="half"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>${i < P.payment.length - 1 ? '<i aria-hidden="true">→</i>' : ''}`).join('')}</div>`);
+  $('.tiers', sec).innerHTML = P.packages.map(k => { const msg = `Hi Dythz! I want the ${k.name} package (${k.price}) for my music video.`; return `<article class="tier${k.highlight ? ' mid' : ''}"><h3>${esc(k.name)}${k.badge ? `<em class="badge">${esc(k.badge)}</em>` : ''}</h3><p class="inc">${esc(k.per || '')}</p><div class="price">${esc(k.price)}<small>${esc(P.currency)}</small></div>${igLink(`Book ${k.count} video${k.count > 1 ? 's' : ''}`, msg).replace('<a ', `<a data-pick="${esc(k.name)} · ${esc(k.price)}" `)}</article>`; }).join('');
+  $('.rules', sec).innerHTML = P.rules.join(' · ');
+  $('#price-note').innerHTML = P.note ? esc(P.note) : '';
 }
 
-/* ---------- tools + about: pinned scroll ---------- */
+/* ---------- what I do + tools + about: pinned scroll ----------
+   Plays once per page load: the progress only moves forward, so scrolling back up
+   leaves everything in its final place. Reloading the page (F5) plays it again. */
 function about() {
-  const sec = $('#about'), pin = $('.pin', sec), big = $('.bigfx', pin), small = $('.small', pin), me = $('.me', pin);
-  const T = S.toolsAreExample ? [] : (S.tools || []).filter(t => t && t.name), FX = S.effects;
-  pin.insertAdjacentHTML('beforeend', T.map(t => `<div class="tile${t.logo ? ' haslogo' : ''}" style="background:${t.logo ? '#fff' : esc(t.color || '#386641')}" role="img" aria-label="${esc(t.name)}">${t.logo ? `<img src="${esc(t.logo)}" alt="">` : esc(t.short || t.name.slice(0, 2))}<span>${esc(t.name)}</span></div>`).join(''));
+  const sec = $('#about'), pin = $('.pin', sec), big = $('.bigfx', pin), small = $('.small', pin), me = $('#about-me .me');
+  const T = (S.tools || []).filter(t => t && t.name), FX = S.effects, n = T.length;
+  const rgba = (h, a) => { const v = parseInt(h.slice(1), 16); return `rgba(${v >> 16 & 255},${v >> 8 & 255},${v & 255},${a})`; };
+  const tileBg = t => t.tile || 'transparent';
+  const tileImg = t => `<img src="${esc(t.logo)}" alt="" class="${t.pad ? 'pad' : 'full'}" draggable="false">`;
+  // page tint for each program: a soft wash plus one glow per brand color
+  const spots = [[50, 40], [28, 62], [72, 62]];
+  const tint = t => { const g = t.glow || [t.color]; return g.map((c, i) => `radial-gradient(ellipse 62% 54% at ${spots[i % 3][0]}% ${spots[i % 3][1]}%, ${rgba(c, .5)}, ${rgba(c, 0)} 70%)`).join(',') + `,linear-gradient(${rgba(g[0], .16)},${rgba(g[g.length - 1], .1)})`; };
+
+  pin.insertAdjacentHTML('afterbegin', '<div class="abg" aria-hidden="true"></div><div class="abg" aria-hidden="true"></div>');
+  pin.insertAdjacentHTML('beforeend', T.map(t => `<div class="tile2" role="img" aria-label="${esc(t.name)}"><i style="background:${tileBg(t)}">${tileImg(t)}</i><span>${esc(t.name)}</span></div>`).join(''));
   const A = S.about;
-  $('.photo', me).innerHTML = A.photo ? `<img src="${esc(A.photo)}" alt="Dythz">` : `<span>${tag('Your photo') || 'Dythz'}</span>`;
-  $('.txt', me).innerHTML = `<h2 class="H2">${esc(A.title)}</h2>` + A.text.map(p => p ? `<p>${esc(p)}</p>` : `<p>${tag('More about you, we fill this in together')}</p>`).join('') + (T.length ? `<ul class="tlist">${T.map(t => `<li>${t.logo ? `<img src="${esc(t.logo)}" alt="">` : `<i style="background:${esc(t.color || '#386641')}">${esc(t.short || t.name.slice(0, 2))}</i>`}<b>${esc(t.name)}</b>${t.why ? `<span>${esc(t.why)}</span>` : ''}</li>`).join('')}</ul>` : '');
-  const tiles = $$('.tile', pin), n = tiles.length;
-  const sc = tiles.map((_, i) => (i / n) * Math.PI * 2 + .4);
+  $('.photo', me).innerHTML = A.photo ? `<img src="${esc(A.photo)}" alt="${esc(A.title)}" loading="lazy">` : `<span>${tag('Your photo') || 'Dythz'}</span>`;
+  $('.txt', me).innerHTML = (A.kicker ? `<p class="kicker">${esc(A.kicker)}</p>` : '') + `<h2 class="H2" id="me-title">${esc(A.title)}</h2>` + (A.facts && A.facts.length ? `<ul class="facts">${A.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '') + (A.skills && A.skills.length ? `<ul class="skills">${A.skills.map(k => `<li>${esc(k)}</li>`).join('')}</ul>` : '') + A.text.map(p => p ? `<p>${esc(p)}</p>` : '').join('') + (A.workedWith && A.workedWith.length ? `<div class="worked"><b>Worked with</b><ul>${A.workedWith.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : '') + (n ? `<ul class="tlist">${T.map(t => `<li><i style="background:${tileBg(t)}">${tileImg(t)}</i><b>${esc(t.name)}</b>${t.short || t.why ? `<span>${esc(t.short || t.why)}</span>` : ''}</li>`).join('')}</ul>` : '') + (A.cta ? `<div class="mecta">${igLink(A.cta, "Hi Dythz! I'd like to talk about VFX for my music video.")}</div>` : '');
+
+  // text that swaps with a blur: the old line blurs out upward, the new one blurs in from below
+  const swapper = el => { let cur = null, val = null; return v => { if (v === val) return; val = v; if (cur) { const o = cur; o.classList.add('out'); setTimeout(() => o.remove(), 700); } if (!v) { cur = null; return; } const s2 = document.createElement('span'); s2.className = 'sw in'; s2.textContent = v; el.appendChild(s2); s2.offsetWidth; requestAnimationFrame(() => s2.classList.remove('in')); cur = s2; }; };
+  pin.insertAdjacentHTML('beforeend', '<div class="desc" aria-hidden="true"></div>');
+  const setBig = swapper(big), setSmall = swapper(small), setDesc = swapper($('.desc', pin));
+  const num = i => String(i).padStart(2, '0');
+  const bgs = $$('.abg', pin); let bgVal = null, bgI = 0;
+  const setBg = v => { if (v === bgVal) return; bgVal = v; bgI = 1 - bgI; if (v) bgs[bgI].style.background = v; bgs[bgI].style.opacity = v ? 1 : 0; bgs[1 - bgI].style.opacity = 0; };
+
+  const tiles = $$('.tile2:not(.extra)', pin);
+  // extra copies of every logo; they only show up at the end, scattered around the headline (new spots on every page load)
+  const rnd = Math.random;
+  const scatter = (count, avoid, base, minD) => { const pts = base.slice(), out = []; let k = 0; while (out.length < count && k++ < 9000) { const x = .05 + rnd() * .9, y = .13 + rnd() * .83; if (avoid.some(a => x > a[0] && x < a[2] && y > a[1] && y < a[3])) continue; if (pts.some(q => Math.hypot((q[0] - x) * 1.5, q[1] - y) < minD)) continue; pts.push([x, y]); out.push([x, y]); } return out; };
+  // where the six main logos rest at the end (x: share of width from center, y: share of height, tilt)
+  const SCAT = [[-.37, .2, -8], [.36, .19, 7], [-.44, .42, 5], [.44, .43, -6], [-.17, .64, 8], [.17, .65, -5]];
+  const PER = 2, PERM = 2;
+  const spotsD = scatter(n * PER, [[.1, .16, .9, .55], [.78, .86, 1, 1], [0, 0, 1, .13]], SCAT.map(s => [.5 + s[0], s[1]]), .15);
+  const spotsM = scatter(n * PERM, [[0, .16, 1, .44], [.04, .43, .96, .8], [.6, .9, 1, 1], [0, 0, 1, .12]], [], .11);
+  const ex = Array.from({ length: n * PER }, (_, k) => ({ i: k % n, d: spotsD[k], m: spotsM[k] || null, ks: .52 + rnd() * .3, kr: -20 + rnd() * 40, ph: rnd() * 6 }));
+  pin.insertAdjacentHTML('beforeend', ex.map(e => { const t = T[e.i]; return `<div class="tile2 extra" aria-hidden="true"><i style="background:${tileBg(t)}">${tileImg(t)}</i></div>`; }).join(''));
+  const exEl = $$('.tile2.extra', pin);
+  // one state per logo: the six main ones first, then the copies
+  const icons = tiles.map((el, i) => ({ el, i, main: 1, ph: i * 1.7 })).concat(exEl.map((el, k) => ({ el, ...ex[k], main: 0 })));
+  const order = icons.map((_, k) => k).sort(() => rnd() - .5);
+  icons.forEach(c => { c.delay = order.indexOf(icons.indexOf(c)) * .05; c.x = 0; c.y = 0; c.s = .85; c.r = 0; c.o = 0; c.init = 0; c.go = 0; });
+  let P = RM ? 1 : 0, t0 = 0;
+  const T1 = .82;
   watch(sec);
-  loop(sec, () => {
+  loop(sec, (time, dt) => {
     const H = pin.clientHeight, W = pin.clientWidth, r = sec.getBoundingClientRect();
-    const p = clamp(-r.top / (sec.offsetHeight - H || 1), 0, 1);
-    const tsz = W < 600 ? 60 : 84, cols = W < 600 ? 4 : 4, gapG = tsz + (W < 600 ? 18 : 30);
+    P = Math.max(P, clamp(-r.top / (sec.offsetHeight - H || 1), 0, 1));
+    const mob = W < 600, tsz = mob ? 58 : 84, fin = P >= T1;
     pin.style.setProperty('--t', tsz + 'px');
-    const gx = i => W / 2 + ((i % cols) - (cols - 1) / 2) * gapG - tsz / 2, gy = i => H * .52 + (Math.floor(i / cols) - .5) * (gapG + 10) - tsz / 2;
-    const sGap = Math.min(tsz * .75, (W - 40) / n), sx = i => W / 2 + (i - (n - 1) / 2) * sGap - tsz / 2, sy = () => H * .12;
-    const A1 = .36, B1 = .58, C1 = .74;
-    tiles.forEach((el, i) => {
-      const ox = W / 2 + Math.cos(sc[i]) * W * .9 - tsz / 2, oy = H / 2 + Math.sin(sc[i]) * H * .9 - tsz / 2;
-      let x, y, s = 1, grey = 0, op = 1;
-      if (p < A1) { x = ox; y = oy; op = 0; }
-      else if (p < B1) { const k = ease((p - A1) / (B1 - A1)); x = lerp(ox, gx(i), k); y = lerp(oy, gy(i), k); op = k; }
-      else { const k = eio(clamp((p - B1) / (C1 - B1), 0, 1)); x = lerp(gx(i), sx(i), k); y = lerp(gy(i), sy(), k); s = lerp(1, .6, k); grey = k; }
-      el.style.transform = `translate(${x}px,${y}px) scale(${s})`; el.style.opacity = op;
-      el.style.filter = grey ? `grayscale(${grey}) brightness(${1 + grey * .4}) opacity(${1 - grey * .4})` : 'none';
-      $('span', el).style.opacity = 1 - grey;
+    // which beat are we on
+    let feat = -1;
+    if (!fin && n) { feat = Math.min(n - 1, Math.floor(P / T1 * n)); const t = T[feat]; setSmall(`Tools I use · ${num(feat + 1)}/${num(n)}`); setBig(t.name); setDesc(t.why || ''); setBg(tint(t)); }
+    else { setSmall('Tools I use'); setBig('The tools behind it'); setDesc('Every shot, from the first track to the final grade.'); setBg(''); }
+    if (fin && !t0) t0 = time;
+    const f = 1 - Math.exp(-dt * 9), cx = W / 2 - tsz / 2, cy = H * (mob ? .6 : .66) - tsz / 2;
+    icons.forEach(c => {
+      const el = c.el;
+      // resting spot at the end
+      let rx, ry, rs, rr;
+      if (c.main) {
+        if (mob) { const col = c.i % 3, row = Math.floor(c.i / 3), gx = Math.min(110, (W - 40) / 3); rx = W / 2 + (col - 1) * gx - tsz / 2; ry = H * .5 + row * (tsz + 34) - tsz / 2; rs = 1; rr = SCAT[c.i % 6][2] * .6; }
+        else { const sc = SCAT[c.i % 6]; rx = clamp(W / 2 + sc[0] * W - tsz / 2, 12, W - tsz - 12); ry = clamp(H * sc[1] - tsz / 2, 96, H - tsz - 20); rs = 1; rr = sc[2]; }
+      } else { const sp = mob ? c.m : c.d; if (!sp) { el.style.opacity = 0; return; } rx = sp[0] * W - tsz / 2; ry = sp[1] * H - tsz / 2; rs = c.ks * (mob ? .85 : 1); rr = c.kr; }
+      if (!fin) {
+        // presentation: only one logo on screen; the old one slides up and blurs out, the next comes up from below
+        let tx = cx, ty = cy, ts = .86, to = 0;
+        if (c.main && c.i === feat) { ts = mob ? 1.5 : 1.7; to = 1; }
+        else if (c.main && c.i < feat) ty = cy - 80;
+        else ty = cy + 80;
+        if (!c.init) { Object.assign(c, { x: tx, y: ty, s: ts, o: to, init: 1 }); }
+        c.x += (tx - c.x) * f; c.y += (ty - c.y) * f; c.s += (ts - c.s) * f; c.r += (0 - c.r) * f; c.o += (to - c.o) * f;
+        el.style.filter = c.o < .99 ? `blur(${((1 - c.o) * 10).toFixed(1)}px)` : 'none';
+        el.classList.toggle('on', c.main && c.i === feat);
+        el.classList.remove('grey');
+      } else {
+        // the end: every logo slides up from below the screen into its spot, one after another
+        const local = RM ? 9 : time - t0 - .35 - c.delay;
+        el.classList.remove('on');
+        if (local < 0) {
+          c.y += (c.y - 60 - c.y) * f; c.o += (0 - c.o) * f * 1.5;
+          el.style.filter = c.o > .01 ? `blur(${((1 - c.o) * 10).toFixed(1)}px)` : 'none';
+        } else {
+          if (!c.go) { c.go = 1; c.sy = H + 30 + rnd() * 140; }
+          const q = RM ? 1 : 1 - Math.pow(1 - clamp(local / 1.1, 0, 1), 4), fl = RM ? 0 : Math.sin(time * 1 + c.ph) * (c.main ? 5 : 7) * q;
+          c.x = rx; c.y = lerp(c.sy, ry, q) + fl; c.s = rs; c.r = lerp(rr * -.6, rr, q) + (RM || c.main ? 0 : Math.sin(time * .6 + c.ph) * 3); c.o = clamp(local / .3, 0, 1) * (c.main ? 1 : .9);
+          el.style.filter = 'none';
+          el.classList.toggle('grey', local > 1.3);
+        }
+      }
+      el.style.transform = `translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) rotate(${c.r.toFixed(2)}deg) scale(${c.s.toFixed(3)})`;
+      el.style.opacity = c.o.toFixed(3);
+      el.style.setProperty('--gc', rgba(T[c.i].color, .55));
     });
-    if (p < A1 && T.length) { const t = T[Math.min(T.length - 1, Math.floor(p / A1 * T.length))]; big.textContent = t.name; big.style.opacity = 1; small.textContent = t.why || 'Tools I use'; small.style.opacity = 1; }
-    else if (p < A1) { big.textContent = FX[Math.min(FX.length - 1, Math.floor(p / A1 * FX.length))]; big.style.opacity = 1; small.textContent = 'What I do'; small.style.opacity = 1; }
-    else { big.textContent = T.length ? 'The tools behind it' : ''; const o = clamp(1 - (p - B1) / .06, 0, 1); big.style.opacity = p < B1 ? clamp((p - A1) / .05, 0, 1) * .25 + .0 : o * .25; small.textContent = T.length ? 'Tools I use' : ''; small.style.opacity = clamp(1 - (p - B1) / .06, 0, 1); }
-    const k = clamp((p - C1) / .1, 0, 1);
-    me.style.opacity = k; me.style.transform = `translateY(${(1 - k) * 30}px)`;
   });
 }
 
@@ -1074,4 +1166,42 @@ const run = (name, fn) => { try { fn(); } catch (e) { console.error('[' + name +
 run('boot', boot); run('grid', grid); run('workReveal', workReveal); run('index', indexView); run('clock', clock); run('services', services); run('sidx', sectionIndex);run('nav', nav); run('intro', intro); run('instagram', instagram); run('manifesto', manifesto); run('ruler', ruler); run('split', splitHeads);
 run('pricing', pricing); run('about', about);
 run('footer', footer); run('project', projectDialog); run('fit', fits); run('roll', rollText); run('cursor', cursor);
+
+/* ---------- christmas: string lights, light snow over the page, candy-cane ring, holiday line ---------- */
+function xmas() {
+  const COLS = ['#BC4749', '#F2C14E', '#A7C957', '#F2E8CF', '#4FA3D9'];
+  const lights = (cls = '') => {
+    const seg = 20, w = 1000 / seg; let d = 'M0 6';
+    for (let k = 0; k < seg; k++) d += ` Q${(k + .5) * w} 28 ${(k + 1) * w} 6`;
+    const bulbs = Array.from({ length: seg }, (_, k) => `<i style="left:${((k + .5) / seg * 100).toFixed(2)}%;--c:${COLS[k % COLS.length]};--d:${(-(k * 0.37) % 2.4).toFixed(2)}s"></i>`).join('');
+    return `<div class="lights ${cls}" aria-hidden="true"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="${d}"/></svg>${bulbs}</div>`;
+  };
+  const pr = $('#pricing'), ft = $('.foot');
+  const nv = $('.nav'); if (nv) nv.insertAdjacentHTML('beforeend', lights('on-nav'));
+  if (ft) ft.insertAdjacentHTML('afterbegin', lights('on-dark'));
+  const yr = $('#year'); if (yr && yr.parentNode) yr.parentNode.insertAdjacentHTML('beforeend', ' <span class="hol">· Merry Christmas & happy holidays</span>');
+  // a light snowfall over the whole page (off with reduced motion)
+  if (RM) return;
+  const cv = document.createElement('canvas'); cv.className = 'xsnow'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
+  const ctx = cv.getContext('2d'); let W = 0, H = 0, flakes = [];
+  const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; const n = W < 600 ? 34 : 70; flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.4, v: 18 + Math.random() * 38, s: Math.random() * 6, a: .35 + Math.random() * .5 })); };
+  size(); addEventListener('resize', size);
+  let last = performance.now();
+  const f = t => {
+    const dt = Math.min(.05, (t - last) / 1000); last = t;
+    if (!document.hidden) {
+      ctx.clearRect(0, 0, W, H);
+      for (const p of flakes) {
+        p.y += p.v * dt; p.x += Math.sin(t / 1600 + p.s) * 12 * dt;
+        if (p.y > H + 6) { p.y = -6; p.x = Math.random() * W; }
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7);
+        ctx.fillStyle = `rgba(255,255,255,${p.a})`; ctx.fill();
+        ctx.lineWidth = .7; ctx.strokeStyle = `rgba(56,102,65,${p.a * .35})`; ctx.stroke();
+      }
+    }
+    requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+}
+run('xmas', xmas);
 })();
