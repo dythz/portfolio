@@ -30,12 +30,12 @@ window.SITE = {
   // big statement after the carousel; `hot` is drawn in red with a hand-drawn line under it
   manifesto: { label: 'Why VFX', text: 'No crane. No explosion. No budget for it.', hot: 'Still in your video.' },
 
-  // the 4 steps that slide across in "How a shot gets made"
+  // the 4 steps that slide across in "How a shot gets made"; `tag` is the small italic word under each step
   process: [
-    { name: 'Plate', text: 'You send the clip straight from the shoot.' },
-    { name: 'Track', text: 'I track the camera so every effect sticks to the shot.' },
-    { name: 'Build', text: 'Titles and elements get built and lit in 3D.' },
-    { name: 'Comp', text: 'It all gets blended into the frame until it looks shot for real.' }
+    { name: 'Plate', tag: 'Raw footage', text: 'You send the clip straight from the shoot.' },
+    { name: 'Track', tag: 'Locked to the shot', text: 'I track the camera so every effect sticks to the shot.' },
+    { name: 'Build', tag: 'Made in 3D', text: 'Titles and elements get built and lit in 3D.' },
+    { name: 'Comp', tag: 'Final frame', text: 'It all gets blended into the frame until it looks shot for real.' }
   ],
 
   ribbon: 'No VFX → With VFX • DM “VFX” on Instagram • ',

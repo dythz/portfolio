@@ -3,6 +3,7 @@
 'use strict';
 const S = window.SITE;
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BOOT = { open: null }; // time the opening shutter split; null while the counter runs
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -213,6 +214,10 @@ function intro() {
     hint.style.opacity = clamp(1 - k * 4, 0, 1);
     const ho = clamp(1 - k * 2.2, 0, 1); hud.style.opacity = ho; hud.style.visibility = ho < .02 ? 'hidden' : '';
     if (!RM && ho > 0) { const fr = Math.floor((now - t0) / 1000 * 24); const p2 = n => String(n).padStart(2, '0'); tcEl.textContent = `${p2(Math.floor(fr / 86400))}:${p2(Math.floor(fr / 1440) % 60)}:${p2(Math.floor(fr / 24) % 60)}:${p2(fr % 24)}`; }
+    const en = BOOT.open === null ? 0 : clamp((now - BOOT.open - 250) / 1000, 0, 1), ee = 1 - Math.pow(1 - en, 3);
+    const sc = en < 1 ? lerp(.78, 1, ee) : 1;
+    if (en < 1) { lg.style.opacity = ee.toFixed(3); lg.style.filter = `blur(${((1 - ee) * 16).toFixed(1)}px)`; }
+    else if (lg.style.filter) { lg.style.opacity = ''; lg.style.filter = ''; }
     if (!done) {
       // centre on the green panel the visitor actually sees, in pixels (not on 50% of the window)
       const pr = pin.getBoundingClientRect(), br = brand.getBoundingClientRect();
@@ -222,7 +227,7 @@ function intro() {
       hint.style.top = (cy - pr.top + h0 / 2 + 28) + 'px';
       if (!RM) { rx += (tx - rx) * .06; ry += (ty - ry) * .06; }
       const sway = RM ? 0 : Math.sin(t * .7) * 9;
-      lg.style.transform = `translate(${cx - w0 / 2 + dx * k}px,${cy - h0 / 2 + dy * k}px) scale(${lerp(1, br.width / w0, k)}) perspective(1100px) rotateX(${rx * (1 - k)}deg) rotateY(${(ry + sway) * (1 - k)}deg)`;
+      lg.style.transform = `translate(${cx - w0 / 2 + dx * k}px,${cy - h0 / 2 + dy * k}px) scale(${lerp(1, br.width / w0, k) * sc}) perspective(1100px) rotateX(${rx * (1 - k)}deg) rotateY(${(ry + sway) * (1 - k)}deg)`;
       ink.style.opacity = clamp((k - .3) / .45, 0, 1).toFixed(3);
       const eo = clamp(1 - k * 1.4, 0, 1).toFixed(3); ex.forEach(e => e.style.opacity = eo);
     }
@@ -306,6 +311,7 @@ function filterGrid(q) {
   let n = 0;
   $$('#grid .card').forEach(c => { const on = !q || c.dataset.q.includes(q); c.hidden = !on; if (on) { n++; c.classList.add('in'); } });
   $('#count').textContent = q ? `${n} of ${PROJECTS.length} projects` : `${PROJECTS.length} projects, newest first`;
+  $$('#idx li').forEach(li => { li.hidden = !!q && !li.firstElementChild.dataset.q.includes(q); });
   $('#empty').hidden = n > 0;
 }
 
@@ -577,22 +583,75 @@ function pixels(host) {
   watch(host);
   loop(host, t => {
     const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h);
-    const cs = w < 600 ? 13 : 17, cols = Math.ceil(w / cs), rows = Math.ceil(h / cs), T = RM ? 0 : t;
+    const cs = w < 600 ? 15 : 20, cols = Math.ceil(w / cs), rows = Math.ceil(h / cs), T = RM ? 0 : t;
     for (let jj = 0; jj < rows; jj++) {
       const yy = jj / rows, edge = Math.pow(Math.abs(yy - .5) * 2, 1.7);
       for (let ii = 0; ii < cols; ii++) {
         const xx = ii / cols;
         const n = Math.sin(xx * 6.1 + T * .35) * Math.cos(yy * 5.3 - T * .27) * .5 + Math.sin((xx + yy) * 11.7 + T * .6) * .25 + Math.sin(xx * 23.3 - yy * 17.1 + T * .9) * .15;
         const hs = Math.sin(ii * 127.1 + jj * 311.7) * 43758.5453, rr = hs - Math.floor(hs);
-        let v = (n * .5 + .5) * .62 + edge * .6 + (rr - .5) * .28;
+        let v = (n * .5 + .5) * .58 + edge * .46 + (rr - .5) * .24;
         const dx = ii * cs + cs / 2 - mx, dy = jj * cs + cs / 2 - my, d = Math.sqrt(dx * dx + dy * dy);
-        if (d < 170) v += (1 - d / 170) * .55;
-        if (v < .66) continue;
-        ctx.fillStyle = pal[Math.min(pal.length - 1, Math.floor((v - .66) / .11))];
+        if (d < 140) v += (1 - d / 140) * .3;
+        if (v < .76) continue;
+        ctx.fillStyle = pal[Math.min(pal.length - 1, Math.floor((v - .76) / .09))];
         ctx.fillRect(ii * cs + 1, jj * cs + 1, cs - 2, cs - 2);
       }
     }
   });
+}
+
+/* ---------- opening: a frame counter, then the white gate splits open on the green card ---------- */
+function boot() {
+  const b = $('.boot'), de = document.documentElement;
+  if (!b || RM || location.hash.length > 1) { if (b) b.remove(); BOOT.open = -1e9; de.classList.add('ready'); return; }
+  b.classList.add('ctl'); de.classList.add('booting'); de.style.overflow = 'hidden';
+  const n = $('.bn', b), bar = $('.bp', b), t0 = performance.now(), T = 1300; let done = false;
+  const finish = () => {
+    if (done) return; done = true;
+    n.textContent = '100'; bar.style.transform = 'scaleX(1)';
+    b.classList.add('open'); BOOT.open = performance.now(); de.classList.add('ready');
+    setTimeout(() => { de.style.overflow = ''; b.remove(); }, 1250);
+  };
+  const tick = now => {
+    if (done) return;
+    const p = clamp((now - t0) / T, 0, 1), e = 1 - Math.pow(1 - p, 3);
+    n.textContent = String(Math.round(e * 100)).padStart(3, '0'); bar.style.transform = `scaleX(${e.toFixed(4)})`;
+    if (p >= 1) setTimeout(finish, 160); else requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  b.addEventListener('click', finish); addEventListener('keydown', finish, { once: true }); addEventListener('wheel', finish, { once: true, passive: true });
+}
+
+/* ---------- live time in São Paulo, in the nav (fiasco.design idea) ---------- */
+function clock() {
+  const el = $('.clk b'); if (!el) return;
+  let fmt; try { fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }); } catch (e) { el.parentNode.remove(); return; }
+  const u = () => { el.textContent = fmt.format(new Date()); }; u(); setInterval(u, 15000);
+}
+
+/* ---------- index view: the work as a text list, with a preview that follows the pointer (phantom.land idea) ---------- */
+function indexView() {
+  const ol = $('#idx'), g = $('#grid'), vw = $('.vw'), xh = $('.xhint'); if (!ol || !vw) return;
+  ol.innerHTML = PROJECTS.map((p, i) => `<li><button type="button" class="row" data-id="${esc(p.id)}" data-q="${esc((p.title + ' ' + p.artist).toLowerCase())}"><span class="n">${String(i + 1).padStart(2, '0')}</span><b class="t">${esc(p.title)}</b><span class="s">${esc([p.artist, p.services].filter(Boolean).join(' · '))}</span><span class="y">${esc(p.year || (i ? '' : 'New'))}</span><i class="ar" aria-hidden="true">↗</i></button></li>`).join('');
+  $$('.row', ol).forEach(r => { r.dataset.cur = 'Play'; r.onclick = () => openProject(r.dataset.id, r); });
+  $$('button', vw).forEach(bt => bt.onclick = () => {
+    const ix = bt.dataset.v === 'index';
+    $$('button', vw).forEach(o => o.setAttribute('aria-pressed', String(o === bt)));
+    g.hidden = ix; ol.hidden = !ix; if (xh) xh.hidden = ix;
+    if (ix) $$('li', ol).forEach((li, i) => { li.style.setProperty('--i', i); li.classList.remove('in'); void li.offsetWidth; li.classList.add('in'); });
+  });
+  if (!matchMedia('(hover:hover)').matches) return;
+  const pv = document.createElement('div'); pv.className = 'idxp'; pv.setAttribute('aria-hidden', 'true'); document.body.append(pv);
+  let x = 0, y = 0, cx = 0, cy = 0, on = false, raf = 0, cur = '';
+  const step = () => { cx += (x - cx) * .18; cy += (y - cy) * .18; pv.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) rotate(${clamp((x - cx) * .06, -8, 8).toFixed(2)}deg)`; raf = on || Math.abs(x - cx) > .5 ? requestAnimationFrame(step) : 0; };
+  ol.addEventListener('pointermove', e => { x = e.clientX + 24; y = e.clientY - 90; if (!raf) raf = requestAnimationFrame(step); }, { passive: true });
+  $$('.row', ol).forEach(r => r.addEventListener('pointerenter', e => {
+    if (cur !== r.dataset.id) { cur = r.dataset.id; const p = byId(cur); pv.innerHTML = p ? poster(p) : ''; }
+    if (!on) { cx = x = e.clientX + 24; cy = y = e.clientY - 90; }
+    on = true; pv.classList.add('on'); if (!raf) raf = requestAnimationFrame(step);
+  }));
+  ol.addEventListener('pointerleave', () => { on = false; pv.classList.remove('on'); });
 }
 
 /* ---------- frame ruler on the left edge (metic.studio idea, counted in frames) ---------- */
@@ -685,7 +744,7 @@ function process() {
     `${poster(p0)}<span class="vt hotp">FINAL COMP</span>`
   ];
   const tr = $('.track', sec);
-  tr.innerHTML = S.process.map((st, i) => `<article class="step" role="listitem"><div class="vis">${vis[i % 4]}</div><div class="stx"><span class="num" aria-hidden="true">0${i + 1}</span><h3>${esc(st.name)}</h3><p>${esc(st.text)}</p></div></article>`).join('');
+  tr.innerHTML = S.process.map((st, i) => `<article class="step" role="listitem"><div class="vis">${vis[i % 4]}</div><div class="stx"><span class="num" aria-hidden="true">0${i + 1}</span><h3>${esc(st.name)}</h3><p>${esc(st.text)}</p>${st.tag ? `<span class="tg"><i></i><em>${esc(st.tag)}</em></span>` : ''}</div></article>`).join('');
   const bar = $('.pbar i', sec);
   let max = 0;
   const size = () => { max = Math.max(0, tr.scrollWidth - innerWidth + 24); sec.style.height = (innerHeight + max * 1.1) + 'px'; upd(); };
@@ -717,7 +776,7 @@ function xray() {
 
 /* ---------- start ---------- */
 const run = (name, fn) => { try { fn(); } catch (e) { console.error('[' + name + ']', e); } };
-run('grid', grid); run('xray', xray); run('nav', nav); run('intro', intro); run('instagram', instagram); run('manifesto', manifesto); run('process', process); run('ruler', ruler); run('split', splitHeads);
+run('boot', boot); run('grid', grid); run('index', indexView); run('clock', clock); run('xray', xray); run('nav', nav); run('intro', intro); run('instagram', instagram); run('manifesto', manifesto); run('process', process); run('ruler', ruler); run('split', splitHeads);
 run('pricing', pricing); run('about', about);
 run('footer', footer); run('project', projectDialog); run('fit', fits); run('roll', rollText); run('cursor', cursor);
 })();

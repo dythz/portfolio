@@ -11,10 +11,11 @@
 <link rel="icon" href="assets/dythz-logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
+<div class="boot" aria-hidden="true"><div class="bt"></div><div class="bb"></div><div class="bc"><span class="bk">Dythz <em>VFX</em></span><span class="bf">Rendering frames</span><span class="bn">000</span><span class="bs">Click to skip</span></div><i class="bp"></i></div>
 <a class="skip" href="#portfolio">Skip to the work</a>
 <div class="aurora" aria-hidden="true"></div>
 <div class="ruler" aria-hidden="true"></div>
@@ -29,6 +30,7 @@
   <a class="brand" href="#top" aria-label="Dythz, back to top"><svg class="logo" viewBox="0 0 4139 2055" aria-hidden="true"><use href="#lg" fill="currentColor"/></svg></a>
   <nav class="tabs" aria-label="Sections"><span class="ind" aria-hidden="true"></span><a href="#portfolio">Portfolio</a><a href="#pricing">Pricing</a><a href="#about">About</a></nav>
   <label class="srch"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="vh">Search a video by name</span><input type="search" placeholder="Search a video" autocomplete="off"><ul role="list"></ul></label>
+  <span class="clk" title="Local time in São Paulo"><b>--:--</b><sup>SP</sup></span>
   <a class="cta" data-ig="dm" href="https://ig.me/m/dythzfx_" target="_blank" rel="noopener"><span>Start a project</span><i aria-hidden="true">↗</i></a>
 </header>
 
@@ -75,9 +77,10 @@
 
   <section class="sec port" id="portfolio" aria-labelledby="port-title">
     <div class="wrap">
-      <div class="top"><p class="lbl"><i></i>Selected work</p><span class="count" id="count" aria-live="polite"></span></div>
+      <div class="top"><p class="lbl"><i></i>Selected work</p><span class="count" id="count" aria-live="polite"></span><div class="vw" role="group" aria-label="How to show the work"><button type="button" data-v="grid" aria-pressed="true">Grid</button><button type="button" data-v="index" aria-pressed="false">Index</button></div></div>
       <h2 class="H fit" id="port-title"><span class="ln">The work</span></h2>
       <div class="grid" id="grid"></div>
+      <ol class="idx" id="idx" role="list" hidden></ol>
       <p class="empty" id="empty" hidden>No video with that name. Try another word.</p>
       <p class="xhint" aria-hidden="true"><i></i>Hover a shot to see the raw plate under it</p>
     </div>
