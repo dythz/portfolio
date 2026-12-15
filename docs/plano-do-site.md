@@ -81,8 +81,8 @@ Um player só, usado no showreel, nos projetos e no antes/depois. Os vídeos vê
 - Usar o link de compartilhamento de cada arquivo trocando `?dl=0` por `?raw=1`, para o navegador tocar o arquivo direto no `<video>`.
 - Exportar para web: MP4 H.264, 1080p, 6–8 Mbps, áudio AAC, com `faststart` (começa a tocar antes de baixar tudo). Uma versão 720p para celular, se possível.
 - `preload="none"` e poster em WebP: o vídeo só gasta banda quando alguém aperta play.
-- **Limite:** a Dropbox pausa os links compartilhados por 24 h quando passam do limite diário de tráfego. No plano grátis são 20 GB por dia (cerca de 300 vídeos de 1 min em 1080p assistidos inteiros); nos planos pagos, como o Plus, 1 TB por dia.
-- **Plano B, se um link cair:** cada projeto guarda também um link do YouTube (não listado) ou Vimeo; se o vídeo do Dropbox der erro ao carregar, o player troca sozinho para esse link.
+- **Limite:** o Dropbox do Dythz é pago. Segundo a ajuda da Dropbox, os planos pagos como Plus e Professional têm 1 TB de tráfego por dia nos links compartilhados, o que sobra para um portfólio.
+- **Plano B (opcional):** cada projeto pode guardar também um link do YouTube não listado; se o vídeo do Dropbox der erro ao carregar, o player troca sozinho para esse link.
 - Os links ficam em um arquivo só (`content/projects.json`), para trocar o lugar dos vídeos depois sem mexer no site.
 
 ---
@@ -316,7 +316,7 @@ O site ordena pela `date`, do mais recente para o mais antigo, então basta adic
 ## 13. O que falta do Dythz
 
 1. Quais **3 trabalhos** vão para o antes/depois, com o frame No VFX e o With VFX de cada um, e a história de cada projeto.
-2. Os **links do Dropbox** dos vídeos (e, se der, uma versão no YouTube não listado como plano B).
+2. Os **links do Dropbox** dos vídeos.
 3. O **pacote de preços**: itens, valores, prazos e extras.
 4. A **lista de ferramentas** e de serviços.
 5. As respostas do **About** (seção 8), aos poucos.
