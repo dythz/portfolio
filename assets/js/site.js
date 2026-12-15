@@ -236,7 +236,7 @@ function intro() {
   requestAnimationFrame(f);
 }
 
-/* ---------- text morph: one line blurs into the next through the gooey filter ---------- */
+/* ---------- text morph: one line blurs and slides into the next ---------- */
 function textMorph(el, list, hold = 2.6) {
   const a = $('.a', el), b = $('.b', el); let i = 0, mt = 0, cd = hold;
   a.textContent = list[0]; b.textContent = list[1 % list.length]; b.style.opacity = 0;
@@ -245,13 +245,14 @@ function textMorph(el, list, hold = 2.6) {
   loop(el, (t, dt) => {
     if (cd > 0) { cd -= dt; return; }
     mt += dt / 1.1; const p = Math.min(mt, 1), g = 1 - p;
-    b.style.filter = `blur(${Math.min(8 / p - 8, 100)}px)`; b.style.opacity = Math.pow(p, .4);
-    a.style.filter = `blur(${Math.min(8 / g - 8, 100)}px)`; a.style.opacity = Math.pow(g, .4);
-    if (mt >= 1) { i = (i + 1) % list.length; a.textContent = list[i]; b.textContent = list[(i + 1) % list.length]; a.style.filter = ''; a.style.opacity = 1; b.style.opacity = 0; mt = 0; cd = hold; }
+    const e = p * p * (3 - 2 * p);
+    b.style.filter = `blur(${((1 - e) * 12).toFixed(1)}px)`; b.style.opacity = e.toFixed(3); b.style.transform = `translateY(${((1 - e) * 18).toFixed(1)}px)`;
+    a.style.filter = `blur(${(e * 12).toFixed(1)}px)`; a.style.opacity = (1 - e).toFixed(3); a.style.transform = `translateY(${(-e * 18).toFixed(1)}px)`;
+    if (mt >= 1) { i = (i + 1) % list.length; a.textContent = list[i]; b.textContent = list[(i + 1) % list.length]; a.style.filter = ''; a.style.opacity = 1; a.style.transform = ''; b.style.opacity = 0; mt = 0; cd = hold; }
   });
 }
 
-/* ---------- instagram: concave carousel (a gallery wall curving around you), turned by scroll ---------- */
+/* ---------- instagram: concave carousel (a gallery wall curving around you); spins on its own, drag or arrows ---------- */
 function instagram() {
   const sec = $('#instagram'), pin = $('.pin', sec);
   const H1 = $('.tm', sec), ML = S.hero.morphLines && S.hero.morphLines.length ? S.hero.morphLines : [S.hero.statement];
@@ -283,9 +284,7 @@ function instagram() {
       else if (Math.abs(vel) > 2) { off += vel * dt; vel *= .94; }
       else if (!RM) { idle += dt; spd += ((hov ? 2 : idle < 1.5 ? 0 : 9) - spd) * Math.min(1, dt * 2); off -= spd * dt; }
     }
-    const r = sec.getBoundingClientRect(), H = pin.clientHeight || innerHeight;
-    const p = clamp(-r.top / ((sec.offsetHeight - H) || 1), 0, 1);
-    rot = -p * (N - 1) * step + off;
+    rot = off;
     ring.style.transform = `translateZ(${R}px) rotateY(${rot}deg)`;
     cards.forEach((c, i) => {
       const a = ((i * step + rot) % 360 + 540) % 360 - 180, on = Math.abs(a) < 62;
@@ -601,26 +600,56 @@ function pixels(host) {
   });
 }
 
-/* ---------- opening: a frame counter, then the white gate splits open on the green card ---------- */
+/* ---------- opening: the logo gets sketched in pencil, inks in, then the white gate splits open on the green card ---------- */
 function boot() {
   const b = $('.boot'), de = document.documentElement;
   if (!b || RM || location.hash.length > 1) { if (b) b.remove(); BOOT.open = -1e9; de.classList.add('ready'); return; }
   b.classList.add('ctl'); de.classList.add('booting'); de.style.overflow = 'hidden';
-  const n = $('.bn', b), bar = $('.bp', b), t0 = performance.now(), T = 1300; let done = false;
+  const sk = $('.sk', b), src = $('#lg path'), d = src ? src.getAttribute('d') : '';
+  const parts = d.split(/(?=M)/).filter(s => s.trim());
+  const pass = (cls, fid, dl) => `<g class="${cls}" filter="url(#${fid})">${parts.map((p, i) => `<path d="${p}" pathLength="1" style="--d:${(dl + i * .035).toFixed(3)}s"/>`).join('')}</g>`;
+  const X0 = -198, Y0 = -1867, W = 4139, H = 2055, ext = 900;
+  const guide = (x1, y1, x2, y2, dl) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" pathLength="1" style="--d:${dl}s"/>`;
+  sk.innerHTML = `<defs><filter id="skA" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="22"/></filter><filter id="skB" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="30"/></filter></defs>`
+    + `<g class="gd">${guide(X0 - ext, 0, X0 + W + ext, 0, 0)}${guide(X0 - ext, Y0 + H * .18, X0 + W + ext, Y0 + H * .18, .08)}${guide(X0 + W * .02, Y0 - 300, X0 + W * .02, Y0 + H + 300, .16)}${guide(X0 + W * .98, Y0 - 300, X0 + W * .98, Y0 + H + 300, .24)}<circle cx="${X0 + W / 2}" cy="${Y0 + H / 2}" r="${H * .62}" pathLength="1" style="--d:.3s"/></g>`
+    + pass('p1', 'skA', .15) + `<g transform="translate(14 -10)">${pass('p2', 'skB', .45)}</g>`
+    + `<use href="#lg" class="fl" x="${X0}" y="${Y0}" width="${W}" height="${H}"/>`;
+  let done = false;
   const finish = () => {
     if (done) return; done = true;
-    n.textContent = '100'; bar.style.transform = 'scaleX(1)';
-    b.classList.add('open'); BOOT.open = performance.now(); de.classList.add('ready');
+    b.classList.add('draw', 'fill', 'open'); BOOT.open = performance.now(); de.classList.add('ready');
     setTimeout(() => { de.style.overflow = ''; b.remove(); }, 1250);
   };
-  const tick = now => {
-    if (done) return;
-    const p = clamp((now - t0) / T, 0, 1), e = 1 - Math.pow(1 - p, 3);
-    n.textContent = String(Math.round(e * 100)).padStart(3, '0'); bar.style.transform = `scaleX(${e.toFixed(4)})`;
-    if (p >= 1) setTimeout(finish, 160); else requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
+  requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add('draw')));
+  setTimeout(() => { if (!done) b.classList.add('fill'); }, 1900);
+  setTimeout(finish, 2700);
   b.addEventListener('click', finish); addEventListener('keydown', finish, { once: true }); addEventListener('wheel', finish, { once: true, passive: true });
+}
+
+/* ---------- services: big rows, each opens a DM about that service; a frame follows the pointer (itsoffbrand / phantom idea) ---------- */
+function services() {
+  const ol = $('.svl'); if (!ol || !S.services) return;
+  ol.innerHTML = S.services.map((s, i) => `<li><a class="row" href="${esc(IG.dm)}" target="_blank" rel="noopener" data-ig="dm"><span class="n">${String(i + 1).padStart(2, '0')}</span><b class="t">${esc(s.name)}</b><em class="s">${esc(s.note || '')}</em><i class="ar" aria-hidden="true">↗</i></a></li>`).join('');
+  const rows = $$('.row', ol);
+  rows.forEach((r, i) => { r.dataset.cur = 'Ask'; r.setAttribute('aria-label', `Ask about ${S.services[i].name} on Instagram`); });
+  hoverPreview(ol, rows, i => PROJECTS.length ? poster(PROJECTS[i % PROJECTS.length]) : '');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { ol.classList.add('in'); io.unobserve(ol); } }), { rootMargin: '0px 0px -10% 0px' });
+  io.observe(ol);
+}
+
+/* ---------- a small frame that follows the pointer over a list of rows ---------- */
+function hoverPreview(list, rows, html) {
+  if (!matchMedia('(hover:hover)').matches) return;
+  const pv = document.createElement('div'); pv.className = 'idxp'; pv.setAttribute('aria-hidden', 'true'); document.body.append(pv);
+  let x = 0, y = 0, cx = 0, cy = 0, on = false, raf = 0, cur = -1;
+  const step = () => { cx += (x - cx) * .18; cy += (y - cy) * .18; pv.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) rotate(${clamp((x - cx) * .06, -8, 8).toFixed(2)}deg)`; raf = on || Math.abs(x - cx) > .5 ? requestAnimationFrame(step) : 0; };
+  list.addEventListener('pointermove', e => { x = e.clientX + 24; y = e.clientY - 90; if (!raf) raf = requestAnimationFrame(step); }, { passive: true });
+  rows.forEach((r, i) => r.addEventListener('pointerenter', e => {
+    if (cur !== i) { cur = i; pv.innerHTML = html(i); }
+    if (!on) { cx = x = e.clientX + 24; cy = y = e.clientY - 90; }
+    on = true; pv.classList.add('on'); if (!raf) raf = requestAnimationFrame(step);
+  }));
+  list.addEventListener('pointerleave', () => { on = false; pv.classList.remove('on'); });
 }
 
 /* ---------- live time in São Paulo, in the nav (fiasco.design idea) ---------- */
@@ -641,17 +670,7 @@ function indexView() {
     g.hidden = ix; ol.hidden = !ix; if (xh) xh.hidden = ix;
     if (ix) $$('li', ol).forEach((li, i) => { li.style.setProperty('--i', i); li.classList.remove('in'); void li.offsetWidth; li.classList.add('in'); });
   });
-  if (!matchMedia('(hover:hover)').matches) return;
-  const pv = document.createElement('div'); pv.className = 'idxp'; pv.setAttribute('aria-hidden', 'true'); document.body.append(pv);
-  let x = 0, y = 0, cx = 0, cy = 0, on = false, raf = 0, cur = '';
-  const step = () => { cx += (x - cx) * .18; cy += (y - cy) * .18; pv.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) rotate(${clamp((x - cx) * .06, -8, 8).toFixed(2)}deg)`; raf = on || Math.abs(x - cx) > .5 ? requestAnimationFrame(step) : 0; };
-  ol.addEventListener('pointermove', e => { x = e.clientX + 24; y = e.clientY - 90; if (!raf) raf = requestAnimationFrame(step); }, { passive: true });
-  $$('.row', ol).forEach(r => r.addEventListener('pointerenter', e => {
-    if (cur !== r.dataset.id) { cur = r.dataset.id; const p = byId(cur); pv.innerHTML = p ? poster(p) : ''; }
-    if (!on) { cx = x = e.clientX + 24; cy = y = e.clientY - 90; }
-    on = true; pv.classList.add('on'); if (!raf) raf = requestAnimationFrame(step);
-  }));
-  ol.addEventListener('pointerleave', () => { on = false; pv.classList.remove('on'); });
+  hoverPreview(ol, $$('.row', ol), i => poster(PROJECTS[i]));
 }
 
 /* ---------- frame ruler on the left edge (metic.studio idea, counted in frames) ---------- */
@@ -694,7 +713,6 @@ function splitHeads() {
 /* ---------- manifesto: giant words blur in with the scroll, the last line in red (air.inc + terradeninguem.com ideas) ---------- */
 function manifesto() {
   const m = S.manifesto; const sec = $('#manifesto'); if (!m || !sec) return;
-  $('.mlbl', sec).textContent = m.label || '';
   const h = $('.mtx', sec);
   h.innerHTML = words(m.text, 'mw') + ` <span class="hot">${words(m.hot, 'mw')}<svg class="sq" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20 C 40 4, 62 28, 96 15 S 152 3, 186 18 S 252 29, 296 9"/></svg></span>`;
   const ws = $$('.mw', h), sq = $('.sq path', h);
@@ -732,33 +750,6 @@ function manifesto() {
   });
 }
 
-/* ---------- process: pinned, the four steps slide across (terradeninguem.com idea) ---------- */
-function process() {
-  const sec = $('#process'); if (!sec || !S.process) return;
-  const p0 = PROJECTS[0] || { title: 'Title', poster: { material: 'chrome', scene: 'bw' } };
-  const marks = Array.from({ length: 7 }, (_, i) => `<i style="--x:${[18, 34, 62, 78, 26, 55, 82][i]}%;--y:${[22, 64, 30, 70, 44, 82, 48][i]}%;--d:${i * .37}s"></i>`).join('');
-  const vis = [
-    `${poster(p0, true)}<span class="vt">RAW PLATE</span><span class="vf"><i></i><i></i><i></i><i></i></span>`,
-    `${poster(p0, true)}<span class="trk" aria-hidden="true">${marks}</span><span class="vt">CAMERA SOLVE</span>`,
-    `<span class="wf"><b>${esc(p0.title)}</b></span><span class="vt">3D BUILD</span>`,
-    `${poster(p0)}<span class="vt hotp">FINAL COMP</span>`
-  ];
-  const tr = $('.track', sec);
-  tr.innerHTML = S.process.map((st, i) => `<article class="step" role="listitem"><div class="vis">${vis[i % 4]}</div><div class="stx"><span class="num" aria-hidden="true">0${i + 1}</span><h3>${esc(st.name)}</h3><p>${esc(st.text)}</p>${st.tag ? `<span class="tg"><i></i><em>${esc(st.tag)}</em></span>` : ''}</div></article>`).join('');
-  const bar = $('.pbar i', sec);
-  let max = 0;
-  const size = () => { max = Math.max(0, tr.scrollWidth - innerWidth + 24); sec.style.height = (innerHeight + max * 1.1) + 'px'; upd(); };
-  const upd = () => {
-    const p = clamp((scrollY - sec.offsetTop) / ((sec.offsetHeight - innerHeight) || 1), 0, 1);
-    tr.style.transform = `translate3d(${(-p * max).toFixed(1)}px,0,0)`; bar.style.transform = `scaleX(${p.toFixed(3)})`;
-    $$('.step', tr).forEach((s2, i, a) => s2.classList.toggle('on', p >= i / a.length - .02));
-  };
-  addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true });
-  addEventListener('resize', size);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
-  size();
-}
-
 /* ---------- portfolio: an x-ray lens shows the raw plate under the finished shot (metic.studio idea) ---------- */
 function xray() {
   if (!matchMedia('(hover:hover)').matches) { const xh = $('.xhint'); if (xh) xh.hidden = true; return; }
@@ -776,7 +767,7 @@ function xray() {
 
 /* ---------- start ---------- */
 const run = (name, fn) => { try { fn(); } catch (e) { console.error('[' + name + ']', e); } };
-run('boot', boot); run('grid', grid); run('index', indexView); run('clock', clock); run('xray', xray); run('nav', nav); run('intro', intro); run('instagram', instagram); run('manifesto', manifesto); run('process', process); run('ruler', ruler); run('split', splitHeads);
+run('boot', boot); run('grid', grid); run('index', indexView); run('clock', clock); run('services', services); run('xray', xray); run('nav', nav); run('intro', intro); run('instagram', instagram); run('manifesto', manifesto); run('ruler', ruler); run('split', splitHeads);
 run('pricing', pricing); run('about', about);
 run('footer', footer); run('project', projectDialog); run('fit', fits); run('roll', rollText); run('cursor', cursor);
 })();

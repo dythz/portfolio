@@ -606,3 +606,48 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .stx .tg i{width:48px;height:1px;background:currentColor;opacity:.45}
 .stx .tg em{font:400 italic 20px/1 var(--serif);opacity:.85}
 @media(prefers-reduced-motion:reduce){.boot{display:none}.idx li.in{animation:none}.idxp{transition:none}.idx .t{transition:none}}
+
+/* ===== round 9: pencil-sketch opening, pill labels in Inter, cleaner headline, still carousel, services ===== */
+.boot .bc{display:grid;place-items:center;padding:0}
+.boot .sk{width:min(60vw,690px,76vh);height:auto;aspect-ratio:4139/2055;overflow:visible;transition:transform 1s cubic-bezier(.76,0,.24,1),opacity .5s}
+.boot .sk path,.boot .sk line,.boot .sk circle{fill:none;stroke-dasharray:1 1;stroke-dashoffset:1;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.boot .sk .p1 path{stroke:var(--pine);stroke-width:1.6;transition:stroke-dashoffset 1.25s cubic-bezier(.45,.05,.25,1) var(--d)}
+.boot .sk .p2 path{stroke:var(--hunter);stroke-width:1;opacity:.55;transition:stroke-dashoffset 1.25s cubic-bezier(.45,.05,.25,1) var(--d)}
+.boot .sk .gd *{stroke:var(--sage);stroke-width:.8;opacity:.6;stroke-dasharray:1 1;transition:stroke-dashoffset 1s ease var(--d),opacity .5s}
+.boot .sk .fl{color:var(--pine);fill:var(--pine);opacity:0;transition:opacity .55s ease}
+.boot.draw .sk path,.boot.draw .sk line,.boot.draw .sk circle{stroke-dashoffset:0}
+.boot.fill .sk .fl{opacity:1}
+.boot.fill .sk .gd *{opacity:0}
+.boot.open .sk{transform:scale(.9);opacity:0}
+/* pill labels: rounded, Inter */
+.lbl{font:600 13px/1 var(--body);letter-spacing:-.005em;text-transform:none;border-radius:999px;padding:8px 14px 8px 10px}
+.lbl i{width:8px;height:8px;border-radius:50%}
+.vw button{font:600 13px var(--body);letter-spacing:-.005em;text-transform:none}
+/* headline over the carousel: clean Inter Tight, no gooey edges */
+.tm{filter:none;font:700 clamp(40px,6.4vw,96px)/.98 var(--ui);text-transform:none;letter-spacing:-.055em;max-width:15ch}
+.tm span{will-change:transform,filter,opacity}
+/* carousel is no longer driven by scroll, so the section is a normal height */
+.insta{height:auto}
+.insta .pin{position:relative;height:auto;min-height:min(100svh,920px)}
+@media(max-width:760px){.insta{height:auto}}
+/* services */
+.svc .top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;border-top:1.5px solid var(--text);padding-top:10px;margin-bottom:10px}
+.svc .top .lbl{margin:0}
+.svc .count{font:500 14px var(--ui);color:var(--soft)}
+.svl{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
+.svl li{border-bottom:1px solid var(--line);opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.svl.in li{opacity:1;transform:none}
+.svl.in li:nth-child(2){transition-delay:.07s}.svl.in li:nth-child(3){transition-delay:.14s}.svl.in li:nth-child(4){transition-delay:.21s}.svl.in li:nth-child(5){transition-delay:.28s}
+.svl .row{display:grid;grid-template-columns:44px auto 1fr 28px;gap:18px;align-items:center;padding:16px 6px;position:relative;isolation:isolate;text-decoration:none;color:inherit}
+.svl .row::before{content:"";position:absolute;inset:0;background:var(--pine);transform:scaleY(0);transform-origin:50% 100%;transition:transform .45s cubic-bezier(.7,0,.2,1);z-index:-1}
+.svl .n{font:500 12px var(--mono);color:var(--soft);transition:color .3s}
+.svl .t{font:extra-condensed 800 clamp(40px,7vw,96px)/.9 var(--head);text-transform:uppercase;letter-spacing:-.01em;color:var(--pine);transition:color .3s,transform .45s cubic-bezier(.2,.7,.2,1)}
+.svl .s{font:400 italic clamp(16px,1.6vw,22px)/1.15 var(--serif);color:var(--soft);justify-self:end;text-align:right;max-width:30ch;transition:color .3s}
+.svl .ar{font-style:normal;font-size:20px;color:var(--pine);transition:color .3s,transform .4s}
+.svl .row:hover::before,.svl .row:focus-visible::before{transform:scaleY(1)}
+.svl .row:hover .t,.svl .row:focus-visible .t{color:#fff;transform:translateX(10px)}
+.svl .row:hover .n,.svl .row:hover .s,.svl .row:focus-visible .n,.svl .row:focus-visible .s{color:#ffffffc7}
+.svl .row:hover .ar,.svl .row:focus-visible .ar{color:var(--yellow);transform:rotate(45deg)}
+.svl .row:focus-visible{outline:2px solid var(--hunter);outline-offset:2px}
+@media(max-width:700px){.svl .row{grid-template-columns:28px 1fr 22px;gap:10px}.svl .s{grid-column:2;grid-row:2;justify-self:start;text-align:left}.svl .ar{grid-column:3;grid-row:1}}
+@media(prefers-reduced-motion:reduce){.svl li{opacity:1;transform:none;transition:none}}

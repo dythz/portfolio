@@ -28,14 +28,15 @@ window.SITE = {
   },
 
   // big statement after the carousel; `hot` is drawn in red with a hand-drawn line under it
-  manifesto: { label: 'Why VFX', text: 'No crane. No explosion. No budget for it.', hot: 'Still in your video.' },
+  manifesto: { text: 'No crane. No explosion. No budget for it.', hot: 'Still in your video.' },
 
-  // the 4 steps that slide across in "How a shot gets made"; `tag` is the small italic word under each step
-  process: [
-    { name: 'Plate', tag: 'Raw footage', text: 'You send the clip straight from the shoot.' },
-    { name: 'Track', tag: 'Locked to the shot', text: 'I track the camera so every effect sticks to the shot.' },
-    { name: 'Build', tag: 'Made in 3D', text: 'Titles and elements get built and lit in 3D.' },
-    { name: 'Comp', tag: 'Final frame', text: 'It all gets blended into the frame until it looks shot for real.' }
+  // the services list (rows that open an Instagram DM); edit the names and the short line under each
+  services: [
+    { name: '3D titles', note: 'Your song or your name, built and lit in 3D' },
+    { name: 'Compositing', note: 'Effects blended in until they look shot for real' },
+    { name: 'Tracking', note: 'Every effect locked to the camera move' },
+    { name: 'Rotoscoping', note: 'Clean cut-outs of the artist, frame by frame' },
+    { name: 'Cleanup', note: 'Rigs, crew and slip-ups painted out of the shot' }
   ],
 
   ribbon: 'No VFX → With VFX • DM “VFX” on Instagram • ',
