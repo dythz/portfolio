@@ -536,6 +536,8 @@ html{scrollbar-color:var(--sage) transparent;caret-color:var(--brick)}
 .xhint{display:inline-flex;align-items:center;gap:9px;margin:18px 0 0;font:500 12px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--soft)}
 .xhint i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--sage)}
 .xhint[hidden]{display:none}
+/* author display rules (.grid, .card) beat the browser's [hidden]; make hidden always win so Grid/Index and search filtering work */
+[hidden]{display:none!important}
 
 @media(prefers-reduced-motion:reduce){.splt .ch{transform:none}.hud .rec i{animation:none}}
 
