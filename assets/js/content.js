@@ -146,7 +146,7 @@ window.SITE = {
       "I'm a VFX artist from São Paulo, working with artists and directors in Brazil, the US and China. In 3 years I've worked on more than 200 projects, adding the shots their budgets couldn't film. I work across 3D, compositing, VFX and motion, mostly in After Effects and Blender.",
       "Lately I've brought Higgsfield into my workflow, so I can move faster without cutting corners.",
       'I always deliver on time, with clean, organized files. I offer a lot of services, and whatever your project needs, you are always welcome to bring it to me.',
-      "I'm available at any hour, any time zone. Just send me a DM."
+      "I'm available at any hour, any time zone. Every project gets its own price, and we can work it out together on Instagram. Just send me a DM."
     ],
     cta: 'Work with me'
   }
