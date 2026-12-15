@@ -678,7 +678,6 @@ function services() {
   ol.innerHTML = S.services.map((s, i) => `<li><a class="row" href="${esc(IG.dm)}" target="_blank" rel="noopener" data-ig="dm"><span class="n">${String(i + 1).padStart(2, '0')}</span><b class="t">${esc(s.name)}</b><em class="s">${esc(s.note || '')}</em><i class="ar" aria-hidden="true">↗</i></a></li>`).join('');
   const rows = $$('.row', ol);
   rows.forEach((r, i) => { r.dataset.cur = 'Ask'; r.setAttribute('aria-label', `Ask about ${S.services[i].name} on Instagram`); });
-  hoverPreview(ol, rows, i => PROJECTS.length ? poster(PROJECTS[i % PROJECTS.length]) : '');
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { ol.classList.add('in'); io.unobserve(ol); } }), { rootMargin: '0px 0px -10% 0px' });
   io.observe(ol);
 }
