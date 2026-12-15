@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Editar o site · DYTHZ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="assets/dythz-logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pine:#1E3524;--hunter:#386641;--sage:#6A994E;--yellow:#A7C957;--cream:#F2E8CF;--brick:#BC4749;--text:#14201A;--soft:#4d5a52;--line:#14201a1f;--bg:#f7f5ee}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 Inter,system-ui,sans-serif;color:var(--text);background:var(--bg)}
+button,input,textarea,select{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 18px;background:var(--pine);color:var(--cream)}
+.top h1{font:800 26px/1 'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase;margin:0 auto 0 0;letter-spacing:.01em}
+.top .st{font-size:13px;opacity:.85;width:100%;order:3}
+@media(min-width:760px){.top .st{width:auto;order:0}}
+.b{border:0;border-radius:99px;padding:9px 16px;font-weight:600;font-size:14px;cursor:pointer;background:#f2e8cf1f;color:var(--cream);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.b:hover{background:#f2e8cf33}
+.b.go{background:var(--yellow);color:var(--pine)}
+.b.go:hover{background:#b9d86a}
+.b.go[disabled]{opacity:.5;cursor:default}
+.lay{display:grid;grid-template-columns:1fr;min-height:calc(100% - 64px)}
+@media(min-width:1100px){.lay{grid-template-columns:minmax(460px,600px) 1fr}}
+.ed{padding:18px 18px 120px;overflow:auto}
+@media(min-width:1100px){.ed{height:calc(100vh - 64px)}}
+.pv{display:none;position:relative;background:#e9e6dc;border-left:1px solid var(--line)}
+@media(min-width:1100px){.pv{display:flex;flex-direction:column;height:calc(100vh - 64px)}}
+.pv .bar{display:flex;gap:6px;padding:8px 12px;align-items:center;font-size:13px;color:var(--soft)}
+.pv .bar button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;cursor:pointer;font-size:13px}
+.pv .bar button[aria-pressed="true"]{background:var(--pine);color:var(--cream);border-color:var(--pine)}
+.pv .fr{flex:1;display:flex;justify-content:center;padding:0 12px 12px;min-height:0}
+.pv iframe{border:0;width:100%;height:100%;background:#fff;border-radius:14px;box-shadow:0 10px 30px #14201a1f}
+.pv.phone iframe{width:390px}
+.intro{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:16px;font-size:14px;color:var(--soft)}
+.intro b{color:var(--text)}
+.warn{background:#fff4f0;border-color:#bc474955;color:#7a2a2b}
+details.sec{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+details.sec>summary{list-style:none;cursor:pointer;padding:14px 16px;font:800 22px/1 'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:'+';margin-left:auto;font:600 20px Inter;color:var(--sage)}
+details.sec[open]>summary::after{content:'–'}
+details.sec>summary small{font:500 13px Inter;text-transform:none;color:var(--soft)}
+.in{padding:0 16px 16px}
+.f{display:block;margin:0 0 12px}
+.f>span{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--hunter);margin-bottom:4px}
+.f>em{display:block;font-style:normal;font-size:12px;color:var(--soft);margin-top:3px}
+.f input[type=text],.f input[type=url],.f textarea,.f select{width:100%;border:1px solid #14201a2e;border-radius:10px;padding:9px 11px;background:#fdfcf8}
+.f textarea{min-height:90px;resize:vertical;line-height:1.5}
+.f input:focus,.f textarea:focus,.f select:focus{outline:2px solid var(--sage);outline-offset:1px;border-color:transparent}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:center;margin:0 0 12px;font-size:14px}
+.item{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:#fcfbf7}
+.item>.hd{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
+.item>.hd img,.item>.hd .noimg{width:64px;height:48px;object-fit:cover;border-radius:8px;background:#ddd;flex:none}
+.item>.hd .t{flex:1;min-width:0}
+.item>.hd .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item>.hd .t small{color:var(--soft);font-size:12px}
+.pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.pill.on{background:#a7c95733;color:#2c5a1a}
+.pill.off{background:#bc474922;color:#8b2f31}
+.mini{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;flex:none}
+.mini:hover{background:var(--cream)}
+.item>.bd{padding:4px 12px 12px;border-top:1px solid var(--line)}
+.item:not(.open)>.bd{display:none}
+.add{border:1.5px dashed #14201a40;background:none;border-radius:12px;padding:10px 14px;width:100%;cursor:pointer;font-weight:600;color:var(--hunter)}
+.add:hover{background:#a7c9571f}
+.del{border:0;background:none;color:var(--brick);cursor:pointer;font-weight:600;padding:6px 0}
+.img{display:flex;gap:10px;align-items:center}
+.img img{width:96px;height:72px;object-fit:cover;border-radius:8px;background:#ddd}
+.img .b2{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px;cursor:pointer;font-size:13px;font-weight:600}
+.more{font-size:13px;color:var(--hunter);cursor:pointer;margin:-4px 0 10px;display:inline-block}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--pine);color:var(--cream);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.3s;z-index:50;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.stop{max-width:560px;margin:15vh auto;padding:24px;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/js/content.js"></script>
+<script src="meus-projetos.js"></script>
+<script src="assets/js/parse-projetos.js"></script>
+<script>
+(() => {
+'use strict';
+const app = document.getElementById('app');
+const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+if (!LOCAL) {
+  app.innerHTML = '<div class="stop"><h1>Editor do site</h1><p>Este editor só funciona no seu PC, em http://localhost:8000/editar.html. Aqui no site público ele não muda nada.</p></div>';
+  return;
+}
+
+/* ---------- tiny helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const slug = t => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const toast = (m, ms = 3200) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms); };
+
+/* ---------- what we edit ---------- */
+const SITE = clone(window.SITE || {});
+SITE.texts = SITE.texts || {};
+const PROJ = (window.parseProjetos && typeof window.PROJETOS === 'string') ? window.parseProjetos(window.PROJETOS, SITE.projects) : clone(SITE.projects || []);
+PROJ.forEach(p => {
+  p.story = p.story || {};
+  if (p.video && typeof p.video === 'object') { p.versions = p.video; p.video = p.versions.Original || ''; delete p.versions.Original; }
+  else p.versions = {};
+  p.hidden = /^(no|n[aã]o|off|false)$/i.test(String(p.show || '').trim());
+});
+const pending = {}; // path -> File (images to copy into the site folder on save)
+let dirty = false;
+const touch = () => { if (!dirty) { dirty = true; paintStatus(); } };
+addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- labels ---------- */
+const TEXTS = [
+  ['navWork', 'Menu: link do portfólio'], ['navPricing', 'Menu: link dos preços'], ['navAbout', 'Menu: link do sobre'],
+  ['startButton', 'Botão "Start a project"'], ['search', 'Busca: texto dentro da caixa'], ['scrollHint', 'Abertura: aviso para rolar'],
+  ['heroTag1', 'Abertura: canto, linha 1'], ['heroTag2', 'Abertura: canto, linha 2'],
+  ['workLabel', 'Trabalhos: etiqueta pequena'], ['workTitle', 'Trabalhos: título grande'], ['searchEmpty', 'Busca sem resultado'],
+  ['svcLabel', 'Serviços: etiqueta pequena'], ['svcTitle', 'Serviços: título grande'], ['svcHint', 'Serviços: dica ao lado'],
+  ['priceLabel', 'Preços: etiqueta pequena'], ['priceLead', 'Preços: texto de abertura'],
+  ['contactLabel', 'Contato: etiqueta pequena'], ['contactTitle', 'Contato: título grande'], ['dmButton', 'Botão de mandar DM'],
+  ['footer', 'Rodapé']
+];
+
+/* ---------- field builders (each returns html; inputs carry data-k = path) ---------- */
+const get = (o, path) => path.split('.').reduce((a, k) => a == null ? a : a[k], o);
+const set = (o, path, v) => { const ks = path.split('.'); const last = ks.pop(); const t = ks.reduce((a, k) => (a[k] = a[k] ?? {}), o); t[last] = v; };
+const fText = (label, k, v, hint = '', type = 'text') => `<label class="f"><span>${esc(label)}</span><input type="${type}" data-k="${esc(k)}" value="${esc(v)}">${hint ? `<em>${hint}</em>` : ''}</label>`;
+const fArea = (label, k, v, hint = '', rows = 4) => `<label class="f"><span>${esc(label)}</span><textarea data-k="${esc(k)}" rows="${rows}">${esc(v)}</textarea>${hint ? `<em>${hint}</em>` : ''}</label>`;
+const fChk = (label, k, v) => `<label class="chk"><input type="checkbox" data-k="${esc(k)}"${v ? ' checked' : ''}> ${esc(label)}</label>`;
+const fImg = (label, k, v, target) => `<div class="f"><span>${esc(label)}</span><div class="img"><img data-prev="${esc(k)}" src="${esc(v || '')}" alt="" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'"><div><button type="button" class="b2" data-pick="${esc(k)}" data-target="${esc(target)}">Escolher imagem</button><input type="text" data-k="${esc(k)}" value="${esc(v)}" placeholder="assets/..." style="margin-top:6px;width:100%;border:1px solid #14201a2e;border-radius:10px;padding:7px 10px;font-size:13px"></div></div></div>`;
+
+/* ---------- sections ---------- */
+const S = SITE;
+const linesOf = a => (a || []).join('\n');
+const paraOf = a => (a || []).filter(x => x != null).join('\n\n');
+
+function projItem(p, i) {
+  const on = !!(p.video || Object.keys(p.versions).length) && !p.hidden;
+  const why = p.hidden ? 'Escondido' : on ? 'No site' : 'Sem vídeo: escondido';
+  const v = p.versions || {};
+  return `<div class="item${p._open ? ' open' : ''}" data-i="${i}">
+    <div class="hd" data-tog>${p.thumb ? `<img src="${esc(pending[p.thumb] ? pending[p.thumb]._url : p.thumb)}" alt="">` : '<span class="noimg"></span>'}
+      <div class="t"><b>${esc(p.title || 'Projeto sem nome')}</b><small>${esc([p.artist, p.services, p.year].filter(Boolean).join(' · ') || ' ')}</small></div>
+      <span class="pill ${on ? 'on' : 'off'}">${why}</span>
+      <button type="button" class="mini" data-mv="-1" title="Subir (fica mais novo)" aria-label="Subir">↑</button><button type="button" class="mini" data-mv="1" title="Descer" aria-label="Descer">↓</button></div>
+    <div class="bd">
+      ${fText('Título', `P.${i}.title`, p.title)}
+      <div class="row2">${fText('Artista', `P.${i}.artist`, p.artist)}${fText('Ano', `P.${i}.year`, p.year)}</div>
+      ${fText('Tipo de trabalho', `P.${i}.services`, p.services, 'Ex.: 3D title · compositing')}
+      ${fText('Link do vídeo (Dropbox)', `P.${i}.video`, p.video, 'Cole o link de compartilhamento do Dropbox. Sem vídeo, o projeto não aparece no site.', 'url')}
+      <span class="more" data-more>${Object.keys(v).length ? 'Versões de qualidade ▾' : '+ Outras qualidades (4K, 1080p, 720p)'}</span>
+      <div data-vers${Object.keys(v).length ? '' : ' hidden'}>
+        <div class="row2">${fText('Vídeo 4K', `P.${i}.versions.4K`, v['4K'] || '', '', 'url')}${fText('Vídeo 1080p', `P.${i}.versions.1080p`, v['1080p'] || '', '', 'url')}</div>
+        ${fText('Vídeo 720p', `P.${i}.versions.720p`, v['720p'] || '', 'Com versões aqui, o player ganha o menu de qualidade.', 'url')}
+      </div>
+      ${fText('Link do mesmo clipe sem VFX (opcional)', `P.${i}.before`, p.before, 'Liga o botão No VFX / With VFX no player.', 'url')}
+      ${fImg('Capa', `P.${i}.thumb`, pending[p.thumb] ? pending[p.thumb]._url : p.thumb, `assets/ig/${p.id || slug(p.title) || 'projeto'}`)}
+      ${fText('Post no Instagram', `P.${i}.post`, p.post, '', 'url')}
+      ${fArea('The brief', `P.${i}.story.brief`, p.story.brief, 'O pedido do artista. Linha em branco separa os parágrafos.', 5)}
+      ${fArea('What I did', `P.${i}.story.did`, p.story.did, '', 6)}
+      ${fArea('The result', `P.${i}.story.result`, p.story.result, '', 4)}
+      ${fChk('Esconder este projeto do site', `P.${i}.hidden`, p.hidden)}
+      <button type="button" class="del" data-del>Apagar projeto</button>
+    </div></div>`;
+}
+
+function render() {
+  const keepOpen = $$('details.sec').map(d => d.open);
+  app.innerHTML = `
+  <div class="top"><h1>Editar o site</h1><span class="st" id="st"></span>
+    <button type="button" class="b" id="conn">Conectar a pasta do site</button>
+    <button type="button" class="b go" id="save">Salvar</button>
+    <a class="b" href="index.html" target="_blank" rel="noopener">Ver o site ↗</a></div>
+  <div class="lay"><div class="ed">
+    <div class="intro" id="intro"></div>
+
+    <details class="sec"><summary>Projetos <small>${PROJ.length} no arquivo</small></summary><div class="in">
+      <p style="margin:0 0 10px;font-size:14px;color:var(--soft)">O de cima é o mais novo e ganha o selo New. Use as setas para mudar a ordem. Toque num projeto para abrir.</p>
+      <button type="button" class="add" id="addp" style="margin-bottom:10px">+ Novo projeto</button>
+      <div id="plist">${PROJ.map(projItem).join('')}</div>
+    </div></details>
+
+    <details class="sec"><summary>Títulos e textos <small>da página</small></summary><div class="in">
+      ${fArea('Frases do título grande', 'S.hero.morphLines', linesOf(S.hero && S.hero.morphLines), 'Uma frase por linha. O título troca entre elas.', 3)}
+      ${fArea('Texto curto da abertura', 'S.hero.lead', S.hero && S.hero.lead, '', 2)}
+      <div class="row2">${fText('Manifesto', 'S.manifesto.text', S.manifesto && S.manifesto.text)}${fText('Manifesto: final em destaque', 'S.manifesto.hot', S.manifesto && S.manifesto.hot)}</div>
+      ${TEXTS.map(([k, l]) => fText(l, 'S.texts.' + k, S.texts[k] || '')).join('')}
+    </div></details>
+
+    <details class="sec"><summary>Instagram</summary><div class="in">
+      ${fText('Seu @ (sem o @)', 'S.instagram.handle', S.instagram && S.instagram.handle, 'Os links do perfil e da DM são feitos a partir dele.')}
+      ${fText('Bio', 'S.instagram.bio', S.instagram && S.instagram.bio)}
+    </div></details>
+
+    <details class="sec"><summary>Serviços</summary><div class="in"><div id="slist">
+      ${(S.services || []).map((s, i) => `<div class="item open"><div class="bd" style="border:0;padding-top:12px">
+        <div class="row2">${fText('Nome', `S.services.${i}.name`, s.name)}${fText('Descrição', `S.services.${i}.note`, s.note)}</div>
+        <button type="button" class="mini" data-smv="${i}" data-d="-1" aria-label="Subir">↑</button> <button type="button" class="mini" data-smv="${i}" data-d="1" aria-label="Descer">↓</button> <button type="button" class="del" data-sdel="${i}">Apagar</button></div></div>`).join('')}
+      </div><button type="button" class="add" id="adds">+ Novo serviço</button></div></details>
+
+    <details class="sec"><summary>Preços</summary><div class="in">
+      ${fText('Moeda', 'S.pricing.currency', S.pricing && S.pricing.currency, 'Ex.: USD')}
+      ${((S.pricing && S.pricing.packages) || []).map((k, i) => `<div class="item open"><div class="bd" style="border:0;padding-top:12px">
+        <div class="row2">${fText('Pacote', `S.pricing.packages.${i}.name`, k.name)}${fText('Preço', `S.pricing.packages.${i}.price`, k.price, 'Só o número. Vazio mostra "$ —".')}</div>
+        ${fArea('O que inclui', `S.pricing.packages.${i}.includes`, linesOf(k.includes), 'Um item por linha.', 4)}
+        ${fChk('Destacar este pacote', `S.pricing.packages.${i}.highlight`, k.highlight)}</div></div>`).join('')}
+      ${fArea('Condições', 'S.pricing.rules', linesOf(S.pricing && S.pricing.rules), 'Uma por linha. Palavras entre &lt;b&gt; e &lt;/b&gt; ficam em negrito.', 4)}
+    </div></details>
+
+    <details class="sec"><summary>Sobre mim</summary><div class="in">
+      ${fText('Título', 'S.about.title', S.about && S.about.title)}
+      ${fArea('Texto', 'S.about.text', paraOf(S.about && S.about.text), 'Linha em branco separa os parágrafos.', 6)}
+      ${fImg('Sua foto', 'S.about.photo', pending[S.about && S.about.photo] ? pending[S.about.photo]._url : (S.about && S.about.photo), 'assets/me')}
+      ${fArea('Efeitos que aparecem na rolagem', 'S.effects', linesOf(S.effects), 'Um por linha.', 4)}
+      ${fArea('Programas que você usa', 'S.toolsText', (S.tools || []).map(t => `${t.name} | ${t.short} | ${t.color}`).join('\n'), 'Um por linha: nome | sigla | cor. Ex.: After Effects | Ae | #3b2d6b', 5)}
+      ${fChk('A lista de programas ainda é um exemplo', 'S.toolsAreExample', S.toolsAreExample)}
+    </div></details>
+
+    <details class="sec"><summary>Antes e depois</summary><div class="in">
+      ${(S.beforeAfter || []).map((b, i) => `<div class="item open"><div class="bd" style="border:0;padding-top:12px">
+        <label class="f"><span>Projeto</span><select data-k="S.beforeAfter.${i}.project">${PROJ.map(p => `<option value="${esc(p.id)}"${p.id === b.project ? ' selected' : ''}>${esc(p.title)}</option>`).join('')}</select></label>
+        <div class="row2">${fImg('Quadro sem VFX', `S.beforeAfter.${i}.beforeImg`, b.beforeImg, `assets/ba/${b.project}-sem-vfx`)}${fImg('Quadro com VFX', `S.beforeAfter.${i}.afterImg`, b.afterImg, `assets/ba/${b.project}-com-vfx`)}</div></div></div>`).join('')}
+    </div></details>
+
+    <details class="sec"><summary>Opções</summary><div class="in">
+      ${fChk('Mostrar as etiquetas amarelas de lembrete (o que ainda falta)', 'S.showPlaceholderTags', S.showPlaceholderTags)}
+      ${fText('Faixa de texto (ribbon)', 'S.ribbon', S.ribbon)}
+    </div></details>
+  </div>
+  <div class="pv" id="pv"><div class="bar">Prévia <button type="button" data-w="pc" aria-pressed="true">Computador</button><button type="button" data-w="phone" aria-pressed="false">Celular</button><button type="button" id="rel">Atualizar</button></div>
+    <div class="fr"><iframe id="frame" src="index.html?embed" title="Prévia do site"></iframe></div></div></div>`;
+  $$('details.sec').forEach((d, i) => { d.open = keepOpen.length ? !!keepOpen[i] : i === 0; });
+  wire(); paintStatus();
+}
+
+/* ---------- reading the form back ---------- */
+function readField(el) {
+  const k = el.dataset.k; let v = el.type === 'checkbox' ? el.checked : el.value;
+  if (k.startsWith('P.')) {
+    const [, i, ...rest] = k.split('.'); const p = PROJ[+i]; const path = rest.join('.');
+    if (path.startsWith('versions.')) { const q = path.slice(9); if (v.trim()) p.versions[q] = v.trim(); else delete p.versions[q]; return; }
+    set(p, path, typeof v === 'string' && el.tagName !== 'TEXTAREA' ? v.trim() : v);
+    return;
+  }
+  const path = k.slice(2);
+  if (path === 'hero.morphLines' || path === 'effects' || path === 'pricing.rules' || /^pricing\.packages\.\d+\.includes$/.test(path)) v = v.split('\n').map(x => x.trim()).filter(Boolean);
+  else if (path === 'about.text') v = v.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+  else if (path === 'toolsText') {
+    S.tools = v.split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]).map(([name, short, color]) => ({ short: short || name.slice(0, 2), name, color: color || '#386641' }));
+    return;
+  } else if (typeof v === 'string' && el.tagName !== 'TEXTAREA') v = v.trim();
+  set(S, path, v);
+  if (path === 'instagram.handle') { const hnd = String(v).replace(/^@/, ''); S.instagram.handle = hnd; S.instagram.profile = `https://www.instagram.com/${hnd}/`; S.instagram.dm = `https://ig.me/m/${hnd}`; }
+}
+
+function wire() {
+  $$('[data-k]').forEach(el => el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => {
+    readField(el); touch();
+    const it = el.closest('.item[data-i]');
+    if (it && /\.(title|artist|year|services|video|hidden)$/.test(el.dataset.k)) {
+      const p = PROJ[+it.dataset.i], on = !!(p.video || Object.keys(p.versions).length) && !p.hidden;
+      $('.t b', it).textContent = p.title || 'Projeto sem nome';
+      $('.t small', it).textContent = [p.artist, p.services, p.year].filter(Boolean).join(' · ') || ' ';
+      const pl = $('.pill', it); pl.className = 'pill ' + (on ? 'on' : 'off'); pl.textContent = p.hidden ? 'Escondido' : on ? 'No site' : 'Sem vídeo: escondido';
+    }
+    if (el.dataset.k.endsWith('thumb') || el.dataset.k.endsWith('Img') || el.dataset.k.endsWith('photo')) { const im = $(`[data-prev="${CSS.escape(el.dataset.k)}"]`); if (im) im.src = el.value; }
+  }));
+  $$('#plist .item').forEach(it => {
+    const i = +it.dataset.i;
+    $('[data-tog]', it).addEventListener('click', e => { if (e.target.closest('button')) return; it.classList.toggle('open'); PROJ[i]._open = it.classList.contains('open'); });
+    $$('[data-mv]', it).forEach(b => b.onclick = () => { const j = i + +b.dataset.mv; if (j < 0 || j >= PROJ.length) return; [PROJ[i], PROJ[j]] = [PROJ[j], PROJ[i]]; touch(); render(); });
+    $('[data-del]', it).onclick = () => { if (!confirm(`Apagar o projeto "${PROJ[i].title || 'sem nome'}"? Para só tirar do site, use "Esconder".`)) return; PROJ.splice(i, 1); touch(); render(); };
+    $('[data-more]', it).onclick = () => { const v = $('[data-vers]', it); v.hidden = !v.hidden; };
+  });
+  $('#addp').onclick = () => { PROJ.unshift({ id: '', title: 'Novo projeto', artist: '', year: String(new Date().getFullYear()), services: '3D title', video: '', versions: {}, before: '', thumb: '', post: '', story: {}, hidden: false, _open: true }); touch(); render(); };
+  $('#adds').onclick = () => { (S.services = S.services || []).push({ name: 'Novo serviço', note: '' }); touch(); render(); };
+  $$('[data-smv]').forEach(b => b.onclick = () => { const i = +b.dataset.smv, j = i + +b.dataset.d; const L = S.services; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; touch(); render(); });
+  $$('[data-sdel]').forEach(b => b.onclick = () => { S.services.splice(+b.dataset.sdel, 1); touch(); render(); });
+  $$('[data-pick]').forEach(b => b.onclick = () => pickImage(b.dataset.pick, b.dataset.target));
+  $('#save').onclick = save;
+  $('#conn').onclick = () => connect(true);
+  $$('#pv [data-w]').forEach(b => b.onclick = () => { $$('#pv [data-w]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#pv').classList.toggle('phone', b.dataset.w === 'phone'); });
+  $('#rel').onclick = () => { $('#frame').src = 'index.html?embed&t=' + Date.now(); };
+}
+
+/* ---------- images: picked now, copied into the site folder on save ---------- */
+function pickImage(k, target) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/webp';
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace('jpeg', 'jpg');
+    const path = `${target}.${ext}`;
+    f._url = URL.createObjectURL(f); pending[path] = f;
+    const el = $(`input[data-k="${CSS.escape(k)}"]`); el.value = path; readField(el); touch();
+    const im = $(`[data-prev="${CSS.escape(k)}"]`); if (im) im.src = f._url;
+    const it = el.closest('.item[data-i]'); if (it) { const hi = $('.hd img, .hd .noimg', it); if (hi) hi.outerHTML = `<img src="${f._url}" alt="">`; }
+  };
+  inp.click();
+}
+
+/* ---------- writing the two files ---------- */
+const clean = s => String(s ?? '').replace(/`/g, "'").replace(/\$\{/g, '$ {').replace(/\r/g, '');
+const one = s => clean(s).replace(/\n+/g, ' ').trim();
+const body = s => clean(s).split('\n').map(l => /^\s*===/.test(l) ? ' ' + l : /^\s*\[[^\]]+\]\s*$/.test(l) ? l.replace('[', '(').replace(/\]\s*$/, ')') : l).join('\n').trim();
+let projHead = '', siteHead = '';
+async function loadHeads() {
+  try { const t = await (await fetch('meus-projetos.js', { cache: 'no-store' })).text(); const i = t.indexOf('window.PROJETOS'); projHead = i > 0 ? t.slice(0, i) : ''; } catch (e) { }
+  try { const t = await (await fetch('assets/js/content.js', { cache: 'no-store' })).text(); const i = t.indexOf('window.SITE'); siteHead = i > 0 ? t.slice(0, i) : ''; } catch (e) { }
+}
+function projectsFile() {
+  const used = new Set();
+  const blocks = PROJ.map(p => {
+    let id = slug(p.id || p.title) || 'projeto'; while (used.has(id)) id += '-2'; used.add(id); p.id = id;
+    const v = p.versions || {};
+    let s = `=== ${id}\ntitle: ${one(p.title)}\nartist: ${one(p.artist)}\nyear: ${one(p.year)}\ntype: ${one(p.services)}\n`;
+    s += `video: ${one(p.video)}\n`;
+    ['4K', '1080p', '720p'].concat(Object.keys(v).filter(k => !['4K', '1080p', '720p'].includes(k))).forEach(q => { if (v[q]) s += `video ${q}: ${one(v[q])}\n`; });
+    s += `no vfx: ${one(p.before)}\ncover: ${one(p.thumb)}\npost: ${one(p.post)}\n`;
+    if (p.hidden) s += 'show: no\n';
+    s += `\n[The brief]\n${body(p.story.brief)}\n\n[What I did]\n${body(p.story.did)}\n\n[The result]\n${body(p.story.result)}\n`;
+    return s;
+  });
+  return (projHead || '/* MEUS PROJETOS: edite em http://localhost:8000/editar.html */\n') + 'window.PROJETOS = `\n' + blocks.join('\n\n') + '\n`;\n';
+}
+function siteFile() {
+  const out = clone(S); delete out.toolsText;
+  return (siteHead || '/* DYTHZ: textos do site. Edite em http://localhost:8000/editar.html */\n') + 'window.SITE = ' + JSON.stringify(out, null, 2) + ';\n';
+}
+
+/* ---------- the site folder (File System Access, Chrome and Edge) ---------- */
+const CAN = 'showDirectoryPicker' in window;
+let DIR = null;
+const idb = (mode, fn) => new Promise((res, rej) => { const r = indexedDB.open('dythz-editor', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { const tx = r.result.transaction('kv', mode); const q = fn(tx.objectStore('kv')); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); }; r.onerror = () => rej(r.error); });
+async function connect(ask) {
+  if (!CAN) { toast('Este navegador não salva direto na pasta. Use o Chrome ou o Edge.'); return false; }
+  try {
+    if (!DIR) { const saved = await idb('readonly', s => s.get('dir')).catch(() => null); if (saved) DIR = saved; }
+    if (DIR) {
+      let p = await DIR.queryPermission({ mode: 'readwrite' });
+      if (p !== 'granted' && ask) p = await DIR.requestPermission({ mode: 'readwrite' });
+      if (p === 'granted') { paintStatus(); return true; }
+      if (!ask) return false;
+    }
+    if (!ask) return false;
+    const d = await showDirectoryPicker({ id: 'dythz-site', mode: 'readwrite' });
+    try { await d.getFileHandle('index.html'); await d.getFileHandle('meus-projetos.js'); }
+    catch (e) { toast('Essa pasta não é a do site. Escolha a pasta "Dythz Website".', 5000); return false; }
+    DIR = d; await idb('readwrite', s => s.put(d, 'dir')).catch(() => {});
+    paintStatus(); toast('Pasta conectada. Agora o Salvar grava direto nela.'); return true;
+  } catch (e) { if (e && e.name !== 'AbortError') toast('Não consegui abrir a pasta: ' + e.message, 5000); return false; }
+}
+async function fileAt(path, create = true) {
+  const parts = path.split('/'); const name = parts.pop(); let d = DIR;
+  for (const p of parts) d = await d.getDirectoryHandle(p, { create });
+  return d.getFileHandle(name, { create });
+}
+async function write(path, data) { const h = await fileAt(path); const w = await h.createWritable(); await w.write(data); await w.close(); }
+function download(name, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/javascript' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+
+async function save() {
+  // read every field once more, in case a change event was missed
+  $$('[data-k]').forEach(readField);
+  const pj = projectsFile(), st = siteFile();
+  const btn = $('#save'); btn.disabled = true; btn.textContent = 'Salvando…';
+  try {
+    const ok = await connect(true);
+    if (ok) {
+      await write('meus-projetos.js', pj);
+      await write('assets/js/content.js', st);
+      for (const [path, f] of Object.entries(pending)) { await write(path, f); delete pending[path]; }
+      dirty = false; toast('Salvo. A prévia já mostra as mudanças.');
+      $('#frame') && ($('#frame').src = 'index.html?embed&t=' + Date.now());
+    } else if (!CAN) {
+      download('meus-projetos.js', pj); download('content.js', st);
+      dirty = false; toast('Baixei os 2 arquivos. Coloque meus-projetos.js na pasta do site e content.js em assets/js.', 7000);
+    }
+  } catch (e) { toast('Não salvou: ' + e.message, 6000); }
+  btn.disabled = false; btn.textContent = 'Salvar'; paintStatus();
+}
+
+function paintStatus() {
+  const st = $('#st'); if (!st) return;
+  st.textContent = dirty ? 'Mudanças ainda não salvas' : 'Tudo salvo';
+  const c = $('#conn'); if (c) c.hidden = !!DIR || !CAN;
+  const intro = $('#intro');
+  if (intro) {
+    intro.className = 'intro' + (CAN ? '' : ' warn');
+    intro.innerHTML = !CAN ? '<b>Abra esta página no Chrome ou no Edge.</b> Neste navegador o Salvar só consegue baixar os arquivos.'
+      : DIR ? '<b>Pronto para editar.</b> Mude o que quiser e aperte <b>Salvar</b>. O site no seu PC muda na hora.'
+      : '<b>Primeira vez:</b> aperte <b>Salvar</b> (ou <b>Conectar a pasta do site</b>) e escolha a pasta <b>Dythz Website</b>, em Downloads. O navegador pede permissão para editar a pasta: aperte permitir. Depois disso ele lembra.';
+  }
+}
+
+window.__editor = { projectsFile, siteFile }; // for checks
+loadHeads().then(() => { render(); connect(false); });
+})();
+</script>
+</body>
+</html>

@@ -1,13 +1,22 @@
 /*
-  DYTHZ: everything you edit lives in this file.
-
-  New project? Copy one block in `projects` and put it at the TOP.
-  The site always shows the first project as the newest one, with the "New" badge.
-
-  Dropbox: paste the share link as it comes (…?dl=0). The site swaps it to ?raw=1 by itself.
-  Leave a field as '' while you don't have it: the site shows a placeholder for it.
+  DYTHZ: the site's texts, prices and lists.
+  The easy way to change them: open http://localhost:8000/editar.html on your PC.
+  The projects themselves are in meus-projetos.js (the editor changes that file too).
+  The `projects` list further down only lends stand-in covers; the site reads meus-projetos.js.
 */
 window.SITE = {
+  // fixed texts around the page (the editor lists them all)
+  texts: {
+    navWork: 'Portfolio', navPricing: 'Pricing', navAbout: 'About',
+    startButton: 'Start a project', search: 'Search a video', scrollHint: 'Scroll down',
+    heroTag1: 'VFX artist for', heroTag2: 'US music videos',
+    workLabel: 'Selected work', workTitle: 'The work', searchEmpty: 'No video with that name. Try another word.',
+    svcLabel: 'Services', svcTitle: 'What I add to your video', svcHint: 'Tap one to ask about it on Instagram',
+    priceLabel: 'Pricing', priceLead: 'Pick a package and send it to me on Instagram. I reply with the details for your video.',
+    contactLabel: 'Contact', contactTitle: 'Want this in your video?', dmButton: 'DM “VFX” on Instagram',
+    footer: 'Dythz, VFX and compositing for music videos'
+  },
+
   // Turn this to false before going live: it hides the yellow "placeholder" marks.
   showPlaceholderTags: true,
 

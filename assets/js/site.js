@@ -34,37 +34,17 @@ const ICON = {
 };
 /* Projects come from meus-projetos.js (plain text the owner edits); content.js is the fallback
    and still lends each project its stand-in poster. */
-const fromText = txt => {
-  const KEY = { title: 'title', 'título': 'title', titulo: 'title', artist: 'artist', artista: 'artist', year: 'year', ano: 'year',
-    type: 'services', tipo: 'services', services: 'services', video: 'video', 'vídeo': 'video', 'no vfx': 'before', 'sem vfx': 'before', before: 'before',
-    cover: 'thumb', capa: 'thumb', thumb: 'thumb', post: 'post', show: 'show', mostrar: 'show' };
-  const SEC = { 'the brief': 'brief', brief: 'brief', briefing: 'brief', 'what i did': 'did', 'o que eu fiz': 'did', 'the result': 'result', result: 'result', resultado: 'result' };
-  const slug = t => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const out = [];
-  String(txt).replace(/\r/g, '').split(/^===/m).slice(1).forEach(blk => {
-    const lines = blk.split('\n'), p = { id: slug(lines.shift()), story: {} };
-    let sec = '', vids = {};
-    lines.forEach(l => {
-      const h = /^\s*\[([^\]]+)\]\s*$/.exec(l);
-      if (h) { sec = SEC[h[1].trim().toLowerCase()] || ''; if (sec) p.story[sec] = ''; return; }
-      if (sec) { p.story[sec] += l + '\n'; return; }
-      const m = /^\s*([^:]+?)\s*:\s*(.*)$/.exec(l); if (!m) return;
-      const k = m[1].trim().toLowerCase(), v = m[2].trim();
-      const vq = /^v[ií]deo\s+(\S+)$/.exec(k);
-      if (vq) { if (v) vids[vq[1].toUpperCase().replace(/P$/, 'p')] = v; return; }
-      if (KEY[k]) p[KEY[k]] = v;
-    });
-    Object.keys(p.story).forEach(k => p.story[k] = p.story[k].trim());
-    if (Object.keys(vids).length) p.video = p.video ? Object.assign({ [(p.video && 'Original')]: p.video }, vids) : vids;
-    if (!p.id) p.id = slug(p.title);
-    if (!p.title || !p.id) return;
-    const base = (S.projects || []).find(b => b && b.id === p.id) || {};
-    out.push(Object.assign({ poster: base.poster || { material: 'chrome', scene: 'night' } }, base, p));
-  });
-  return out;
-};
 let fromFile = [];
-try { if (typeof window.PROJETOS === 'string') fromFile = fromText(window.PROJETOS); } catch (e) { fromFile = []; }
+try { if (typeof window.PROJETOS === 'string' && window.parseProjetos) fromFile = window.parseProjetos(window.PROJETOS, S.projects); } catch (e) { fromFile = []; }
+/* fixed texts from content.js (texts) go in before any effect splits them into letters */
+if (S.texts) {
+  $$('[data-t]').forEach(el => { const v = S.texts[el.dataset.t]; if (typeof v === 'string' && v.trim()) el.textContent = v; });
+  $$('[data-tp]').forEach(el => { const v = S.texts[el.dataset.tp]; if (typeof v === 'string' && v.trim()) el.placeholder = v; });
+}
+/* on the owner's PC only: a button to the editor */
+if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !/[?&]embed/.test(location.search)) {
+  const ed = document.createElement('a'); ed.href = 'editar.html'; ed.className = 'edbtn'; ed.textContent = '✎ Editar site'; document.body.append(ed);
+}
 /* only projects with a video show up; "show: no" hides one by hand */
 const PROJECTS = (fromFile.length ? fromFile : S.projects).filter(p => p && p.title && p.video && !/^(no|n[aã]o|off|false)$/i.test(String(p.show || '').trim()));
 S.projects = PROJECTS;
@@ -338,7 +318,6 @@ function instagram() {
   $('.handle', sec).textContent = '@' + IG.handle;
   $('.bio', sec).textContent = IG.bio;
   const igc = $('.igc', sec), ring = $('.ring', igc), dots = $('.dots', sec);
-  igc.dataset.cur = 'Drag';
   const N = PROJECTS.length, reps = Math.max(1, Math.ceil(18 / N)), M = N * reps, step = 360 / M;
   const items = Array.from({ length: M }, (_, j) => PROJECTS[j % N]);
   // each card looks like an Instagram post: header, the frame, the action icons, the caption
@@ -401,23 +380,14 @@ function filterGrid(q) {
 function baHTML(p, cfg = {}) {
   const L = cfg.beforeImg ? `<img src="${esc(cfg.beforeImg)}" alt="${esc(p.title)} without VFX" style="width:100%;height:100%;object-fit:cover">` : poster(p, true);
   const A = cfg.afterImg ? `<img src="${esc(cfg.afterImg)}" alt="${esc(p.title)} with VFX" style="width:100%;height:100%;object-fit:cover">` : poster(p);
-  return `<div class="ba"><div class="L">${L}</div><div class="A">${A}</div><div class="vf"><i></i><i></i><i></i><i></i></div><div class="labels"><span class="pill no">No VFX</span><span class="pill yes">With VFX</span></div><div class="div"><span class="knob" aria-hidden="true">←→</span></div><input type="range" min="0" max="100" value="50" aria-label="Compare ${esc(p.title)} without and with VFX"></div>`;
+  return `<div class="ba show-a"><div class="L">${L}</div><div class="A">${A}</div><div class="labels" role="group" aria-label="Compare ${esc(p.title)}"><button type="button" class="pill no" aria-pressed="false">No VFX</button><button type="button" class="pill yes" aria-pressed="true">With VFX</button></div></div>`;
 }
 function wireBA(ba) {
-  ba.dataset.cur = 'Drag';
-  const A = $('.A', ba), dv = $('.div', ba), inp = $('input', ba);
-  let touched = false, drag = false;
-  const set = x => { x = clamp(x, 0, 100); inp.value = Math.round(x); inp.setAttribute('aria-valuetext', `${Math.round(x)}% without VFX`); A.style.clipPath = `inset(0 0 0 ${x}%)`; dv.style.left = x + '%'; };
-  const fromEv = e => { const r = ba.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
-  ba.addEventListener('pointerdown', e => { drag = true; touched = true; fromEv(e); inp.focus({ preventScroll: true }); });
-  addEventListener('pointermove', e => { if (drag) fromEv(e); }, { passive: true });
-  addEventListener('pointerup', () => drag = false);
-  inp.addEventListener('input', () => { touched = true; set(+inp.value); });
-  set(50);
-  watch(ba, async () => {
-    if (RM) return;
-    for (const [a, b] of [[50, 85], [85, 15], [15, 50]]) { if (touched) return; await tween(700, k => { if (!touched) set(lerp(a, b, eio(k))); }); }
-  });
+  const no = $('.pill.no', ba), yes = $('.pill.yes', ba);
+  const show = after => { ba.classList.toggle('show-a', after); no.setAttribute('aria-pressed', !after); yes.setAttribute('aria-pressed', after); };
+  no.onclick = e => { e.stopPropagation(); show(false); };
+  yes.onclick = e => { e.stopPropagation(); show(true); };
+  ba.addEventListener('click', () => show(!ba.classList.contains('show-a')));
 }
 function beforeAfter() {
   const host = $('#bas');
@@ -528,7 +498,7 @@ function player(host, p) {
   const real = QS.length > 0, hasBefore = !!p.before || !real;
   host.innerHTML = `<div class="pl idle" tabindex="0" role="region" aria-label="${esc(p.title)} video player">
     ${real ? `<video class="af" src="${esc(dropbox(SRC[q]))}" playsinline preload="metadata"${p.thumb ? ` poster="${esc(p.thumb)}"` : ''}></video>${p.before ? `<video class="bf" src="${esc(dropbox(p.before))}" playsinline muted preload="metadata"></video>` : ''}` : '<canvas aria-hidden="true"></canvas>'}
-    <div class="vf"><i></i><i></i><i></i><i></i></div>
+    
     ${real ? '' : `<span class="note">${tag('Stand-in clip until the Dropbox video is set')}</span>`}
     <button type="button" class="big" aria-label="Play">${ICON.play}</button>
     <div class="ctl"><button type="button" class="pp" aria-label="Play">${ICON.play}</button>

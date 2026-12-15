@@ -28,10 +28,10 @@
 
 <header class="nav" aria-label="Main">
   <a class="brand" href="#top" aria-label="Dythz, back to top"><svg class="logo" viewBox="0 0 4139 2055" aria-hidden="true"><use href="#lg" fill="currentColor"/></svg></a>
-  <nav class="tabs" aria-label="Sections"><span class="ind" aria-hidden="true"></span><a href="#portfolio">Portfolio</a><a href="#pricing">Pricing</a><a href="#about">About</a></nav>
-  <label class="srch"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="vh">Search a video by name</span><input type="search" placeholder="Search a video" autocomplete="off"><ul role="list"></ul></label>
+  <nav class="tabs" aria-label="Sections"><span class="ind" aria-hidden="true"></span><a href="#portfolio" data-t="navWork">Portfolio</a><a href="#pricing" data-t="navPricing">Pricing</a><a href="#about" data-t="navAbout">About</a></nav>
+  <label class="srch"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="vh">Search a video by name</span><input type="search" data-tp="search" placeholder="Search a video" autocomplete="off"><ul role="list"></ul></label>
   <span class="clk" title="Local time in São Paulo"><b>--:--</b><sup>SP</sup></span>
-  <a class="cta" data-ig="dm" href="https://ig.me/m/dythzfx_" target="_blank" rel="noopener"><span>Start a project</span><i aria-hidden="true">↗</i></a>
+  <a class="cta" data-ig="dm" href="https://ig.me/m/dythzfx_" target="_blank" rel="noopener"><span data-t="startButton">Start a project</span><i aria-hidden="true">↗</i></a>
 </header>
 
 <noscript><p class="noscript">This site needs JavaScript. See the work on <a href="https://www.instagram.com/dythzfx_/">Instagram @dythzfx_</a>.</p></noscript>
@@ -40,12 +40,12 @@
     <div class="pin">
       <div class="green" aria-hidden="true"></div>
       <h1 class="vh">Dythz: VFX &amp; compositing for music videos</h1>
-      <div class="scrollhint" aria-hidden="true"><i></i>Scroll down<b></b></div>
+      <div class="scrollhint" aria-hidden="true"><i></i><span data-t="scrollHint">Scroll down</span><b></b></div>
       <div class="hud">
         <span class="tl" aria-hidden="true"><span class="rec"><i></i>REC</span><span>TC <b class="tc">00:00:00:00</b></span></span>
-        <span class="tr" aria-hidden="true"><span>VFX artist for</span><span>US music videos</span></span>
+        <span class="tr" aria-hidden="true"><span data-t="heroTag1">VFX artist for</span><span data-t="heroTag2">US music videos</span></span>
         <p class="bl"></p>
-        <a class="split" data-ig="dm" href="https://ig.me/m/dythzfx_" target="_blank" rel="noopener"><span>Start a project</span><i aria-hidden="true"></i></a>
+        <a class="split" data-ig="dm" href="https://ig.me/m/dythzfx_" target="_blank" rel="noopener"><span data-t="startButton">Start a project</span><i aria-hidden="true"></i></a>
       </div>
     </div>
   </section>
@@ -56,7 +56,7 @@
         <h2 class="H tm" id="ig-title"><span class="a"></span><span class="b" aria-hidden="true"></span></h2>
         <div class="bar">
           <a class="igprof" href="https://www.instagram.com/dythzfx_/" target="_blank" rel="noopener" data-ig="profile"><span class="av"><svg class="logo" viewBox="0 0 4139 2055" aria-hidden="true"><use href="#lg" fill="currentColor"/></svg></span><span><b class="handle">@dythzfx_</b><small class="bio">VFX ARTIST | MOTION</small></span></a>
-          <a class="cta red" data-ig="dm" href="https://ig.me/m/dythzfx_" target="_blank" rel="noopener"><span>Start a project</span><i aria-hidden="true">↗</i></a>
+          <a class="cta red" data-ig="dm" href="https://ig.me/m/dythzfx_" target="_blank" rel="noopener"><span data-t="startButton">Start a project</span><i aria-hidden="true">↗</i></a>
           <a class="ghost follow" data-ig="profile" href="https://www.instagram.com/dythzfx_/" target="_blank" rel="noopener">Follow <i aria-hidden="true">↗</i></a>
         </div>
       </div>
@@ -76,27 +76,27 @@
 
   <section class="sec port" id="portfolio" aria-labelledby="port-title">
     <div class="wrap">
-      <div class="top"><p class="lbl"><i></i>Selected work</p><span class="count" id="count" aria-live="polite"></span><div class="vw" role="group" aria-label="How to show the work"><button type="button" data-v="grid" aria-pressed="true">Grid</button><button type="button" data-v="index" aria-pressed="false">Index</button></div></div>
-      <h2 class="H fit" id="port-title"><span class="ln">The work</span></h2>
+      <div class="top"><p class="lbl"><i></i><span data-t="workLabel">Selected work</span></p><span class="count" id="count" aria-live="polite"></span><div class="vw" role="group" aria-label="How to show the work"><button type="button" data-v="grid" aria-pressed="true">Grid</button><button type="button" data-v="index" aria-pressed="false">Index</button></div></div>
+      <h2 class="H fit" id="port-title"><span class="ln" data-t="workTitle">The work</span></h2>
       <div class="grid" id="grid"></div>
       <ol class="idx" id="idx" role="list" hidden></ol>
-      <p class="empty" id="empty" hidden>No video with that name. Try another word.</p>
+      <p class="empty" id="empty" hidden data-t="searchEmpty">No video with that name. Try another word.</p>
     </div>
   </section>
 
   <section class="sec svc" id="services" aria-labelledby="svc-title">
     <div class="wrap">
-      <div class="top"><p class="lbl"><i></i>Services</p><span class="count">Tap one to ask about it on Instagram</span></div>
-      <h2 class="H" id="svc-title">What I add to your video</h2>
+      <div class="top"><p class="lbl"><i></i><span data-t="svcLabel">Services</span></p><span class="count" data-t="svcHint">Tap one to ask about it on Instagram</span></div>
+      <h2 class="H" id="svc-title" data-t="svcTitle">What I add to your video</h2>
       <ol class="svl" role="list"></ol>
     </div>
   </section>
 
   <section class="sec pricing" id="pricing" aria-label="Pricing for VFX in music videos">
     <div class="wrap">
-      <p class="lbl"><i></i>Pricing</p>
+      <p class="lbl"><i></i><span data-t="priceLabel">Pricing</span></p>
       <div class="ink"></div>
-      <p class="lead">Pick a package and send it to me on Instagram. I reply with the details for your video.</p>
+      <p class="lead" data-t="priceLead">Pick a package and send it to me on Instagram. I reply with the details for your video.</p>
       <p id="price-note"></p>
       <div class="tiers"></div>
       <p class="rules"></p>
@@ -113,11 +113,11 @@
 
   <section class="foot" id="contact" aria-labelledby="contact-title">
     <div class="wrap">
-      <p class="lbl"><i></i>Contact</p>
-      <h2 class="H splt" id="contact-title">Want this in your video?</h2>
-      <div class="row"><a class="cta red" data-ig="dm" href="https://ig.me/m/dythzfx_" target="_blank" rel="noopener"><span>DM “VFX” on Instagram</span><i aria-hidden="true">↗</i></a><a class="ghost" data-ig="profile" href="https://www.instagram.com/dythzfx_/" target="_blank" rel="noopener">Follow @dythzfx_ <i aria-hidden="true">↗</i></a></div>
+      <p class="lbl"><i></i><span data-t="contactLabel">Contact</span></p>
+      <h2 class="H splt" id="contact-title" data-t="contactTitle">Want this in your video?</h2>
+      <div class="row"><a class="cta red" data-ig="dm" href="https://ig.me/m/dythzfx_" target="_blank" rel="noopener"><span data-t="dmButton">DM “VFX” on Instagram</span><i aria-hidden="true">↗</i></a><a class="ghost" data-ig="profile" href="https://www.instagram.com/dythzfx_/" target="_blank" rel="noopener">Follow @dythzfx_ <i aria-hidden="true">↗</i></a></div>
       <svg class="logo" viewBox="0 0 4139 2055" aria-hidden="true"><use href="#lg" fill="currentColor"/></svg>
-      <small>© <span id="year">2026</span> Dythz, VFX and compositing for music videos</small>
+      <small>© <span id="year">2026</span> <span data-t="footer">Dythz, VFX and compositing for music videos</span></small>
     </div>
   </section>
 </main>
@@ -129,6 +129,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/js/content.js"></script>
 <script src="meus-projetos.js"></script>
+<script src="assets/js/parse-projetos.js"></script>
 <script src="assets/js/site.js"></script>
 </body>
 </html>
