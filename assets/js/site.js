@@ -124,47 +124,6 @@ function nav() {
 }
 
 /* ---------- intro: layered 3D logo that flies into the nav ---------- */
-function intro() {
-  const sec = $('#top'), pin = $('.pin', sec), brand = $('.nav .brand');
-  snow(pin, innerWidth < 600 ? 60 : 110, true);
-  const sky = $('.sky', pin);
-  const lg = document.createElement('div'); lg.className = 'lg3d'; lg.setAttribute('aria-hidden', 'true');
-  let layers = `<div class="lay" style="color:var(--pine)">${logo()}</div>`;
-  for (let i = 1; i <= 12; i++) layers += `<div class="lay" style="transform:translateZ(${-i * 2.4}px);color:${i > 9 ? '#A7C957' : i > 4 ? '#6A994E' : '#386641'}">${logo()}</div>`;
-  lg.innerHTML = layers; document.body.append(lg);
-  const under = $('.under', sec);
-  // text morph (gooey) under the logo
-  const m = $('.morph', sec), a = $('.a', m), b = $('.b', m), W = S.hero.morph;
-  let i = 0, mt = 0, cd = 1.4; a.textContent = W[0]; b.textContent = W[1 % W.length];
-  let rx = 0, ry = 0, tx = 0, ty = 0;
-  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; tx = (e.clientY / innerHeight - .5) * -22; ty = (e.clientX / innerWidth - .5) * 32; }, { passive: true });
-  const f = now => {
-    const t = now / 1000, max = sec.offsetHeight - innerHeight, k = eio(clamp(scrollY / (max * .8 || 1), 0, 1));
-    const done = k >= .999;
-    lg.style.visibility = done ? 'hidden' : 'visible'; brand.classList.toggle('on', done);
-    if (!done) {
-      const br = brand.getBoundingClientRect(), w0 = lg.offsetWidth || 1;
-      const dx = (br.left + br.width / 2) - innerWidth / 2, dy = (br.top + br.height / 2) - innerHeight / 2;
-      if (!RM) { rx += (tx - rx) * .06; ry += (ty - ry) * .06; }
-      const sway = RM ? 0 : Math.sin(t * .7) * 9;
-      lg.style.transform = `translate(-50%,-50%) translate(${dx * k}px,${dy * k}px) scale(${lerp(1, br.width / w0, k)}) perspective(1100px) rotateX(${rx * (1 - k)}deg) rotateY(${(ry + sway) * (1 - k)}deg)`;
-      under.style.opacity = clamp(1 - k * 2.5, 0, 1);
-      if (sky) sky.style.transform = `translateY(${-k * 18}%) scale(${1 + k * .15})`;
-      if (!RM && k < .4) {
-        if (cd > 0) cd -= 1 / 60;
-        else {
-          mt += 1 / 66; const p = Math.min(mt, 1), g = 1 - p;
-          b.style.filter = `blur(${Math.min(8 / p - 8, 100)}px)`; b.style.opacity = Math.pow(p, .4);
-          a.style.filter = `blur(${Math.min(8 / g - 8, 100)}px)`; a.style.opacity = Math.pow(g, .4);
-          if (mt >= 1) { i = (i + 1) % W.length; a.textContent = W[i]; b.textContent = W[(i + 1) % W.length]; a.style.filter = ''; a.style.opacity = 1; b.style.opacity = 0; mt = 0; cd = 1.6; }
-        }
-      }
-    }
-    requestAnimationFrame(f);
-  };
-  requestAnimationFrame(f);
-}
-
 /* ---------- giant type: every .ln inside .fit grows to fill the row ---------- */
 function fitAll() {
   $$('.fit').forEach(el => {
@@ -229,59 +188,97 @@ function ribbon() {
   loop(r, t => { if (!L) { try { L = $('text', r).getComputedTextLength() / 8; } catch (e) { L = 900; } } if (!RM) tp.setAttribute('startOffset', -((t * 60) % (L || 900))); });
 }
 
-/* ---------- instagram: pinned panorama carousel, turned by scroll (the main showcase) ---------- */
+function intro() {
+  const sec = $('#top'), pin = $('.pin', sec), brand = $('.nav .brand'), nav = $('.nav'), green = $('.green', pin), hint = $('.scrollhint', sec);
+  snow(green, innerWidth < 600 ? 60 : 110, true);
+  const lg = document.createElement('div'); lg.className = 'lg3d'; lg.setAttribute('aria-hidden', 'true');
+  // white logo on green; a pine copy fades in on top as it flies into the light nav
+  let layers = `<div class="lay" style="color:#fff">${logo()}</div><div class="lay ink" style="color:var(--pine);opacity:0;transform:translateZ(.5px)">${logo()}</div>`;
+  for (let i = 1; i <= 12; i++) layers += `<div class="lay ex" style="transform:translateZ(${-i * 2.4}px);color:${i > 9 ? '#1E3524' : i > 4 ? '#386641' : '#A7C957'}">${logo()}</div>`;
+  lg.innerHTML = layers; document.body.append(lg);
+  const ink = $('.ink', lg), ex = $$('.ex', lg);
+  let rx = 0, ry = 0, tx = 0, ty = 0;
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; tx = (e.clientY / innerHeight - .5) * -22; ty = (e.clientX / innerWidth - .5) * 32; }, { passive: true });
+  const f = now => {
+    const t = now / 1000, max = sec.offsetHeight - innerHeight, k = eio(clamp(scrollY / (max * .85 || 1), 0, 1));
+    const done = k >= .999;
+    lg.style.visibility = done ? 'hidden' : 'visible'; brand.classList.toggle('on', done);
+    // the nav only slides in once the logo is on its way up, so the logo never sits under it
+    const nk = clamp((k - .55) / .35, 0, 1);
+    nav.style.setProperty('--nk', nk.toFixed(3)); nav.style.pointerEvents = nk > .5 ? '' : 'none';
+    green.style.opacity = clamp(1 - k * 1.25, 0, 1);
+    hint.style.opacity = clamp(1 - k * 4, 0, 1);
+    if (!done) {
+      const br = brand.getBoundingClientRect(), w0 = lg.offsetWidth || 1;
+      const dx = (br.left + br.width / 2) - innerWidth / 2, dy = (br.top + br.height / 2) - innerHeight / 2;
+      if (!RM) { rx += (tx - rx) * .06; ry += (ty - ry) * .06; }
+      const sway = RM ? 0 : Math.sin(t * .7) * 9;
+      lg.style.transform = `translate(-50%,-50%) translate(${dx * k}px,${dy * k}px) scale(${lerp(1, br.width / w0, k)}) perspective(1100px) rotateX(${rx * (1 - k)}deg) rotateY(${(ry + sway) * (1 - k)}deg)`;
+      ink.style.opacity = clamp((k - .3) / .45, 0, 1).toFixed(3);
+      const eo = clamp(1 - k * 1.4, 0, 1).toFixed(3); ex.forEach(e => e.style.opacity = eo);
+    }
+    requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+}
+
+/* ---------- text morph: one line blurs into the next through the gooey filter ---------- */
+function textMorph(el, list, hold = 2.6) {
+  const a = $('.a', el), b = $('.b', el); let i = 0, mt = 0, cd = hold;
+  a.textContent = list[0]; b.textContent = list[1 % list.length]; b.style.opacity = 0;
+  if (RM || list.length < 2) return;
+  watch(el);
+  loop(el, (t, dt) => {
+    if (cd > 0) { cd -= dt; return; }
+    mt += dt / 1.1; const p = Math.min(mt, 1), g = 1 - p;
+    b.style.filter = `blur(${Math.min(8 / p - 8, 100)}px)`; b.style.opacity = Math.pow(p, .4);
+    a.style.filter = `blur(${Math.min(8 / g - 8, 100)}px)`; a.style.opacity = Math.pow(g, .4);
+    if (mt >= 1) { i = (i + 1) % list.length; a.textContent = list[i]; b.textContent = list[(i + 1) % list.length]; a.style.filter = ''; a.style.opacity = 1; b.style.opacity = 0; mt = 0; cd = hold; }
+  });
+}
+
+/* ---------- instagram: concave carousel (a gallery wall curving around you), turned by scroll ---------- */
 function instagram() {
   const sec = $('#instagram'), pin = $('.pin', sec);
-  const s = canvasIn(pin, 'cw'); watch(sec);
-  const cols = ['188,71,73', '106,153,78', '56,102,65'];
-  loop(sec, t => {
-    const { ctx, w, h } = s; if (!ctx) return; if (RM) t = 2;
-    ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, w, h);
-    const n = w < 600 ? 10 : 16;
-    for (let c = 0; c < 3; c++) {
-      ctx.strokeStyle = `rgba(${cols[c]},.22)`; ctx.lineWidth = 1.2;
-      for (let k = 0; k < n; k++) {
-        ctx.beginPath();
-        for (let x = 0; x <= w; x += 10) { const y = h * (k + 1) / (n + 1) + Math.sin(x * .007 + t * .8 + k * .45 + c * .15) * 26 * Math.sin(t * .3 + k * .2) + Math.sin(x * .018 - t) * 4; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-        ctx.stroke();
-      }
-    }
-  });
+  const H1 = $('.tm', sec), ML = S.hero.morphLines && S.hero.morphLines.length ? S.hero.morphLines : [S.hero.statement];
+  H1.setAttribute('aria-label', ML[0]);
+  textMorph(H1, ML);
   $('.handle', sec).textContent = '@' + IG.handle;
   $('.bio', sec).textContent = IG.bio;
   const igc = $('.igc', sec), ring = $('.ring', igc), dots = $('.dots', sec);
   igc.dataset.cur = 'Drag';
-  const N = PROJECTS.length, step = 360 / N;
-  ring.innerHTML = PROJECTS.map(p => `<a href="${esc(p.post || IG.profile)}" target="_blank" rel="noopener" draggable="false" aria-label="${esc(p.title)} on Instagram"><div class="post"><div class="ph"><span class="av">${logo()}</span><b>${esc(IG.handle)}</b></div><div class="im">${poster(p)}</div><div class="pa">${ICON.heart}${ICON.com}${ICON.send}<span style="flex:1"></span>${ICON.save}</div><div class="cap"><b>${esc(IG.handle)}</b> ${esc(p.title)}, ${esc(p.services)}</div></div></a>`).join('');
+  const N = PROJECTS.length, reps = Math.max(1, Math.ceil(18 / N)), M = N * reps, step = 360 / M;
+  const items = Array.from({ length: M }, (_, j) => PROJECTS[j % N]);
+  ring.innerHTML = items.map((p, j) => `<a href="${esc(p.post || IG.profile)}" target="_blank" rel="noopener" draggable="false" aria-label="${esc(p.title)} on Instagram"${j >= N ? ' aria-hidden="true"' : ''}><div class="post"><div class="ph"><span class="av">${logo()}</span><b>${esc(IG.handle)}</b></div><div class="im">${poster(p)}</div><div class="pa">${ICON.heart}${ICON.com}${ICON.send}<span style="flex:1"></span>${ICON.save}</div><div class="cap"><b>${esc(IG.handle)}</b> ${esc(p.title)}, ${esc(p.services)}</div></div></a>`).join('');
   dots.innerHTML = PROJECTS.map(() => '<i></i>').join('');
   const cards = $$('a', ring), dl = $$('i', dots);
-  // rotation = scroll part (the feed turns once while the section is pinned) + your own drag / arrow offset
-  let R = 400, off = 0, vel = 0, drag = false, lx = 0, dist = 0, target = null, rot = 0, front = -1;
-  onResize(igc, () => { const w = ring.offsetWidth || 200; R = (w + 26) / (2 * Math.sin(Math.PI / N)); cards.forEach((c, i) => c.style.transform = `rotateY(${i * step}deg) translateZ(${-R}px)`); });
+  let R = 600, off = 0, vel = 0, drag = false, lx = 0, dist = 0, target = null, rot = 0, front = -1;
+  onResize(igc, () => { const w = ring.offsetWidth || 200; R = (w + 20) / (2 * Math.sin(Math.PI / M)); cards.forEach((c, i) => c.style.transform = `rotateY(${i * step}deg) translateZ(${-R}px)`); });
   igc.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; dist = 0; vel = 0; target = null; });
-  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - lx; lx = e.clientX; dist += Math.abs(dx); const d = -dx * .2; off += d; vel = d / .016; }, { passive: true });
+  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - lx; lx = e.clientX; dist += Math.abs(dx); const d = -dx * .12; off += d; vel = d / .016; }, { passive: true });
   const up = () => { drag = false; }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
   igc.addEventListener('click', e => { if (dist > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
   const snapTo = dir => { target = off + (Math.round(rot / step) * step + dir * step - rot); vel = 0; };
   $('.pv', sec).onclick = () => snapTo(1); $('.nx', sec).onclick = () => snapTo(-1);
   igc.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { e.preventDefault(); snapTo(1); } if (e.key === 'ArrowRight') { e.preventDefault(); snapTo(-1); } });
+  watch(sec);
   loop(sec, (t, dt) => {
     if (!drag) {
       if (target !== null) { off += (target - off) * .12; if (Math.abs(target - off) < .05) { off = target; target = null; } }
       else if (Math.abs(vel) > 2) { off += vel * dt; vel *= .94; }
-      else if (!RM) off -= 1.5 * dt;
+      else if (!RM) off -= 1.2 * dt;
     }
     const r = sec.getBoundingClientRect(), H = pin.clientHeight || innerHeight;
     const p = clamp(-r.top / ((sec.offsetHeight - H) || 1), 0, 1);
     rot = -p * (N - 1) * step + off;
     ring.style.transform = `translateZ(${R}px) rotateY(${rot}deg)`;
     cards.forEach((c, i) => {
-      const a = ((i * step + rot) % 360 + 540) % 360 - 180, on = Math.abs(a) < 80;
+      const a = ((i * step + rot) % 360 + 540) % 360 - 180, on = Math.abs(a) < 75;
       c.style.visibility = on ? 'visible' : 'hidden'; c.tabIndex = Math.abs(a) < step / 2 ? 0 : -1;
-      c.style.opacity = (1 - Math.abs(a) / 160).toFixed(3);
+      c.style.opacity = (1 - Math.abs(a) / 170).toFixed(3);
     });
-    const f = ((Math.round(-rot / step) % N) + N) % N;
-    if (f !== front) { if (dl[front]) dl[front].classList.remove('on'); front = f; dl[f].classList.add('on'); }
+    const fi = ((Math.round(-rot / step) % N) + N) % N;
+    if (fi !== front) { if (dl[front]) dl[front].classList.remove('on'); front = fi; dl[fi].classList.add('on'); }
   });
 }
 
@@ -345,7 +342,7 @@ document.addEventListener('click', e => {
 function pricing() {
   const sec = $('#pricing'), P = S.pricing;
   const pos = [[-10, -20], [40, 10], [0, 40], [50, -30]], cols = ['#6A994E99', '#A7C957aa', '#38664166', '#e9dfc4'];
-  $('.aur', sec).innerHTML = cols.map((c, i) => `<i style="left:${pos[i][0]}%;top:${pos[i][1]}%;background:radial-gradient(circle,${c} 0,transparent 65%)"></i>`).join('');
+  $('.aurora').innerHTML = cols.map((c, i) => `<i style="left:${pos[i][0]}%;top:${pos[i][1]}%;background:radial-gradient(circle,${c} 0,transparent 65%)"></i>`).join('');
   // rising ink, word by word
   const ink = $('.ink', sec), WORDS = ['Book', 'your', 'shot'], fid = nid('f'), size = 150, H = WORDS.length * 160;
   let svg = `<svg viewBox="0 0 1000 ${H}" role="img" aria-label="${WORDS.join(' ')}"><defs><filter id="${fid}" x="-20%" y="-50%" width="140%" height="200%"><feTurbulence type="fractalNoise" baseFrequency=".015 .06" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="40"/></filter></defs>`;
@@ -420,7 +417,7 @@ function drawClip(ctx, w, h, t, p, vfx) {
   ctx.beginPath(); ctx.arc(cx + Math.sin(t * 1.3 + .4) * 4, h * .5, h * .11, 0, 7); ctx.fill();
   if (vfx && t > .8) {
     const k = ease(clamp((t - .8) / .9, 0, 1)), fs = Math.min(h * .27, w * .9 / Math.max(3, p.title.length * .5)) * (.75 + .25 * k);
-    ctx.save(); ctx.globalAlpha = k; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `${fs}px Anton, Impact, sans-serif`;
+    ctx.save(); ctx.globalAlpha = k; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `800 ${fs}px Archivo, Impact, sans-serif`;
     const ty = h * .42 - (1 - k) * 30, T = p.title.toUpperCase();
     for (let i = 10; i >= 1; i--) { ctx.fillStyle = `rgba(0,0,0,${.12 + i * .03})`; ctx.fillText(T, w / 2 + i * .7, ty + i); }
     const mg = ctx.createLinearGradient(0, ty - fs / 2, 0, ty + fs / 2); mg.addColorStop(0, m[0]); mg.addColorStop(.5, m[1]); mg.addColorStop(.55, m[2]); mg.addColorStop(1, m[0]);
@@ -564,16 +561,15 @@ function projectDialog() {
 
 /* ---------- masked heading + footer ---------- */
 function footer() {
-  const f = $('#contact'); snow(f, innerWidth < 600 ? 40 : 70);
+  const f = $('#contact'); snow(f, innerWidth < 600 ? 40 : 70, true);
   $$('a[data-ig="dm"]').forEach(a => a.href = IG.dm);
   $$('a[data-ig="profile"]').forEach(a => a.href = IG.profile);
   $('#year').textContent = new Date().getFullYear();
-  $$('.yr').forEach(y => y.textContent = new Date().getFullYear());
 }
 
 /* ---------- start ---------- */
 const run = (name, fn) => { try { fn(); } catch (e) { console.error('[' + name + ']', e); } };
-run('grid', grid); run('nav', nav); run('intro', intro); run('instagram', instagram); run('statement', statement);
-run('ribbon', ribbon); run('beforeAfter', beforeAfter); run('pricing', pricing); run('about', about);
+run('grid', grid); run('nav', nav); run('intro', intro); run('instagram', instagram);
+run('pricing', pricing); run('about', about);
 run('footer', footer); run('project', projectDialog); run('fit', fits); run('cursor', cursor);
 })();

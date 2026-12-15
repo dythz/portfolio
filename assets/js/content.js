@@ -22,8 +22,8 @@ window.SITE = {
     // the words that change under the logo
     morph: ['3D titles', 'Compositing', 'Rotoscoping', 'Tracking', 'Cleanup'],
     statement: "The shot your budget couldn't film.",
-    // the same sentence, one line per row of the giant headline
-    statementLines: ['The shot', 'your budget', "couldn't film."],
+    // the big headline over the Instagram carousel morphs between these lines
+    morphLines: ["The shot your budget couldn't film.", '3D titles for your music video.', 'Compositing that sells the shot.'],
     lead: 'VFX & compositing for music videos. Working remote with artists and directors in the US.'
   },
 
