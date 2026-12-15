@@ -497,7 +497,7 @@ function replay(st, run) {
 }
 function onResize(el, fn) { if (window.ResizeObserver) { const ro = new ResizeObserver(fn); ro.observe(el); } else addEventListener('resize', fn); fn(); }
 function canvasIn(st) {
-  const c = document.createElement('canvas'); st.append(c);
+  const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; st.append(c);
   const s = { c, ctx: c.getContext('2d'), w: 1, h: 1, dpr: Math.min(window.devicePixelRatio || 1, 1.5) };
   onResize(st, () => { s.w = st.clientWidth || 300; s.h = st.clientHeight || 280; c.width = s.w * s.dpr; c.height = s.h * s.dpr; if (s.ctx) s.ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0); });
   return s;
