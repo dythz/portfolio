@@ -23,7 +23,8 @@ window.SITE = {
     morph: ['3D titles', 'Compositing', 'Rotoscoping', 'Tracking', 'Cleanup'],
     statement: "The shot your budget couldn't film.",
     // the big headline over the Instagram carousel morphs between these lines
-    morphLines: ["The shot your budget couldn't film.", '3D titles for your music video.', 'Compositing that sells the shot.'],
+    // wrap words in *stars* to paint them with the green-to-red gradient
+    morphLines: ["The shot your *budget couldn't film.*", '*3D titles* for your music video.', 'Compositing that *sells the shot.*'],
     lead: 'VFX & compositing for music videos. Working remote with artists and directors in the US.'
   },
 

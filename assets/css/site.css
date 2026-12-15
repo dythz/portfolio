@@ -653,10 +653,6 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 @media(prefers-reduced-motion:reduce){.svl li{opacity:1;transform:none;transition:none}}
 
 /* ===== round 10: ideas from the reference study ===== */
-/* credits ticker: the clip titles roll by between the work and the services (baked.design / Collins) */
-.mq.credits{margin:0;border-block:1px solid var(--line);padding:14px 0}
-.mq.credits .tr{animation-duration:48s}
-.mq.credits span{color:var(--pine)}
 .mq.credits span.o{color:transparent;-webkit-text-stroke:1.5px var(--pine)}
 .mq.credits:hover .tr{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.mq.credits .tr{animation:none}}
@@ -667,3 +663,34 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .sidx i{width:16px;height:1px;background:currentColor;opacity:.35}
 .sidx em{font:400 italic 15px/1 var(--serif);color:var(--soft)}
 @media(max-width:899px){.sidx{display:none}}
+
+/* ===== round 10: gradient words, nicer opening, tidier manifesto ===== */
+@property --gx{syntax:'<percentage>';inherits:false;initial-value:0%}
+.tm .gw{font-style:normal;background:linear-gradient(100deg,var(--hunter) 0%,var(--sage) 30%,#7fae4f 45%,var(--brick) 75%,var(--hunter) 100%);background-size:220% 100%;background-position:var(--gx) 50%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:gw 7s ease-in-out infinite alternate;padding-bottom:.06em}
+@keyframes gw{to{--gx:100%}}
+@media(prefers-reduced-motion:reduce){.tm .gw{animation:none}}
+
+@property --rv{syntax:'<length-percentage>';inherits:false;initial-value:0%}
+.boot{background:#fff radial-gradient(circle at 50% 46%,#F4F7F0 0,#fff 60%);--rv:0%;-webkit-mask:radial-gradient(circle at 50% 50%,transparent var(--rv),#000 calc(var(--rv) + .5px));mask:radial-gradient(circle at 50% 50%,transparent var(--rv),#000 calc(var(--rv) + .5px));transition:--rv 1.15s cubic-bezier(.76,0,.24,1) .12s}
+.boot::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#1e352410 1px,transparent 1px),linear-gradient(90deg,#1e352410 1px,transparent 1px);background-size:44px 44px;-webkit-mask:radial-gradient(circle at 50% 50%,#000 0,transparent 70%);mask:radial-gradient(circle at 50% 50%,#000 0,transparent 70%);opacity:0;animation:bgIn .9s ease .1s forwards}
+@keyframes bgIn{to{opacity:1}}
+.boot .bt,.boot .bb{display:none}
+.boot.open{--rv:150%}
+.boot .bc{grid-template:1fr auto auto/1fr;align-content:center;row-gap:22px}
+.boot .sk{align-self:end}
+.boot .cap{margin:0;display:flex;gap:12px;align-items:baseline;justify-content:center;color:var(--pine);opacity:0;translate:0 10px;animation:capIn .8s cubic-bezier(.2,.7,.2,1) .9s forwards}
+.boot .cap b{font:400 italic clamp(20px,2.2vw,28px)/1 var(--serif)}
+.boot .cap span{font:500 13px/1 var(--body);color:var(--soft)}
+@keyframes capIn{to{opacity:1;translate:0 0}}
+.boot .bl{justify-self:center;align-self:start;width:min(240px,50vw);height:2px;border-radius:2px;background:#1e35241a;position:relative;overflow:hidden}
+.boot .bl::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--hunter),var(--sage),var(--brick));transform:scaleX(0);transform-origin:0 50%;animation:blFill 2.6s cubic-bezier(.45,.05,.25,1) .1s forwards}
+@keyframes blFill{to{transform:scaleX(1)}}
+.boot.open .sk{transform:scale(1.08);opacity:0}
+.boot.open .cap,.boot.open .bl{opacity:0;transition:opacity .3s}
+
+.mani{padding:clamp(120px,15vw,200px) 0}
+.mtx{max-width:12ch;font-size:clamp(52px,9.2vw,140px);line-height:.88}
+.mtx .hot{display:table;margin:.18em auto 0;font-size:.62em;white-space:nowrap;padding:0 .08em}
+.mtx .sq{bottom:-.2em;height:.32em}
+.mani .halftone{opacity:.55;-webkit-mask:linear-gradient(90deg,transparent 0,transparent 30%,#000 70%);mask:linear-gradient(90deg,transparent 0,transparent 30%,#000 70%)}
+@media(max-width:560px){.mtx .hot{white-space:normal;font-size:.7em}.mani .halftone{opacity:.35}}

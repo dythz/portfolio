@@ -241,7 +241,8 @@ function intro() {
 /* ---------- text morph: one line blurs and slides into the next ---------- */
 function textMorph(el, list, hold = 2.6) {
   const a = $('.a', el), b = $('.b', el); let i = 0, mt = 0, cd = hold;
-  a.textContent = list[0]; b.textContent = list[1 % list.length]; b.style.opacity = 0;
+  const mk = x => esc(x).replace(/\*([^*]+)\*/g, '<em class="gw">$1</em>');
+  a.innerHTML = mk(list[0]); b.innerHTML = mk(list[1 % list.length]); b.style.opacity = 0;
   if (RM || list.length < 2) return;
   watch(el);
   loop(el, (t, dt) => {
@@ -250,7 +251,7 @@ function textMorph(el, list, hold = 2.6) {
     const e = p * p * (3 - 2 * p);
     b.style.filter = `blur(${((1 - e) * 12).toFixed(1)}px)`; b.style.opacity = e.toFixed(3); b.style.transform = `translateY(${((1 - e) * 18).toFixed(1)}px)`;
     a.style.filter = `blur(${(e * 12).toFixed(1)}px)`; a.style.opacity = (1 - e).toFixed(3); a.style.transform = `translateY(${(-e * 18).toFixed(1)}px)`;
-    if (mt >= 1) { i = (i + 1) % list.length; a.textContent = list[i]; b.textContent = list[(i + 1) % list.length]; a.style.filter = ''; a.style.opacity = 1; a.style.transform = ''; b.style.opacity = 0; mt = 0; cd = hold; }
+    if (mt >= 1) { i = (i + 1) % list.length; a.innerHTML = mk(list[i]); b.innerHTML = mk(list[(i + 1) % list.length]); a.style.filter = ''; a.style.opacity = 1; a.style.transform = ''; b.style.opacity = 0; mt = 0; cd = hold; }
   });
 }
 
@@ -258,7 +259,7 @@ function textMorph(el, list, hold = 2.6) {
 function instagram() {
   const sec = $('#instagram'), pin = $('.pin', sec);
   const H1 = $('.tm', sec), ML = S.hero.morphLines && S.hero.morphLines.length ? S.hero.morphLines : [S.hero.statement];
-  H1.setAttribute('aria-label', ML[0]);
+  H1.setAttribute('aria-label', ML[0].replace(/\*/g, ''));
   textMorph(H1, ML);
   $('.handle', sec).textContent = '@' + IG.handle;
   $('.bio', sec).textContent = IG.bio;
@@ -616,11 +617,12 @@ function boot() {
     + `<g class="gd">${guide(X0 - ext, 0, X0 + W + ext, 0, 0)}${guide(X0 - ext, Y0 + H * .18, X0 + W + ext, Y0 + H * .18, .08)}${guide(X0 + W * .02, Y0 - 300, X0 + W * .02, Y0 + H + 300, .16)}${guide(X0 + W * .98, Y0 - 300, X0 + W * .98, Y0 + H + 300, .24)}<circle cx="${X0 + W / 2}" cy="${Y0 + H / 2}" r="${H * .62}" pathLength="1" style="--d:.3s"/></g>`
     + pass('p1', 'skA', .15) + `<g transform="translate(14 -10)">${pass('p2', 'skB', .45)}</g>`
     + `<use href="#lg" class="fl" x="${X0}" y="${Y0}" width="${W}" height="${H}"/>`;
+  const bc = $('.bc', b); bc.insertAdjacentHTML('beforeend', `<p class="cap"><b>${esc((S.instagram && S.instagram.handle) || 'dythz')}</b><span>VFX for music videos</span></p><i class="bl" aria-hidden="true"></i>`);
   let done = false;
   const finish = () => {
     if (done) return; done = true;
     b.classList.add('draw', 'fill', 'open'); BOOT.open = performance.now(); de.classList.add('ready');
-    setTimeout(() => { de.style.overflow = ''; b.remove(); }, 1250);
+    setTimeout(() => { de.style.overflow = ''; b.remove(); }, 1400);
   };
   requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add('draw')));
   setTimeout(() => { if (!done) b.classList.add('fill'); }, 1900);
@@ -637,13 +639,6 @@ function services() {
   hoverPreview(ol, rows, i => PROJECTS.length ? poster(PROJECTS[i % PROJECTS.length]) : '');
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { ol.classList.add('in'); io.unobserve(ol); } }), { rootMargin: '0px 0px -10% 0px' });
   io.observe(ol);
-}
-
-/* ---------- credits: the clip titles roll by like end credits (baked.design / Collins idea) ---------- */
-function credits() {
-  const tr = $('.credits .tr'); if (!tr || !PROJECTS.length) return;
-  const one = PROJECTS.map((p, i) => `<span class="${i % 2 ? 'o' : ''}">${esc(p.title)}</span><b>✦</b>`).join('');
-  tr.innerHTML = one + one;
 }
 
 /* ---------- section index: a small pill that says where you are, counted like frames (metic.studio idea) ---------- */
@@ -796,7 +791,7 @@ function xray() {
 
 /* ---------- start ---------- */
 const run = (name, fn) => { try { fn(); } catch (e) { console.error('[' + name + ']', e); } };
-run('boot', boot); run('grid', grid); run('index', indexView); run('clock', clock); run('services', services); run('credits', credits); run('sidx', sectionIndex);run('xray', xray); run('nav', nav); run('intro', intro); run('instagram', instagram); run('manifesto', manifesto); run('ruler', ruler); run('split', splitHeads);
+run('boot', boot); run('grid', grid); run('index', indexView); run('clock', clock); run('services', services); run('sidx', sectionIndex);run('xray', xray); run('nav', nav); run('intro', intro); run('instagram', instagram); run('manifesto', manifesto); run('ruler', ruler); run('split', splitHeads);
 run('pricing', pricing); run('about', about);
 run('footer', footer); run('project', projectDialog); run('fit', fits); run('roll', rollText); run('cursor', cursor);
 })();
