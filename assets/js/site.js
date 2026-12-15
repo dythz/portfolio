@@ -363,7 +363,7 @@ function filterGrid(q) {
 function baHTML(p, cfg = {}) {
   const L = cfg.beforeImg ? `<img src="${esc(cfg.beforeImg)}" alt="${esc(p.title)} without VFX" style="width:100%;height:100%;object-fit:cover">` : poster(p, true);
   const A = cfg.afterImg ? `<img src="${esc(cfg.afterImg)}" alt="${esc(p.title)} with VFX" style="width:100%;height:100%;object-fit:cover">` : poster(p);
-  return `<div class="ba"><div class="L">${L}</div><div class="A">${A}</div><div class="vf"><i></i><i></i><i></i><i></i></div><div class="labels"><span class="pill no">No VFX</span><span class="pill yes">With VFX</span></div><div class="div"><span class="knob" aria-hidden="true">←→</span></div><span class="tc">${esc(p.title.toUpperCase())} · FINAL COMP</span><input type="range" min="0" max="100" value="50" aria-label="Compare ${esc(p.title)} without and with VFX"></div>`;
+  return `<div class="ba"><div class="L">${L}</div><div class="A">${A}</div><div class="vf"><i></i><i></i><i></i><i></i></div><div class="labels"><span class="pill no">No VFX</span><span class="pill yes">With VFX</span></div><div class="div"><span class="knob" aria-hidden="true">←→</span></div><input type="range" min="0" max="100" value="50" aria-label="Compare ${esc(p.title)} without and with VFX"></div>`;
 }
 function wireBA(ba) {
   ba.dataset.cur = 'Drag';
@@ -478,13 +478,12 @@ function drawClip(ctx, w, h, t, p, vfx) {
   const vg = ctx.createRadialGradient(w / 2, h / 2, h * .3, w / 2, h / 2, h); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
 }
 const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-const tcode = t => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}:${String(Math.floor((t % 1) * 24)).padStart(2, '0')}`;
 
 function player(host, p) {
   const real = !!p.video, hasBefore = !!p.before || !real;
   host.innerHTML = `<div class="pl idle" tabindex="0" role="region" aria-label="${esc(p.title)} video player">
     ${real ? `<video class="af" src="${esc(dropbox(p.video))}" playsinline preload="metadata"${p.thumb ? ` poster="${esc(p.thumb)}"` : ''}></video>${p.before ? `<video class="bf" src="${esc(dropbox(p.before))}" playsinline muted preload="metadata"></video>` : ''}` : '<canvas aria-hidden="true"></canvas>'}
-    <div class="vf"><i></i><i></i><i></i><i></i></div><span class="tc"></span>
+    <div class="vf"><i></i><i></i><i></i><i></i></div>
     ${real ? '' : `<span class="note">${tag('Stand-in clip until the Dropbox video is set')}</span>`}
     <button type="button" class="big" aria-label="Play">${ICON.play}</button>
     <div class="ctl"><button type="button" class="pp" aria-label="Play">${ICON.play}</button>
@@ -494,7 +493,7 @@ function player(host, p) {
       <button type="button" class="snd" aria-label="Mute">${ICON.snd}</button><button type="button" class="fs" aria-label="Full screen">${ICON.fs}</button></div>
     <div class="endscr"><button type="button" class="again">↺ Watch again</button><div class="prof"><div class="top2"><span class="bigav">${logo()}</span><div><b>${esc(IG.handle)}</b><small>${esc(IG.bio)}</small></div></div><p>Want this in your video?</p><div class="row"><a href="${esc(IG.dm)}" target="_blank" rel="noopener" data-msg="Hi! I saw ${esc(p.title)} on your site and I want VFX for my music video.">Send a DM</a><a href="${esc(IG.profile)}" target="_blank" rel="noopener">Follow</a></div></div></div>
   </div>`;
-  const pl = $('.pl', host), trk = $('.trk', pl), bar = $('b', trk), time = $('.time', pl), tc = $('.tc', pl), pp = $('.pp', pl), vt = $('.vfxt', pl), end = $('.endscr', pl);
+  const pl = $('.pl', host), trk = $('.trk', pl), bar = $('b', trk), time = $('.time', pl), pp = $('.pp', pl), vt = $('.vfxt', pl), end = $('.endscr', pl);
   const v = $('video.af', pl), bv = $('video.bf', pl), cv = $('canvas', pl), ctx = cv && cv.getContext('2d');
   let ft = 0, fplaying = false, vfx = true, idle = 0, ended = false, alive = true;
   const FD = 12;
@@ -548,7 +547,7 @@ function player(host, p) {
     const d = dur(), t = cur();
     bar.style.width = (d ? t / d * 100 : 0) + '%';
     trk.setAttribute('aria-valuemax', Math.round(d)); trk.setAttribute('aria-valuenow', Math.round(t)); trk.setAttribute('aria-valuetext', `${fmt(t)} of ${fmt(d)}`);
-    time.textContent = `${fmt(t)} / ${fmt(d)}`; tc.textContent = (vfx ? 'FINAL COMP' : 'PLATE') + ' · ' + tcode(t);
+    time.textContent = `${fmt(t)} / ${fmt(d)}`;
     requestAnimationFrame(f);
   };
   requestAnimationFrame(f);
