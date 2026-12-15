@@ -950,7 +950,7 @@ function pixels(host) {
 }
 
 /* ---------- keep the place on reload (F5): remember the scroll, skip the opening and come back to the same spot ---------- */
-const SAVED_Y = (() => { try { const nv = performance.getEntriesByType('navigation')[0]; if (!nv || nv.type !== 'reload') return 0; const v = +sessionStorage.getItem('dythz-y'); return v > 200 ? v : 0; } catch (e) { return 0; } })();
+const SAVED_Y = (() => { try { const nv = performance.getEntriesByType('navigation')[0]; if (nv && nv.type === 'back_forward') return 0; const v = +sessionStorage.getItem('dythz-y'); return v > 200 ? v : 0; } catch (e) { return 0; } })();
 try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) { }
 const saveY = () => { try { sessionStorage.setItem('dythz-y', String(Math.round(scrollY))); } catch (e) { } };
 let saveT; addEventListener('scroll', () => { clearTimeout(saveT); saveT = setTimeout(saveY, 150); }, { passive: true });
