@@ -56,7 +56,7 @@ window.SITE = {
       story: { brief: '', did: '', result: '' } },
     { id: 'doa', title: 'DOA', artist: '', year: '', services: '3D title', poster: { material: 'copper', scene: 'bw' }, thumb: 'assets/ig/doa.jpg', video: '', before: '', post: 'https://www.instagram.com/p/DginDeulR6l/',
       story: { brief: '', did: '', result: '' } },
-    { id: 'no-hook', title: 'No Hook', artist: '', year: '', services: '3D title · compositing', poster: { material: 'chrome', scene: 'street' }, thumb: 'assets/ig/no-hook.jpg', video: 'https://www.dropbox.com/scl/fi/3fga7y04ljxczcdfw142q/Lil-Timm-No-Hook_Half_prob4.mp4?rlkey=b4lajktkkyk9z7fftardua49t&dl=0', before: '', post: 'https://www.instagram.com/p/Df-iUO6Gieh/',
+    { id: 'no-hook', title: 'No Hook', artist: 'Lil Timm', year: '', services: '3D title · compositing', poster: { material: 'chrome', scene: 'street' }, thumb: 'assets/ig/no-hook.jpg', video: 'https://www.dropbox.com/scl/fi/3fga7y04ljxczcdfw142q/Lil-Timm-No-Hook_Half_prob4.mp4?rlkey=b4lajktkkyk9z7fftardua49t&dl=0', before: '', post: 'https://www.instagram.com/p/Df-iUO6Gieh/',
       story: { brief: '', did: '', result: '' } },
     { id: 'dennis-rodman', title: 'Dennis Rodman', artist: '', year: '', services: '3D title', poster: { material: 'blue', scene: 'night' }, thumb: 'assets/ig/dennis-rodman.jpg', video: '', before: '', post: 'https://www.instagram.com/p/DfF7DJlCZsG/',
       story: { brief: '', did: '', result: '' } },
@@ -78,7 +78,7 @@ window.SITE = {
       story: { brief: '', did: '', result: '' } },
     { id: 'barricaded', title: 'Barricaded', artist: '', year: '', services: '3D title', poster: { material: 'chrome', scene: 'night' }, thumb: 'assets/ig/barricaded.jpg', video: 'https://www.dropbox.com/scl/fi/ucmfv6rz2fpxylh12rtzp/BARRICADED_EDITED.mp4?rlkey=7fm0bo6vq206xj4rv1twf117a&dl=0', before: '', post: '',
       story: { brief: '', did: '', result: '' } },
-    { id: 'bodies', title: 'Bodies', artist: '', year: '', services: '3D title', poster: { material: 'copper', scene: 'street' }, thumb: 'assets/ig/bodies.jpg', video: 'https://www.dropbox.com/scl/fi/0atynq1hav6jblzg9r47n/Bodies-choppfrm15th.mp4?rlkey=e0dwoapndiq59cxl8673vps22&dl=0', before: '', post: '',
+    { id: 'bodies', title: 'Bodies', artist: 'Choppfrm15th', year: '', services: '3D title', poster: { material: 'copper', scene: 'street' }, thumb: 'assets/ig/bodies.jpg', video: 'https://www.dropbox.com/scl/fi/0atynq1hav6jblzg9r47n/Bodies-choppfrm15th.mp4?rlkey=e0dwoapndiq59cxl8673vps22&dl=0', before: '', post: '',
       story: { brief: '', did: '', result: '' } }
   ],
 
