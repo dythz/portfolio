@@ -647,78 +647,22 @@ const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2,
 const srcs = x => !x ? {} : typeof x === 'string' ? { '': x } : Object.fromEntries(Object.entries(x).filter(([, u]) => u));
 const qh = q => { const m = /(\d+)\s*([pk])/i.exec(q || ''); if (!m) return 0; const n = +m[1]; return m[2].toLowerCase() === 'k' ? ({ 8: 4320, 4: 2160, 2: 1440 }[n] || n * 540) : n; };
 const hname = h => h >= 2160 ? '4K' : h >= 1440 ? '1440p' : h >= 1080 ? '1080p' : h >= 720 ? '720p' : h ? h + 'p' : '';
-/* Dropbox's own player (Embedder, the official way), opened in a frame over the project when SITE.dropbox.appKey is set.
-   It brings Dropbox's quality menu; the site's own player stays underneath as the fallback. */
-const DBX_KEY = () => ((S.dropbox && S.dropbox.appKey) || '').trim();
-let dbxLoad = null;
-const dbxScript = () => dbxLoad || (dbxLoad = new Promise((ok, no) => {
-  if (window.Dropbox && Dropbox.embed) return ok();
-  const s = document.createElement('script');
-  s.src = 'https://www.dropbox.com/static/api/2/dropins.js'; s.id = 'dropboxjs'; s.type = 'text/javascript';
-  s.setAttribute('data-app-key', DBX_KEY());
-  s.onload = () => window.Dropbox && Dropbox.embed ? ok() : no(); s.onerror = () => { dbxLoad = null; no(); };
-  document.head.appendChild(s);
-}));
-function dropboxFrame(link, title, ratio, back) {
-  const host = $('#proj') || document.body;
-  const ov = document.createElement('div');
-  ov.className = 'dbxov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `${title}, Dropbox player`);
-  ov.innerHTML = `<div class="dbxwin"><div class="dbxtop"><div><p class="kicker">Dropbox player</p><b>${esc(title)}</b><small>Pick the quality in the player's settings</small></div><button type="button" class="dbxx">Back to my player</button></div>
-    <div class="dbxbox" style="aspect-ratio:${ratio || '16 / 9'}"><div class="dbxem"></div><p class="dbxmsg">Loading Dropbox's player…</p></div></div>`;
-  host.appendChild(ov);
-  requestAnimationFrame(() => ov.classList.add('on'));
-  let emb = null;
-  const close = () => {
-    try { if (emb && window.Dropbox && Dropbox.unmount) Dropbox.unmount(emb); } catch (e) { }
-    ov.classList.remove('on'); setTimeout(() => ov.remove(), RM ? 0 : 320);
-    document.removeEventListener('keydown', key, true); if (back) back();
-  };
-  const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
-  document.addEventListener('keydown', key, true);
-  $('.dbxx', ov).onclick = close;
-  ov.addEventListener('click', e => { if (e.target === ov) close(); });
-  $('.dbxx', ov).focus();
-  const msg = $('.dbxmsg', ov), box = $('.dbxem', ov);
-  const fail = () => { msg.textContent = "Dropbox's player didn't load here. Check the app key and that this site's address is listed in the Dropbox app, then try again."; msg.classList.add('err'); };
-  dbxScript().then(() => {
-    try { emb = Dropbox.embed({ link, file: { zoom: 'best' } }, box); msg.hidden = true; } catch (e) { fail(); }
-  }, fail);
-  return close;
-}
-/* with a Dropbox app key, the project video plays in Dropbox's own player: it streams at Auto quality
-   and offers 2160p down to 480p. Without a key, or if Dropbox's script fails, the site's own player is used. */
-function player(host, p) {
-  const SRC = srcs(p.video), link = SRC[Object.keys(SRC).sort((a, b) => qh(b) - qh(a))[0]];
-  const okHost = ((S.dropbox && S.dropbox.domains) || []).some(d => location.hostname === d || location.hostname.endsWith('.' + d));
-  let useDbx = false; try { useDbx = sessionStorage.getItem('dythz-player') === 'dbx'; } catch (e) { }
-  if (!DBX_KEY() || !okHost || !useDbx || !link || !/dropbox\.com/i.test(link)) return withSwitch(sitePlayer(host, p), host, okHost && DBX_KEY() && link && /dropbox\.com/i.test(link) ? 'dbx' : '');
-  host.innerHTML = '<div class="dbxmain" role="region" aria-label="' + esc(p.title) + ' video player"><p class="dbxmsg">Loading the video…</p></div>';
-  const box = $('.dbxmain', host);
-  let emb = null, alive = true, fb = null;
-  const fallback = () => { if (!alive || fb) return; fb = sitePlayer(host, p); };
-  dbxScript().then(() => {
-    if (!alive) return;
-    try { box.innerHTML = ''; emb = Dropbox.embed({ link, file: { zoom: 'best' } }, box); } catch (e) { fallback(); }
-  }, fallback);
-  addSwitch(host, 'site');
-  return {
-    destroy() { alive = false; try { if (emb && window.Dropbox && Dropbox.unmount) Dropbox.unmount(emb); } catch (e) { } if (fb) fb.destroy(); },
-    focus() { if (fb && fb.focus) fb.focus(); else box.focus && box.focus({ preventScroll: true }); }
-  };
-}
-// a small link under the video to swap between Dropbox's player and the site's own (for when one doesn't load)
-function addSwitch(host, to) {
-  if (!to) return;
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'plswitch';
-  b.textContent = to === 'site' ? "Video not loading? Use the site's player" : "Use Dropbox's player (Auto quality)";
-  b.onclick = () => { try { sessionStorage.setItem('dythz-player', to === 'site' ? 'site' : 'dbx'); } catch (e) { } const id = current && current.id; if (id) { const c = curPlayer; curPlayer = null; if (c) c.destroy(); openProject(id); } };
-  host.insertAdjacentElement('afterend', b);
-}
-function withSwitch(pl, host, to) { addSwitch(host, to); return pl; }
+/* the project video always plays in the site's own player. With several versions of a clip
+   ({ '4K': link, '1080p': link, '720p': link }), Auto picks one for the screen and the connection,
+   and steps down by itself when the video stalls. */
+function player(host, p) { return sitePlayer(host, p); }
 function sitePlayer(host, p) {
   const SRC = srcs(p.video), QS = Object.keys(SRC).sort((a, b) => qh(b) - qh(a));
-  const small = matchMedia('(max-width:900px)').matches || !!(navigator.connection && navigator.connection.saveData);
-  let q = !QS.length ? '' : small ? (QS.filter(k => qh(k) >= 720).pop() || QS[QS.length - 1]) : QS[0];
+  /* Auto: the tallest version the screen can show, capped by what the connection reports */
+  const autoPick = () => {
+    if (!QS.length) return '';
+    const scr = Math.min(screen.height || 1080, screen.width || 1920) * Math.min(devicePixelRatio || 1, 2);
+    let cap = Math.max(480, matchMedia('(max-width:900px)').matches ? Math.min(scr, 1080) : scr);
+    const c = navigator.connection;
+    if (c) { if (c.saveData) cap = Math.min(cap, 720); const d = c.downlink || 0, et = c.effectiveType || ''; if (/2g/.test(et) || (d && d < 3)) cap = Math.min(cap, 480); else if (et === '3g' || (d && d < 8)) cap = Math.min(cap, 720); else if (d && d < 20) cap = Math.min(cap, 1080); }
+    return QS.find(k => qh(k) && qh(k) <= cap) || QS[QS.length - 1];
+  };
+  let auto = true, q = autoPick();
   const real = QS.length > 0, hasBefore = !!p.before || !real;
   host.innerHTML = `<div class="pl idle" tabindex="0" role="region" aria-label="${esc(p.title)} video player">
     ${real ? `<video class="af" src="${esc(dropbox(SRC[q]))}" playsinline preload="metadata"${p.thumb ? ` poster="${esc(p.thumb)}"` : ''}></video>${p.before ? `<video class="bf" src="${esc(dropbox(p.before))}" playsinline muted preload="metadata"></video>` : ''}` : '<canvas aria-hidden="true"></canvas>'}
@@ -729,7 +673,7 @@ function sitePlayer(host, p) {
       <div class="trk" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0"><b></b></div>
       <span class="time">0:00</span>
       ${hasBefore ? '<button type="button" class="vfxt" aria-pressed="true" title="Show the shot without and with VFX">With VFX</button>' : ''}
-      ${real ? `<div class="qual"><button type="button" class="q" aria-haspopup="menu" aria-expanded="false" aria-label="Video quality">${esc(q || 'HD')}</button><div class="qm" role="menu" hidden></div></div>` : ''}
+      ${real ? `<div class="qual"><button type="button" class="q" aria-haspopup="menu" aria-expanded="false" aria-label="Video quality">Auto</button><div class="qm" role="menu" hidden></div></div>` : ''}
       <div class="volw"><button type="button" class="snd" aria-label="Mute">${ICON.snd}</button><input class="vol" type="range" min="0" max="1" step="0.02" value="1" aria-label="Volume"></div><button type="button" class="fs" aria-label="Full screen">${ICON.fs}</button></div>
     <div class="endscr"><button type="button" class="again">↺ Watch again</button><div class="prof"><div class="top2"><span class="bigav">${logo()}</span><div><b>${esc(IG.handle)}</b><small>${esc(IG.bio)}</small></div></div><p>Want this in your video?</p><div class="row"><a href="${esc(IG.dm)}" target="_blank" rel="noopener" data-msg="Hi! I saw ${esc(p.title)} on your site and I want VFX for my music video.">Send a DM</a><a href="${esc(IG.profile)}" target="_blank" rel="noopener">Follow</a></div></div></div>
   </div>`;
@@ -739,27 +683,44 @@ function sitePlayer(host, p) {
   const fit = (w, h) => { if (!w || !h) return; host.style.aspectRatio = `${w} / ${h}`; host.style.width = `min(100%, calc(var(--plh, 72vh) * ${(w / h).toFixed(4)}))`; host.style.marginInline = 'auto'; };
   const qb = $('.q', pl), qm = $('.qm', pl);
   const qlabel = () => q || hname(v.videoHeight) || 'HD';
+  const qbtn = () => { if (qb) qb.innerHTML = auto ? `Auto<small>${esc(qlabel())}</small>` : esc(qlabel()); };
   const qmenu = () => {
     const list = QS.length > 1 ? QS : [QS[0]];
-    qm.innerHTML = list.map(k => `<button type="button" role="menuitemradio" aria-checked="${k === q}" data-q="${esc(k)}"><span>${esc(k || qlabel())}</span>${k === q ? '<i aria-hidden="true">✓</i>' : ''}</button>`).join('') + (DBX_KEY() ? '<button type="button" role="menuitem" class="dbxq" data-dbx="1"><span>All qualities</span><i aria-hidden="true">↗</i></button><small>Opens Dropbox\'s own player</small>' : QS.length > 1 ? '' : '<small>One version for now</small>');
+    qm.innerHTML = `<button type="button" role="menuitemradio" aria-checked="${auto}" data-q="auto"><span>Auto<em>${esc(qlabel())}</em></span>${auto ? '<i aria-hidden="true">✓</i>' : ''}</button>` +
+      list.map(k => { const on = !auto && k === q; return `<button type="button" role="menuitemradio" aria-checked="${on}" data-q="${esc(k)}"><span>${esc(k || qlabel())}</span>${on ? '<i aria-hidden="true">✓</i>' : ''}</button>`; }).join('');
   };
   // while the menu is open, a press anywhere outside it (title, text, backdrop) closes it, not only one on the player
   const qout = e => { if (!e.target.closest('.qual')) qopen(false); };
   const qopen = on => { if (!qm) return; qm.hidden = !on; qb.setAttribute('aria-expanded', on); document[on ? 'addEventListener' : 'removeEventListener']('pointerdown', qout, true); if (on) { qmenu(); const b = $('[aria-checked="true"]', qm); if (b) b.focus(); } };
-  let dbxClose = null;
-  const openDbx = () => { if (dbxClose) return; pause(); const r = v.videoWidth ? `${v.videoWidth} / ${v.videoHeight}` : ''; dbxClose = dropboxFrame(SRC[q], p.title, r, () => { dbxClose = null; qb.focus({ preventScroll: true }); }); };
-  const setQ = k => {
-    if (k === q || !(k in SRC)) { qopen(false); return; }
-    const t = v.currentTime, was = !v.paused; q = k; qopen(false);
+  const swap = k => {
+    if (k === q || !(k in SRC)) return;
+    const t = v.currentTime, was = !v.paused; q = k;
     v.src = dropbox(SRC[k]);
     v.addEventListener('loadedmetadata', () => { try { v.currentTime = t; } catch (e) { } if (was) { const r = v.play(); if (r && r.catch) r.catch(() => {}); } }, { once: true });
-    qb.textContent = qlabel();
+    qbtn();
   };
+  const setQ = k => {
+    qopen(false);
+    if (k === 'auto') { auto = true; stalls = []; swap(autoPick()); qbtn(); return; }
+    auto = false; swap(k); qbtn();
+  };
+  /* in Auto, a stall longer than 2.5s, or 3 short ones within 30s, moves one version down */
+  let stalls = [], stallT = 0;
+  const down = () => { const i = QS.indexOf(q); if (auto && i > -1 && i < QS.length - 1) { stalls = []; swap(QS[i + 1]); } };
   if (v) {
-    v.addEventListener('loadedmetadata', () => { fit(v.videoWidth, v.videoHeight); qb.textContent = qlabel(); });
-    if (v.readyState >= 1) { fit(v.videoWidth, v.videoHeight); qb.textContent = qlabel(); }
+    v.addEventListener('waiting', () => {
+      if (!auto || v.seeking || v.currentTime < .5) return;
+      const now = performance.now(); stalls = stalls.filter(x => now - x < 30000); stalls.push(now);
+      if (stalls.length >= 3) down(); else { clearTimeout(stallT); stallT = setTimeout(() => { if (v.readyState < 3 && !v.paused) down(); }, 2500); }
+    });
+    v.addEventListener('playing', () => clearTimeout(stallT));
+  }
+  if (v) {
+    v.addEventListener('loadedmetadata', () => { fit(v.videoWidth, v.videoHeight); qbtn(); });
+    if (v.readyState >= 1) { fit(v.videoWidth, v.videoHeight); qbtn(); }
+    qbtn();
     qb.onclick = e => { e.stopPropagation(); qopen(qm.hidden); };
-    qm.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('[data-dbx]')) { qopen(false); openDbx(); return; } const b = e.target.closest('[data-q]'); if (b) setQ(b.dataset.q); });
+    qm.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-q]'); if (b) setQ(b.dataset.q); });
     qm.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); qopen(false); qb.focus(); } });
     pl.addEventListener('click', e => { if (!e.target.closest('.qual')) qopen(false); });
   }
@@ -826,7 +787,7 @@ function sitePlayer(host, p) {
     requestAnimationFrame(f);
   };
   requestAnimationFrame(f);
-  return { destroy() { alive = false; if (dbxClose) dbxClose(); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } if (bv) { bv.pause(); bv.removeAttribute('src'); } }, focus() { pl.focus({ preventScroll: true }); } };
+  return { destroy() { alive = false; clearTimeout(stallT); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } if (bv) { bv.pause(); bv.removeAttribute('src'); } }, focus() { pl.focus({ preventScroll: true }); } };
 }
 
 /* ---------- project page ---------- */

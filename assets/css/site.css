@@ -731,6 +731,9 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 
 /* player: quality menu (4K / 1080p / 720p) */
 .pl .qual{position:relative;flex:none}
+.pl .q{white-space:nowrap}
+.pl .q small{margin-left:5px;font-size:.78em;opacity:.65;font-weight:600}
+.pl .qm span em{font-style:normal;margin-left:8px;opacity:.55;font-size:.86em}
 .pl .ctl .q{font:700 11px var(--ui);letter-spacing:.04em;width:auto;min-width:46px;height:30px;padding:0 10px;border-radius:99px;border:1.5px solid #f2e8cf59;color:var(--cream)}
 .pl .ctl .q[aria-expanded="true"]{background:#f2e8cf26}
 .pl .qm{position:absolute;right:0;bottom:calc(100% + 10px);min-width:150px;padding:6px;border-radius:14px;background:#0f1a13f2;border:1px solid #f2e8cf2e;box-shadow:0 16px 40px #0008;display:grid;gap:2px;z-index:9}
