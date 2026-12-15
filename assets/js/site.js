@@ -1,6 +1,10 @@
 /* DYTHZ portfolio: all interactions. Content comes from content.js (window.SITE). */
 (() => {
 'use strict';
+/* editor preview: on the PC, the editor's frame shows the unsaved changes it keeps in localStorage */
+const LOCALHOST = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname), EMBED = /[?&]embed/.test(location.search);
+if (LOCALHOST && EMBED) { try { const L = JSON.parse(localStorage.getItem('dythz-live') || 'null'); if (L && L.site && typeof L.projetos === 'string') { window.SITE = L.site; window.PROJETOS = L.projetos; } } catch (e) { } }
+if (LOCALHOST && !EMBED) addEventListener('storage', e => { if (e.key === 'dythz-saved') location.reload(); });
 const S = window.SITE;
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BOOT = { open: null }; // time the opening shutter split; null while the counter runs
@@ -713,7 +717,7 @@ function pixels(host) {
 /* ---------- opening: the logo gets sketched in pencil, inks in, then the white gate splits open on the green card ---------- */
 function boot() {
   const b = $('.boot'), de = document.documentElement;
-  if (!b || RM || location.hash.length > 1) { if (b) b.remove(); BOOT.open = -1e9; de.classList.add('ready'); return; }
+  if (!b || RM || EMBED || location.hash.length > 1) { if (b) b.remove(); BOOT.open = -1e9; de.classList.add('ready'); return; }
   b.classList.add('ctl'); de.classList.add('booting'); de.style.overflow = 'hidden';
   const sk = $('.sk', b), src = $('#lg path'), d = src ? src.getAttribute('d') : '';
   const parts = d.split(/(?=M)/).filter(s => s.trim());

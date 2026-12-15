@@ -36,6 +36,9 @@ button,input,textarea,select{font:inherit;color:inherit}
 .pv .fr{flex:1;display:flex;justify-content:center;padding:0 12px 12px;min-height:0}
 .pv iframe{border:0;width:100%;height:100%;background:#fff;border-radius:14px;box-shadow:0 10px 30px #14201a1f}
 .pv.phone iframe{width:390px}
+#pvb{display:inline-flex}
+@media(min-width:1100px){#pvb{display:none}}
+@media(max-width:1099px){.pv.show{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;top:64px;z-index:30;border:0}}
 .intro{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:16px;font-size:14px;color:var(--soft)}
 .intro b{color:var(--text)}
 .warn{background:#fff4f0;border-color:#bc474955;color:#7a2a2b}
@@ -133,7 +136,26 @@ PROJ.forEach(p => {
 SITE.beforeAfter = [];
 const pending = {}; // path -> File (images to copy into the site folder on save)
 let dirty = false;
-const touch = () => { if (!dirty) { dirty = true; paintStatus(); } };
+const touch = () => { if (!dirty) { dirty = true; paintStatus(); } live(); };
+
+/* live preview: the frame shows what is on screen here, saved or not */
+let liveT = 0, focusId = null;
+const live = () => { clearTimeout(liveT); liveT = setTimeout(pushLive, 450); };
+function pushLive() {
+  try {
+    let pj = projectsFile(); const out = clone(S); delete out.toolsText; let st = JSON.stringify(out);
+    for (const [path, f] of Object.entries(pending)) { if (f._url) { pj = pj.split(path).join(f._url); st = st.split(JSON.stringify(path).slice(1, -1)).join(f._url); } }
+    localStorage.setItem('dythz-live', JSON.stringify({ site: JSON.parse(st), projetos: pj.slice(pj.indexOf('`') + 1, pj.lastIndexOf('`')) }));
+  } catch (e) { }
+  reloadFrame();
+}
+function reloadFrame() {
+  const fr = $('#frame'); if (!fr) return;
+  let y = 0; try { y = fr.contentWindow.scrollY; } catch (e) { }
+  const p = focusId && PROJ.find(x => x.id === focusId), h = p && !p.hidden && (p.video || Object.keys(p.versions || {}).length) ? '#' + p.id : '';
+  fr.onload = () => { if (!h) { const go = () => { try { fr.contentWindow.scrollTo(0, y); } catch (e) { } }; go(); setTimeout(go, 250); } };
+  fr.src = 'index.html?embed&t=' + Date.now() + h;
+}
 addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ---------- labels ---------- */
@@ -214,11 +236,12 @@ function blockItem(p, i, j) {
   return `<div class="blk" data-j="${j}"><div class="bt"><b>${BNAME[b.type]}</b><button type="button" class="mini" data-bmv="-1" aria-label="Subir">↑</button><button type="button" class="mini" data-bmv="1" aria-label="Descer">↓</button><button type="button" class="del" data-bdel>Remover</button></div>${f}</div>`;
 }
 function render() {
-  const keepOpen = $$('details.sec').map(d => d.open);
-  app.innerHTML = `
+  const keepOpen = $$('details.sec').map(d => d.open), oldEd = $('.ed'), keepTop = oldEd ? oldEd.scrollTop : 0;
+  const html = `
   <div class="top"><h1>Editar o site</h1><span class="st" id="st"></span>
     <button type="button" class="b" id="conn">Conectar a pasta do site</button>
     <button type="button" class="b go" id="save">Salvar</button>
+    <button type="button" class="b" id="pvb" aria-pressed="false">Prévia</button>
     <a class="b" href="index.html" target="_blank" rel="noopener">Ver o site ↗</a></div>
   <div class="lay"><div class="ed">
     <div class="intro" id="intro"></div>
@@ -279,9 +302,15 @@ function render() {
       ${fText('Faixa de texto (ribbon)', 'S.ribbon', S.ribbon)}
     </div></details>
   </div>
-  <div class="pv" id="pv"><div class="bar">Prévia <button type="button" data-w="pc" aria-pressed="true">Computador</button><button type="button" data-w="phone" aria-pressed="false">Celular</button><button type="button" id="rel">Atualizar</button></div>
+  <div class="pv" id="pv"><div class="bar">Prévia ao vivo <button type="button" data-w="pc" aria-pressed="true">Computador</button><button type="button" data-w="phone" aria-pressed="false">Celular</button><button type="button" id="rel">Atualizar</button></div>
     <div class="fr"><iframe id="frame" src="index.html?embed" title="Prévia do site"></iframe></div></div></div>`;
+  if (oldEd && $('#frame')) {
+    // keep the preview frame and the top bar; only the form is rebuilt
+    const t = document.createElement('div'); t.innerHTML = html;
+    oldEd.innerHTML = $('.ed', t).innerHTML;
+  } else app.innerHTML = html;
   $$('details.sec').forEach((d, i) => { d.open = keepOpen.length ? !!keepOpen[i] : i === 0; });
+  $('.ed').scrollTop = keepTop;
   wire(); paintStatus();
 }
 
@@ -308,6 +337,12 @@ function readField(el) {
 }
 
 function wire() {
+  const edEl = $('.ed');
+  if (!edEl._fi) edEl.addEventListener('focusin', edEl._fi = e => {
+    const it = e.target.closest('#plist .item[data-i]');
+    const id = it ? (PROJ[+it.dataset.i].id || slug(PROJ[+it.dataset.i].title)) : null;
+    if (id !== focusId) { focusId = id; if (id || e.target.closest('.sec')) live(); }
+  });
   $$('[data-k]').forEach(el => el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => {
     readField(el); touch();
     const it = el.closest('.item[data-i]');
@@ -349,7 +384,8 @@ function wire() {
   $('#save').onclick = save;
   $('#conn').onclick = () => connect(true);
   $$('#pv [data-w]').forEach(b => b.onclick = () => { $$('#pv [data-w]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#pv').classList.toggle('phone', b.dataset.w === 'phone'); });
-  $('#rel').onclick = () => { $('#frame').src = 'index.html?embed&t=' + Date.now(); };
+  $('#rel').onclick = () => pushLive();
+  $('#pvb').onclick = () => { const pv = $('#pv'); pv.classList.toggle('show'); $('#pvb').setAttribute('aria-pressed', pv.classList.contains('show')); if (pv.classList.contains('show')) pushLive(); };
 }
 
 /* ---------- images: picked now, copied into the site folder on save ---------- */
@@ -460,8 +496,9 @@ async function save() {
       await write('meus-projetos.js', pj);
       await write('assets/js/content.js', st);
       for (const [path, f] of Object.entries(pending)) { await write(path, f); delete pending[path]; }
-      dirty = false; toast('Salvo. A prévia já mostra as mudanças.');
-      $('#frame') && ($('#frame').src = 'index.html?embed&t=' + Date.now());
+      dirty = false; toast('Salvo. A aba do site aberta no PC atualiza sozinha.');
+      try { localStorage.setItem('dythz-saved', String(Date.now())); } catch (e) { }
+      pushLive();
     } else if (!CAN) {
       download('meus-projetos.js', pj); download('content.js', st);
       dirty = false; toast('Baixei os 2 arquivos. Coloque meus-projetos.js na pasta do site e content.js em assets/js.', 7000);
@@ -484,7 +521,7 @@ function paintStatus() {
 }
 
 window.__editor = { projectsFile, siteFile }; // for checks
-loadHeads().then(() => { render(); connect(false); });
+loadHeads().then(() => { render(); connect(false); pushLive(); });
 })();
 </script>
 </body>
