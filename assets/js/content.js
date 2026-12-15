@@ -52,7 +52,7 @@ window.SITE = {
     post:    link of the Instagram post
   */
   projects: [
-    { id: 'memorized', title: 'Memorized', artist: '', year: '', services: '3D title', poster: { material: 'wood', scene: 'warm' }, thumb: 'assets/ig/memorized.jpg', video: 'https://www.dropbox.com/scl/fi/h96ot4e2nmhc61ltdfydi/BabyRu78-X-Topoppgen-Memorized-Render-_V1.mp4?rlkey=nl8aigo5ooq5rbugib7vhk5kg&dl=0', before: '', post: 'https://www.instagram.com/p/DgyCKC9FV15/',
+    { id: 'memorized', title: 'Memorized', artist: 'BabyRu78 x Topoppgen', year: '', services: '3D title', poster: { material: 'wood', scene: 'warm' }, thumb: 'assets/ig/memorized.jpg', video: 'https://www.dropbox.com/scl/fi/h96ot4e2nmhc61ltdfydi/BabyRu78-X-Topoppgen-Memorized-Render-_V1.mp4?rlkey=nl8aigo5ooq5rbugib7vhk5kg&dl=0', before: '', post: 'https://www.instagram.com/p/DgyCKC9FV15/',
       story: { brief: '', did: '', result: '' } },
     { id: 'doa', title: 'DOA', artist: '', year: '', services: '3D title', poster: { material: 'copper', scene: 'bw' }, thumb: 'assets/ig/doa.jpg', video: '', before: '', post: 'https://www.instagram.com/p/DginDeulR6l/',
       story: { brief: '', did: '', result: '' } },
@@ -72,9 +72,9 @@ window.SITE = {
       story: { brief: '', did: '', result: '' } },
     { id: 'vfx-study-1', title: 'VFX Study Part 1', artist: '', year: '', services: 'Compositing study · Infinite VFX course', poster: { material: 'glitch', scene: 'bw' }, thumb: 'assets/ig/vfx-study-1.jpg', video: '', before: '', post: 'https://www.instagram.com/p/DdM5rzhiWPc/',
       story: { brief: '', did: '', result: '' } },
-    { id: 'top-dog', title: 'Top Dog', artist: '', year: '', services: '3D title', poster: { material: 'stone', scene: 'street' }, thumb: 'assets/ig/top-dog.jpg', video: 'https://www.dropbox.com/scl/fi/xwlcwa7lu4oq8umhf9jea/IamUnTay-Top-Dog_edited_2.mp4?rlkey=t19nanfaex8ruxyxj1xhoaw68&dl=0', before: '', post: 'https://www.instagram.com/p/DcmSjSICQ_e/',
+    { id: 'top-dog', title: 'Top Dog', artist: 'IamUnTay', year: '', services: '3D title', poster: { material: 'stone', scene: 'street' }, thumb: 'assets/ig/top-dog.jpg', video: 'https://www.dropbox.com/scl/fi/xwlcwa7lu4oq8umhf9jea/IamUnTay-Top-Dog_edited_2.mp4?rlkey=t19nanfaex8ruxyxj1xhoaw68&dl=0', before: '', post: 'https://www.instagram.com/p/DcmSjSICQ_e/',
       story: { brief: '', did: '', result: '' } },
-    { id: 'why-sneeze', title: 'Why Sneeze', artist: '', year: '', services: '3D title', poster: { material: 'chrome', scene: 'bw' }, thumb: 'assets/ig/why-sneeze.jpg', video: 'https://www.dropbox.com/scl/fi/3ykhxppbgxqy1zhu2un9u/Baccendz-Bo-Why-Sneeze_Edited.mp4?rlkey=1df5x6otmchxid1f58oayex2j&dl=0', before: '', post: 'https://www.instagram.com/p/Db_mPjNiWuU/',
+    { id: 'why-sneeze', title: 'Why Sneeze', artist: 'Baccendz Bo', year: '', services: '3D title', poster: { material: 'chrome', scene: 'bw' }, thumb: 'assets/ig/why-sneeze.jpg', video: 'https://www.dropbox.com/scl/fi/3ykhxppbgxqy1zhu2un9u/Baccendz-Bo-Why-Sneeze_Edited.mp4?rlkey=1df5x6otmchxid1f58oayex2j&dl=0', before: '', post: 'https://www.instagram.com/p/Db_mPjNiWuU/',
       story: { brief: '', did: '', result: '' } },
     { id: 'barricaded', title: 'Barricaded', artist: '', year: '', services: '3D title', poster: { material: 'chrome', scene: 'night' }, video: 'https://www.dropbox.com/scl/fi/ucmfv6rz2fpxylh12rtzp/BARRICADED_EDITED.mp4?rlkey=7fm0bo6vq206xj4rv1twf117a&dl=0', before: '', post: '',
       story: { brief: '', did: '', result: '' } },
