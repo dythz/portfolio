@@ -698,23 +698,23 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 /* ===== round 11: carousel cards drawn like Instagram posts ===== */
 .igc .ring{aspect-ratio:.62;width:clamp(170px,17vw,250px)}
 @media(max-height:760px){.igc .ring{width:clamp(150px,14vw,210px)}}
-.post.ig{display:flex;flex-direction:column;position:relative;height:100%;background:#fff;color:var(--text);border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #14201a12,0 22px 40px -18px #1e352466;font:400 11px/1.3 var(--body);letter-spacing:0}
-.post.ig .ph{display:flex;align-items:center;gap:8px;padding:9px 10px;flex:none}
-.post.ig .av{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--yellow);box-shadow:0 0 0 1.5px #fff,0 0 0 3px var(--brick)}
-.post.ig .av .logo{width:19px;height:auto;color:#000}
-.post.ig .who{display:grid;min-width:0;line-height:1.15}
-.post.ig .who b{font:600 11.5px var(--body)}
-.post.ig .who small{font-size:10px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.post.ig .mo{margin-left:auto;font-size:9px;letter-spacing:1px;color:var(--soft)}
-.post.ig .im{position:relative;inset:auto;flex:1;min-height:0;overflow:hidden;background:var(--pine)}
-.post.ig .im>.pst{position:absolute;inset:0}
-.post.ig .im .pst img{width:100%;height:100%;object-fit:cover}
-.post.ig .pa{display:flex;align-items:center;gap:11px;padding:9px 10px 5px;flex:none}
-.post.ig .pa i{flex:1}
-.post.ig .pa svg{width:17px;height:17px;fill:none;stroke:var(--text);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;transition:fill .25s,stroke .25s,transform .25s}
-.igc .ring>a.fr .post.ig .pa svg:first-child{fill:var(--brick);stroke:var(--brick);animation:likeHop .5s .4s cubic-bezier(.3,1.6,.5,1) both}
+.post.igp{display:flex;flex-direction:column;position:relative;height:100%;background:#fff;color:var(--text);border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #14201a12,0 22px 40px -18px #1e352466;font:400 11px/1.3 var(--body);letter-spacing:0}
+.post.igp .ph{display:flex;align-items:center;gap:8px;padding:9px 10px;flex:none}
+.post.igp .av{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--yellow);box-shadow:0 0 0 1.5px #fff,0 0 0 3px var(--brick)}
+.post.igp .av .logo{width:19px;height:auto;color:#000}
+.post.igp .who{display:grid;min-width:0;line-height:1.15}
+.post.igp .who b{font:600 11.5px var(--body)}
+.post.igp .who small{font-size:10px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post.igp .mo{margin-left:auto;font-size:9px;letter-spacing:1px;color:var(--soft)}
+.post.igp .im{position:relative;inset:auto;flex:1;min-height:0;overflow:hidden;background:var(--pine)}
+.post.igp .im>.pst{position:absolute;inset:0}
+.post.igp .im .pst img{width:100%;height:100%;object-fit:cover}
+.post.igp .pa{display:flex;align-items:center;gap:11px;padding:9px 10px 5px;flex:none}
+.post.igp .pa i{flex:1}
+.post.igp .pa svg{width:17px;height:17px;fill:none;stroke:var(--text);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;transition:fill .25s,stroke .25s,transform .25s}
+.igc .ring>a.fr .post.igp .pa svg:first-child{fill:var(--brick);stroke:var(--brick);animation:likeHop .5s .4s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes likeHop{0%{transform:scale(.6)}100%{transform:scale(1)}}
-.post.ig .pc{margin:0;padding:0 10px 11px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
-.post.ig .pc b{font-weight:600}
-.post.ig .cap{display:none}
-@media(prefers-reduced-motion:reduce){.igc .ring>a.fr .post.ig .pa svg:first-child{animation:none}}
+.post.igp .pc{margin:0;padding:0 10px 11px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.post.igp .pc b{font-weight:600}
+.post.igp .cap{display:none}
+@media(prefers-reduced-motion:reduce){.igc .ring>a.fr .post.igp .pa svg:first-child{animation:none}}
