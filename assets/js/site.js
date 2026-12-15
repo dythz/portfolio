@@ -949,10 +949,22 @@ function pixels(host) {
   });
 }
 
+/* ---------- keep the place on reload (F5): remember the scroll, skip the opening and come back to the same spot ---------- */
+const SAVED_Y = (() => { try { const nv = performance.getEntriesByType('navigation')[0]; if (!nv || nv.type !== 'reload') return 0; const v = +sessionStorage.getItem('dythz-y'); return v > 200 ? v : 0; } catch (e) { return 0; } })();
+try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) { }
+const saveY = () => { try { sessionStorage.setItem('dythz-y', String(Math.round(scrollY))); } catch (e) { } };
+let saveT; addEventListener('scroll', () => { clearTimeout(saveT); saveT = setTimeout(saveY, 150); }, { passive: true });
+addEventListener('pagehide', saveY); addEventListener('beforeunload', saveY);
+function restoreY() {
+  if (!SAVED_Y) return;
+  const go = () => { if (Math.abs(scrollY - SAVED_Y) > 4) scrollTo({ top: SAVED_Y, behavior: 'instant' }); };
+  requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 120); setTimeout(go, 500); addEventListener('load', go, { once: true });
+}
+
 /* ---------- opening: the logo gets sketched in pencil, inks in, then the white gate splits open on the green card ---------- */
 function boot() {
   const b = $('.boot'), de = document.documentElement;
-  if (!b || RM || EMBED || location.hash.length > 1) { if (b) b.remove(); BOOT.open = -1e9; de.classList.add('ready'); return; }
+  if (!b || RM || EMBED || location.hash.length > 1 || SAVED_Y) { if (b) b.remove(); BOOT.open = -1e9; de.classList.add('ready'); restoreY(); return; }
   b.classList.add('ctl'); de.classList.add('booting'); de.style.overflow = 'hidden';
   const sk = $('.sk', b), src = $('#lg path'), d = src ? src.getAttribute('d') : '';
   const parts = d.split(/(?=M)/).filter(s => s.trim());
