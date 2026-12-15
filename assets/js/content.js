@@ -42,7 +42,7 @@ window.SITE = {
   },
 
   // big statement after the carousel; `hot` is drawn in red with a hand-drawn line under it
-  manifesto: { text: 'No templates. No copied trends. Just ideas.', hot: 'Built for your video.' },
+  manifesto: { text: 'If you can picture it, I can build it.', hot: 'Into your video.' },
 
   // the services list (rows that open an Instagram DM); edit the names and the short line under each
   services: [
