@@ -53,21 +53,26 @@ Memorized: a one-day project with director 1jbvisual. The theme was women hypnot
 no vfx: assets/projects/memorized/ba1-before.jpg
 with vfx: assets/projects/memorized/ba1-after.jpg
 caption: Built the fire environment. I started with AI, which caused a lot of issues, then refined it and matched the color and grain to the music video.
+arrow: 18, 66, Fire environment
 
 [No VFX / With VFX]
 no vfx: assets/projects/memorized/ba2-before.jpg
 with vfx: assets/projects/memorized/ba2-after.jpg
 caption: I tracked the eye and recreated the reflection. I built the hypnotized-eye effect with shapes, Polar Coordinates and Swirl.
+arrow: 51, 40, Tracked eye reflection
+arrow: 40, 45, Hypnotized eye
 
 [No VFX / With VFX]
 no vfx: assets/projects/memorized/ba3-before.jpg
 with vfx: assets/projects/memorized/ba3-after.jpg
 caption: Here I worked on the lighting for the TV. I created it with Nano Banana Pro and then tracked it into the scene.
+arrow: 70, 69, TV lighting
 
 [Image]
 file: assets/projects/memorized/img1.gif
 size: medium
 caption: Fire effect
+arrow: 26, 18, Fire effect
 
 
 === doa
