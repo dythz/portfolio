@@ -388,14 +388,64 @@ const media = (u, alt) => isVid(u)
 function baHTML(p, cfg = {}) {
   const L = cfg.beforeImg ? media(cfg.beforeImg, `${p.title} without VFX`) : poster(p, true);
   const A = cfg.afterImg ? media(cfg.afterImg, `${p.title} with VFX`) : poster(p);
-  return `<div class="ba show-a"><div class="L">${L}</div><div class="A">${A}</div><div class="labels" role="group" aria-label="Compare ${esc(p.title)}"><button type="button" class="pill no" aria-pressed="false">No VFX</button><button type="button" class="pill yes" aria-pressed="true">With VFX</button></div></div>`;
+  // wipe: With VFX underneath, No VFX on top cut at --x; drag anywhere, or use the handle with the arrow keys
+  return `<div class="ba" style="--x:100%"><div class="A">${A}</div><div class="L">${L}</div><div class="wl" aria-hidden="true"></div>`
+    + `<div class="wh" role="slider" tabindex="0" aria-label="Wipe between No VFX and With VFX on ${esc(p.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12h17M8 7.5 3.5 12 8 16.5M16 7.5l4.5 4.5-4.5 4.5"/></svg></div>`
+    + `<button type="button" class="pill no">No VFX</button><button type="button" class="pill yes">With VFX</button></div>`;
 }
 function wireBA(ba) {
-  const no = $('.pill.no', ba), yes = $('.pill.yes', ba);
-  const show = after => { ba.classList.toggle('show-a', after); no.setAttribute('aria-pressed', !after); yes.setAttribute('aria-pressed', after); };
-  no.onclick = e => { e.stopPropagation(); show(false); };
-  yes.onclick = e => { e.stopPropagation(); show(true); };
-  ba.addEventListener('click', () => show(!ba.classList.contains('show-a')));
+  const h = $('.wh', ba), no = $('.pill.no', ba), yes = $('.pill.yes', ba);
+  let x = 100, anim = 0;
+  // x is how much of the frame shows No VFX, from the left
+  const set = v => {
+    x = clamp(v, 0, 100); ba.style.setProperty('--x', x + '%');
+    h.setAttribute('aria-valuenow', Math.round(x)); h.setAttribute('aria-valuetext', `Line at ${Math.round(x)}%: No VFX on the left, With VFX on the right`);
+    no.style.opacity = clamp((x - 6) / 14, 0, 1); yes.style.opacity = clamp((94 - x) / 14, 0, 1);
+  };
+  const glide = (to, dur = 650) => {
+    const from = x, id = ++anim, t0 = performance.now();
+    if (RM) return set(to);
+    const f = t => { if (id !== anim) return; const p = clamp((t - t0) / dur, 0, 1); set(lerp(from, to, eio(p))); if (p < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  };
+  const at = e => { const r = ba.getBoundingClientRect(); return (e.clientX - r.left) / r.width * 100; };
+  // a press on the picture moves the line there; a sideways drag follows the finger; an upright swipe still scrolls the page
+  let down = null;
+  ba.addEventListener('pointerdown', e => {
+    if (e.button || e.target.closest('.pill')) return;
+    down = { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: e.pointerType === 'mouse' || !!e.target.closest('.wh') };
+    if (down.on) { anim++; ba.setPointerCapture(e.pointerId); ba.classList.add('drag'); set(at(e)); e.preventDefault(); }
+  });
+  ba.addEventListener('pointermove', e => {
+    if (!down || e.pointerId !== down.id) return;
+    if (!down.on) {
+      const dx = Math.abs(e.clientX - down.x0), dy = Math.abs(e.clientY - down.y0);
+      if (dy > 8 && dy > dx) { down = null; return; }
+      if (dx > 8) { down.on = true; anim++; try { ba.setPointerCapture(e.pointerId); } catch (er) { } ba.classList.add('drag'); }
+    }
+    if (down.on) set(at(e));
+  });
+  const up = e => {
+    if (!down || e.pointerId !== down.id) return;
+    if (!down.on && e.type === 'pointerup') glide(at(e), 420); // a tap glides the line to that spot
+    down = null; ba.classList.remove('drag');
+  };
+  ba.addEventListener('pointerup', up); ba.addEventListener('pointercancel', up);
+  h.addEventListener('keydown', e => {
+    const k = { ArrowLeft: -5, ArrowRight: 5, PageDown: -20, PageUp: 20 }[e.key];
+    if (k) { e.preventDefault(); anim++; set(x + k); }
+    else if (e.key === 'Home') { e.preventDefault(); glide(0); }
+    else if (e.key === 'End') { e.preventDefault(); glide(100); }
+  });
+  no.onclick = () => glide(100);
+  yes.onclick = () => glide(0);
+  // first time it comes into view, the line sweeps in from the right and stops in the middle
+  set(RM ? 50 : 100);
+  if (RM || !window.IntersectionObserver) return set(50);
+  const o = new IntersectionObserver(es => { if (es.some(en => en.isIntersecting)) { o.disconnect(); setTimeout(() => { if (x === 100 && !down) glide(50, 1300); }, 150); } }, { threshold: .55 });
+  o.observe(ba);
+  // project blocks take the shape of their own pictures (4:3, 16:9...) instead of the fixed frame
+  const im = $('.A img', ba); if (im && ba.closest('.baone')) { const fit = () => { if (im.naturalWidth) { const k = im.naturalWidth / im.naturalHeight; ba.style.aspectRatio = k; ba.style.maxWidth = `calc(80vh * ${k.toFixed(4)})`; ba.style.marginInline = 'auto'; } }; im.complete ? fit() : im.addEventListener('load', fit); }
 }
 function beforeAfter() {
   const host = $('#bas');

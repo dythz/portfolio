@@ -751,12 +751,24 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .edbtn{position:fixed;left:16px;bottom:16px;z-index:120;font:600 13px var(--ui);color:var(--cream);background:var(--pine);padding:10px 16px;border-radius:99px;text-decoration:none;box-shadow:0 10px 30px #14201a40}
 .edbtn:hover{background:var(--hunter)}
 
-/* before/after: a tap switches between the two frames (no drag slider) */
-.ba .A{opacity:0;transition:opacity .45s var(--ease,ease)}
-.ba.show-a .A{opacity:1}
-.ba .labels .pill{border:1px solid #f2e8cfb3;background:#14201a8c;color:var(--cream);cursor:pointer;font:700 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.ba .labels .pill[aria-pressed="true"]{background:var(--brick);border-color:var(--brick);color:#fff}
-.ba .labels .pill:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+/* before/after wipe: With VFX underneath, No VFX on top cut at --x, a lit line and a glass handle */
+.ba{--x:50%;cursor:ew-resize}
+.ba .L{clip-path:inset(0 calc(100% - var(--x)) 0 0);z-index:2}
+.ba .L img,.ba .A img{pointer-events:none;-webkit-user-drag:none}
+.ba .wl{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;z-index:4;pointer-events:none;background:linear-gradient(#f2e8cf00,#f2e8cf 18%,#f2e8cf 82%,#f2e8cf00);box-shadow:0 0 14px #f2e8cfaa,0 0 2px #0008}
+.ba .wh{position:absolute;top:50%;left:var(--x);width:54px;height:54px;margin:-27px 0 0 -27px;z-index:5;display:grid;place-items:center;border-radius:50%;color:var(--cream);background:#14201a5c;border:1.5px solid #f2e8cfd9;-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);box-shadow:0 10px 28px #0007,inset 0 1px 0 #ffffff40;cursor:grab;touch-action:none;transition:transform .3s var(--ease),background .3s,width .3s var(--ease)}
+.ba .wh svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease)}
+.ba:hover .wh{transform:scale(1.08);background:#14201a85}
+.ba.drag{cursor:grabbing}
+.ba.drag .wh{transform:scale(.94);background:var(--brick);border-color:var(--brick);cursor:grabbing}
+.ba.drag .wh svg{transform:scaleX(1.15)}
+.ba .wh:focus-visible{outline:2px solid var(--yellow);outline-offset:4px}
+.ba .pill{position:absolute;top:14px;z-index:6;border:1px solid #f2e8cfb3;background:#14201a8c;color:var(--cream);cursor:pointer;font:700 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:6px 11px;border-radius:99px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .2s,background .2s}
+.ba .pill.no{left:14px}
+.ba .pill.yes{right:14px;background:var(--brick);border-color:var(--brick);color:#fff}
+.ba .pill:hover{background:#14201ad0}.ba .pill.yes:hover{background:#a63c3e}
+.ba .pill:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+@media(max-width:600px){.ba .wh{width:44px;height:44px;margin:-22px 0 0 -22px}.ba .wh svg{width:22px;height:22px}.ba .pill{top:10px;font-size:10px;padding:5px 9px}.ba .pill.no{left:10px}.ba .pill.yes{right:10px}}
 /* no corner frame marks anywhere */
 .vf{display:none!important}
 
