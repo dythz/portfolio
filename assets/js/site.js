@@ -690,7 +690,7 @@ function dropboxFrame(link, title, ratio, back) {
 function player(host, p) {
   const SRC = srcs(p.video), link = SRC[Object.keys(SRC).sort((a, b) => qh(b) - qh(a))[0]];
   const okHost = ((S.dropbox && S.dropbox.domains) || []).some(d => location.hostname === d || location.hostname.endsWith('.' + d));
-  let useDbx = true; try { useDbx = sessionStorage.getItem('dythz-player') !== 'site'; } catch (e) { }
+  let useDbx = false; try { useDbx = sessionStorage.getItem('dythz-player') === 'dbx'; } catch (e) { }
   if (!DBX_KEY() || !okHost || !useDbx || !link || !/dropbox\.com/i.test(link)) return withSwitch(sitePlayer(host, p), host, okHost && DBX_KEY() && link && /dropbox\.com/i.test(link) ? 'dbx' : '');
   host.innerHTML = '<div class="dbxmain" role="region" aria-label="' + esc(p.title) + ' video player"><p class="dbxmsg">Loading the video…</p></div>';
   const box = $('.dbxmain', host);
