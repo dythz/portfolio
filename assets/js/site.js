@@ -651,8 +651,12 @@ const hname = h => h >= 2160 ? '4K' : h >= 1440 ? '1440p' : h >= 1080 ? '1080p' 
    ({ '4K': link, '1080p': link, '720p': link }), Auto picks one for the screen and the connection,
    and steps down by itself when the video stalls. */
 function player(host, p) { return sitePlayer(host, p); }
+let hlsP = null;
+const hlsLib = () => window.Hls ? Promise.resolve() : hlsP || (hlsP = new Promise(ok => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js'; s.onload = ok; s.onerror = () => { hlsP = null; ok(); }; document.head.appendChild(s); }));
 function sitePlayer(host, p) {
   const SRC = srcs(p.video), QS = Object.keys(SRC).sort((a, b) => qh(b) - qh(a));
+  // mux: the Mux playback id. Mux streams 1080p and below with automatic quality; the Dropbox file stays as the top quality
+  const MUX = String(p.mux || '').trim().replace(/^https?:\/\/stream\.mux\.com\//, '').replace(/\.m3u8.*$/, '');
   /* Auto: the tallest version the screen can show, capped by what the connection reports */
   const autoPick = () => {
     if (!QS.length) return '';
@@ -663,9 +667,9 @@ function sitePlayer(host, p) {
     return QS.find(k => qh(k) && qh(k) <= cap) || QS[QS.length - 1];
   };
   let auto = true, q = autoPick();
-  const real = QS.length > 0, hasBefore = !!p.before || !real;
+  const real = QS.length > 0 || !!MUX, hasBefore = !!p.before || !real;
   host.innerHTML = `<div class="pl idle" tabindex="0" role="region" aria-label="${esc(p.title)} video player">
-    ${real ? `<video class="af" src="${esc(dropbox(SRC[q]))}" playsinline preload="metadata"${p.thumb ? ` poster="${esc(p.thumb)}"` : ''}></video>${p.before ? `<video class="bf" src="${esc(dropbox(p.before))}" playsinline muted preload="metadata"></video>` : ''}` : '<canvas aria-hidden="true"></canvas>'}
+    ${real ? `<video class="af"${MUX ? '' : ` src="${esc(dropbox(SRC[q]))}"`} playsinline preload="metadata"${p.thumb ? ` poster="${esc(p.thumb)}"` : ''}></video>${p.before ? `<video class="bf" src="${esc(dropbox(p.before))}" playsinline muted preload="metadata"></video>` : ''}` : '<canvas aria-hidden="true"></canvas>'}
     
     ${real ? '' : `<span class="note">${tag('Stand-in clip until the Dropbox video is set')}</span>`}
     <button type="button" class="big" aria-label="Play">${ICON.play}</button>
@@ -682,9 +686,9 @@ function sitePlayer(host, p) {
   /* the box takes the video's own shape (16:9, 4:3, vertical...), never taller than the screen allows */
   const fit = (w, h) => { if (!w || !h) return; host.style.aspectRatio = `${w} / ${h}`; host.style.width = `min(100%, calc(var(--plh, 72vh) * ${(w / h).toFixed(4)}))`; host.style.marginInline = 'auto'; };
   const qb = $('.q', pl), qm = $('.qm', pl);
-  const qlabel = () => q || hname(v.videoHeight) || 'HD';
-  const qbtn = () => { if (qb) qb.innerHTML = auto ? `Auto<small>${esc(qlabel())}</small>` : esc(qlabel()); };
-  const qmenu = () => {
+  let qlabel = () => q || hname(v.videoHeight) || 'HD';
+  let qbtn = () => { if (qb) qb.innerHTML = auto ? `Auto<small>${esc(qlabel())}</small>` : esc(qlabel()); };
+  let qmenu = () => {
     const list = QS.length > 1 ? QS : [QS[0]];
     qm.innerHTML = `<button type="button" role="menuitemradio" aria-checked="${auto}" data-q="auto"><span>Auto<em>${esc(qlabel())}</em></span>${auto ? '<i aria-hidden="true">✓</i>' : ''}</button>` +
       list.map(k => { const on = !auto && k === q; return `<button type="button" role="menuitemradio" aria-checked="${on}" data-q="${esc(k)}"><span>${esc(k || qlabel())}</span>${on ? '<i aria-hidden="true">✓</i>' : ''}</button>`; }).join('');
@@ -699,7 +703,7 @@ function sitePlayer(host, p) {
     v.addEventListener('loadedmetadata', () => { try { v.currentTime = t; } catch (e) { } if (was) { const r = v.play(); if (r && r.catch) r.catch(() => {}); } }, { once: true });
     qbtn();
   };
-  const setQ = k => {
+  let setQ = k => {
     qopen(false);
     if (k === 'auto') { auto = true; stalls = []; swap(autoPick()); qbtn(); return; }
     auto = false; swap(k); qbtn();
@@ -707,13 +711,52 @@ function sitePlayer(host, p) {
   /* in Auto, a stall longer than 2.5s, or 3 short ones within 30s, moves one version down */
   let stalls = [], stallT = 0;
   const down = () => { const i = QS.indexOf(q); if (auto && i > -1 && i < QS.length - 1) { stalls = []; swap(QS[i + 1]); } };
-  if (v) {
+  if (v && !MUX) {
     v.addEventListener('waiting', () => {
       if (!auto || v.seeking || v.currentTime < .5) return;
       const now = performance.now(); stalls = stalls.filter(x => now - x < 30000); stalls.push(now);
       if (stalls.length >= 3) down(); else { clearTimeout(stallT); stallT = setTimeout(() => { if (v.readyState < 3 && !v.paused) down(); }, 2500); }
     });
     v.addEventListener('playing', () => clearTimeout(stallT));
+  }
+  /* Mux: hls.js picks the quality by itself (Auto) and switches mid-video; Safari plays the stream natively.
+     The menu lists Mux's versions plus the Dropbox original on top. */
+  let hls = null, onFile = false, pick = 'auto';
+  if (v && MUX) {
+    const url = `https://stream.mux.com/${MUX}.m3u8`, orig = QS.length ? SRC[QS[0]] : '';
+    const curH = () => hls && hls.currentLevel >= 0 && hls.levels[hls.currentLevel] ? hls.levels[hls.currentLevel].height : v.videoHeight;
+    const lv = () => { if (!hls) return []; const seen = {}; return hls.levels.map((l, i) => ({ i, h: l.height })).filter(x => x.h && !seen[x.h] && (seen[x.h] = 1)).sort((a, b) => b.h - a.h); };
+    const origName = () => QS[0] && qh(QS[0]) ? QS[0] : '4K';
+    qlabel = () => onFile ? origName() : (hname(curH()) || 'HD');
+    qmenu = () => {
+      const it = (k, label, extra) => { const on = pick === k; return `<button type="button" role="menuitemradio" aria-checked="${on}" data-q="${esc(k)}"><span>${label}${extra ? `<em>${esc(extra)}</em>` : ''}</span>${on ? '<i aria-hidden="true">✓</i>' : ''}</button>`; };
+      qm.innerHTML = (orig ? it('orig', esc(origName())) : '') + it('auto', 'Auto', onFile ? '' : qlabel()) + lv().map(x => it('L' + x.i, esc(hname(x.h)))).join('');
+    };
+    const keep = (t, was) => v.addEventListener('loadedmetadata', () => { try { if (t) v.currentTime = t; } catch (e) { } if (was) { const r = v.play(); if (r && r.catch) r.catch(() => {}); } }, { once: true });
+    const nat = !window.MediaSource && v.canPlayType('application/vnd.apple.mpegurl');
+    const startHls = (t, was) => {
+      onFile = false;
+      if (nat) { keep(t, was); v.src = url; return; }
+      hlsLib().then(() => {
+        if (!alive) return;
+        if (!window.Hls || !Hls.isSupported()) { if (orig) { onFile = true; keep(t, was); v.src = dropbox(orig); } return; }
+        hls = new Hls({ capLevelToPlayerSize: true, startLevel: -1 });
+        hls.on(Hls.Events.LEVEL_SWITCHED, qbtn);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => { if (pick[0] === 'L') hls.currentLevel = +pick.slice(1); qbtn(); });
+        hls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal && orig && !onFile) { hls.destroy(); hls = null; onFile = true; keep(v.currentTime, !v.paused); v.src = dropbox(orig); qbtn(); } });
+        keep(t, was); hls.loadSource(url); hls.attachMedia(v);
+      });
+    };
+    setQ = k => {
+      qopen(false); if (k === pick) return;
+      const t = v.currentTime, was = !v.paused; pick = k;
+      if (k === 'orig') { if (hls) { hls.destroy(); hls = null; } onFile = true; keep(t, was); v.src = dropbox(orig); }
+      else if (onFile) startHls(t, was);
+      else if (hls) { hls.currentLevel = k === 'auto' ? -1 : +k.slice(1); }
+      qbtn();
+    };
+    auto = true; qbtn = (() => { const b = qbtn; return () => { auto = pick === 'auto'; b(); }; })();
+    startHls(0, false);
   }
   if (v) {
     v.addEventListener('loadedmetadata', () => { fit(v.videoWidth, v.videoHeight); qbtn(); });
@@ -787,7 +830,7 @@ function sitePlayer(host, p) {
     requestAnimationFrame(f);
   };
   requestAnimationFrame(f);
-  return { destroy() { alive = false; clearTimeout(stallT); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } if (bv) { bv.pause(); bv.removeAttribute('src'); } }, focus() { pl.focus({ preventScroll: true }); } };
+  return { destroy() { alive = false; clearTimeout(stallT); if (hls) { hls.destroy(); hls = null; } if (v) { v.pause(); v.removeAttribute('src'); v.load(); } if (bv) { bv.pause(); bv.removeAttribute('src'); } }, focus() { pl.focus({ preventScroll: true }); } };
 }
 
 /* ---------- project page ---------- */

@@ -3,7 +3,7 @@
 window.parseProjetos = (txt, SP) => {
   const KEY = { title: 'title', 'título': 'title', titulo: 'title', artist: 'artist', artista: 'artist', year: 'year', ano: 'year',
     type: 'services', tipo: 'services', services: 'services', video: 'video', 'vídeo': 'video', 'no vfx': 'before', 'sem vfx': 'before', before: 'before',
-    cover: 'thumb', capa: 'thumb', thumb: 'thumb', post: 'post', show: 'show', mostrar: 'show' };
+    cover: 'thumb', capa: 'thumb', thumb: 'thumb', post: 'post', mux: 'mux', show: 'show', mostrar: 'show' };
   const SEC = { 'about the project': 'text', 'sobre o projeto': 'text', 'texto do projeto': 'text', story: 'text', 'the brief': 'brief', brief: 'brief', briefing: 'brief', 'what i did': 'did', 'o que eu fiz': 'did', 'the result': 'result', result: 'result', resultado: 'result' };
   const BLK = { 'no vfx / with vfx': 'compare', 'no vfx/with vfx': 'compare', compare: 'compare', 'comparação': 'compare', comparacao: 'compare', 'antes e depois': 'compare', 'before / after': 'compare', 'before/after': 'compare',
     image: 'image', imagem: 'image', foto: 'image', gif: 'image', 'image or gif': 'image', 'imagem ou gif': 'image', video: 'video', 'vídeo': 'video',
