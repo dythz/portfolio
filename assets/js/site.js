@@ -267,7 +267,14 @@ function instagram() {
   igc.dataset.cur = 'Drag';
   const N = PROJECTS.length, reps = Math.max(1, Math.ceil(18 / N)), M = N * reps, step = 360 / M;
   const items = Array.from({ length: M }, (_, j) => PROJECTS[j % N]);
-  ring.innerHTML = items.map((p, j) => `<a style="--i:${j}" href="${esc(p.post || IG.profile)}" target="_blank" rel="noopener" draggable="false" aria-label="${esc(p.title)} on Instagram"${j >= N ? ' aria-hidden="true"' : ''}><div class="post"><div class="im">${poster(p)}</div><div class="cap"><span>${esc(p.services)}</span><span class="yr">${esc(p.year || '')}</span></div></div></a>`).join('');
+  // each card looks like an Instagram post: header, the frame, the action icons, the caption
+  const ic = {
+    like: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.4 3.4 4.2 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>',
+    talk: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-3.4-6.8A8.5 8.5 0 0 1 20.5 12zM20.5 12l.9 8.4-4.6-2.2"/></svg>',
+    send: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3 3 10.2l7.2 3 3 7.3L21.5 3zM10.2 13.2 21.5 3"/></svg>',
+    save: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.5h13v17l-6.5-5-6.5 5z"/></svg>'
+  };
+  ring.innerHTML = items.map((p, j) => `<a style="--i:${j}" href="${esc(p.post || IG.profile)}" target="_blank" rel="noopener" draggable="false" aria-label="${esc(p.title)}: open the post on Instagram"${j >= N ? ' aria-hidden="true"' : ''}><div class="post ig"><div class="ph"><span class="av">${logo()}</span><span class="who"><b>${esc(IG.handle)}</b><small>${esc(p.artist || p.services)}</small></span><span class="mo" aria-hidden="true">•••</span></div><div class="im">${poster(p)}</div><div class="pa">${ic.like}${ic.talk}${ic.send}<i></i>${ic.save}</div><p class="pc"><b>${esc(IG.handle)}</b> ${esc(p.title)} · ${esc(p.services)}</p></div></a>`).join('');
   dots.innerHTML = PROJECTS.map(() => '<i></i>').join('');
   const cards = $$('a', ring), dl = $$('i', dots);
   let R = 600, off = 0, vel = 0, drag = false, lx = 0, dist = 0, target = null, rot = 0, front = -1, spd = 9, hov = false, idle = 0;
