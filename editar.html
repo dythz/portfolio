@@ -501,7 +501,8 @@ async function save() {
       pushLive();
     } else if (!CAN) {
       download('meus-projetos.js', pj); download('content.js', st);
-      dirty = false; toast('Baixei os 2 arquivos. Coloque meus-projetos.js na pasta do site e content.js em assets/js.', 7000);
+      const nImg = Object.keys(pending).length;
+      dirty = false; toast('Baixei os 2 arquivos. Coloque meus-projetos.js na pasta do site e content.js em assets/js.' + (nImg ? ' As ' + nImg + ' imagens novas não vão junto: abra no Chrome ou Edge e conecte a pasta para salvar tudo.' : ''), 9000);
     }
   } catch (e) { toast('Não salvou: ' + e.message, 6000); }
   btn.disabled = false; btn.textContent = 'Salvar'; paintStatus();
