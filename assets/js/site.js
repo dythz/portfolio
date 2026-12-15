@@ -689,7 +689,9 @@ function dropboxFrame(link, title, ratio, back) {
    and offers 2160p down to 480p. Without a key, or if Dropbox's script fails, the site's own player is used. */
 function player(host, p) {
   const SRC = srcs(p.video), link = SRC[Object.keys(SRC).sort((a, b) => qh(b) - qh(a))[0]];
-  if (!DBX_KEY() || !link || !/dropbox\.com/i.test(link)) return sitePlayer(host, p);
+  const okHost = ((S.dropbox && S.dropbox.domains) || []).some(d => location.hostname === d || location.hostname.endsWith('.' + d));
+  let useDbx = true; try { useDbx = sessionStorage.getItem('dythz-player') !== 'site'; } catch (e) { }
+  if (!DBX_KEY() || !okHost || !useDbx || !link || !/dropbox\.com/i.test(link)) return withSwitch(sitePlayer(host, p), host, okHost && DBX_KEY() && link && /dropbox\.com/i.test(link) ? 'dbx' : '');
   host.innerHTML = '<div class="dbxmain" role="region" aria-label="' + esc(p.title) + ' video player"><p class="dbxmsg">Loading the video…</p></div>';
   const box = $('.dbxmain', host);
   let emb = null, alive = true, fb = null;
@@ -698,11 +700,21 @@ function player(host, p) {
     if (!alive) return;
     try { box.innerHTML = ''; emb = Dropbox.embed({ link, file: { zoom: 'best' } }, box); } catch (e) { fallback(); }
   }, fallback);
+  addSwitch(host, 'site');
   return {
     destroy() { alive = false; try { if (emb && window.Dropbox && Dropbox.unmount) Dropbox.unmount(emb); } catch (e) { } if (fb) fb.destroy(); },
     focus() { if (fb && fb.focus) fb.focus(); else box.focus && box.focus({ preventScroll: true }); }
   };
 }
+// a small link under the video to swap between Dropbox's player and the site's own (for when one doesn't load)
+function addSwitch(host, to) {
+  if (!to) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'plswitch';
+  b.textContent = to === 'site' ? "Video not loading? Use the site's player" : "Use Dropbox's player (Auto quality)";
+  b.onclick = () => { try { sessionStorage.setItem('dythz-player', to === 'site' ? 'site' : 'dbx'); } catch (e) { } const id = current && current.id; if (id) { const c = curPlayer; curPlayer = null; if (c) c.destroy(); openProject(id); } };
+  host.insertAdjacentElement('afterend', b);
+}
+function withSwitch(pl, host, to) { addSwitch(host, to); return pl; }
 function sitePlayer(host, p) {
   const SRC = srcs(p.video), QS = Object.keys(SRC).sort((a, b) => qh(b) - qh(a));
   const small = matchMedia('(max-width:900px)').matches || !!(navigator.connection && navigator.connection.saveData);

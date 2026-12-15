@@ -1054,3 +1054,5 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .dbxmain iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0}
 .dbxmain .dbxmsg{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#f2e8cfb3;font:600 14px var(--ui)}
 .ruler{display:none!important}
+.plswitch{display:block;margin:10px auto 0;border:0;background:none;font:600 13px var(--ui);color:var(--soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px}
+.plswitch:hover{color:var(--text)}
