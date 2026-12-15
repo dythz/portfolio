@@ -792,3 +792,15 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .proj .xit .xbody p{margin:0 0 .8em;color:var(--soft)}
 .proj .xtxt.al-center{text-align:center;margin-inline:auto}
 .proj .xtxt.al-right{text-align:right;margin-left:auto}
+
+/* programs: logo tiles in the scroll, and the list in the about card */
+.tile.haslogo{padding:16%}
+.tile.haslogo img{width:100%;height:100%;object-fit:contain}
+.about .small{text-transform:none;letter-spacing:.02em;font-size:15px;padding:0 20px;max-width:640px;margin:0 auto}
+.about .tlist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.about .tlist li{display:grid;grid-template-columns:28px 1fr;column-gap:10px;align-items:center;font-size:14px}
+.about .tlist img,.about .tlist i{grid-row:span 2;width:28px;height:28px;border-radius:8px;object-fit:contain;background:#fff;box-shadow:0 0 0 1px #14201a14}
+.about .tlist i{display:grid;place-items:center;font:800 11px var(--ui);font-style:normal;color:#fff}
+.about .tlist b{font-weight:600}
+.about .tlist span{color:var(--soft);font-size:13px;line-height:1.35}
+@media(max-width:719px){.about .tlist{grid-template-columns:1fr;gap:6px}}

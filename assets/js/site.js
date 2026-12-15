@@ -430,11 +430,11 @@ function pricing() {
 /* ---------- tools + about: pinned scroll ---------- */
 function about() {
   const sec = $('#about'), pin = $('.pin', sec), big = $('.bigfx', pin), small = $('.small', pin), me = $('.me', pin);
-  const T = S.tools, FX = S.effects;
-  pin.insertAdjacentHTML('beforeend', T.map(t => `<div class="tile" style="background:${esc(t.color)}" role="img" aria-label="${esc(t.name)}">${esc(t.short)}<span>${esc(t.name)}</span></div>`).join(''));
+  const T = S.toolsAreExample ? [] : (S.tools || []).filter(t => t && t.name), FX = S.effects;
+  pin.insertAdjacentHTML('beforeend', T.map(t => `<div class="tile${t.logo ? ' haslogo' : ''}" style="background:${t.logo ? '#fff' : esc(t.color || '#386641')}" role="img" aria-label="${esc(t.name)}">${t.logo ? `<img src="${esc(t.logo)}" alt="">` : esc(t.short || t.name.slice(0, 2))}<span>${esc(t.name)}</span></div>`).join(''));
   const A = S.about;
   $('.photo', me).innerHTML = A.photo ? `<img src="${esc(A.photo)}" alt="Dythz">` : `<span>${tag('Your photo') || 'Dythz'}</span>`;
-  $('.txt', me).innerHTML = `<h2 class="H2">${esc(A.title)}</h2>` + A.text.map(p => p ? `<p>${esc(p)}</p>` : `<p>${tag('More about you, we fill this in together')}</p>`).join('') + (S.toolsAreExample ? `<p>${tag('Tools list is an example')}</p>` : '');
+  $('.txt', me).innerHTML = `<h2 class="H2">${esc(A.title)}</h2>` + A.text.map(p => p ? `<p>${esc(p)}</p>` : `<p>${tag('More about you, we fill this in together')}</p>`).join('') + (T.length ? `<ul class="tlist">${T.map(t => `<li>${t.logo ? `<img src="${esc(t.logo)}" alt="">` : `<i style="background:${esc(t.color || '#386641')}">${esc(t.short || t.name.slice(0, 2))}</i>`}<b>${esc(t.name)}</b>${t.why ? `<span>${esc(t.why)}</span>` : ''}</li>`).join('')}</ul>` : '');
   const tiles = $$('.tile', pin), n = tiles.length;
   const sc = tiles.map((_, i) => (i / n) * Math.PI * 2 + .4);
   watch(sec);
@@ -456,8 +456,9 @@ function about() {
       el.style.filter = grey ? `grayscale(${grey}) brightness(${1 + grey * .4}) opacity(${1 - grey * .4})` : 'none';
       $('span', el).style.opacity = 1 - grey;
     });
-    if (p < A1) { big.textContent = FX[Math.min(FX.length - 1, Math.floor(p / A1 * FX.length))]; big.style.opacity = 1; small.textContent = 'What I do'; small.style.opacity = 1; }
-    else { big.textContent = 'The tools behind it'; const o = clamp(1 - (p - B1) / .06, 0, 1); big.style.opacity = p < B1 ? clamp((p - A1) / .05, 0, 1) * .25 + .0 : o * .25; small.textContent = 'Tools I use'; small.style.opacity = clamp(1 - (p - B1) / .06, 0, 1); }
+    if (p < A1 && T.length) { const t = T[Math.min(T.length - 1, Math.floor(p / A1 * T.length))]; big.textContent = t.name; big.style.opacity = 1; small.textContent = t.why || 'Tools I use'; small.style.opacity = 1; }
+    else if (p < A1) { big.textContent = FX[Math.min(FX.length - 1, Math.floor(p / A1 * FX.length))]; big.style.opacity = 1; small.textContent = 'What I do'; small.style.opacity = 1; }
+    else { big.textContent = T.length ? 'The tools behind it' : ''; const o = clamp(1 - (p - B1) / .06, 0, 1); big.style.opacity = p < B1 ? clamp((p - A1) / .05, 0, 1) * .25 + .0 : o * .25; small.textContent = T.length ? 'Tools I use' : ''; small.style.opacity = clamp(1 - (p - B1) / .06, 0, 1); }
     const k = clamp((p - C1) / .1, 0, 1);
     me.style.opacity = k; me.style.transform = `translateY(${(1 - k) * 30}px)`;
   });

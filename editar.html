@@ -154,7 +154,7 @@ const set = (o, path, v) => { const ks = path.split('.'); const last = ks.pop();
 const fText = (label, k, v, hint = '', type = 'text') => `<label class="f"><span>${esc(label)}</span><input type="${type}" data-k="${esc(k)}" value="${esc(v)}">${hint ? `<em>${hint}</em>` : ''}</label>`;
 const fArea = (label, k, v, hint = '', rows = 4) => `<label class="f"><span>${esc(label)}</span><textarea data-k="${esc(k)}" rows="${rows}">${esc(v)}</textarea>${hint ? `<em>${hint}</em>` : ''}</label>`;
 const fChk = (label, k, v) => `<label class="chk"><input type="checkbox" data-k="${esc(k)}"${v ? ' checked' : ''}> ${esc(label)}</label>`;
-const fImg = (label, k, v, target, orVideo) => `<div class="f"><span>${esc(label)}</span><div class="img"><img data-prev="${esc(k)}" src="${esc(/^blob:|\.(jpe?g|png|webp|gif|avif)$/i.test(v || '') ? v : '')}" alt="" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'"><div><button type="button" class="b2" data-pick="${esc(k)}" data-target="${esc(target)}">Escolher imagem</button><input type="text" data-k="${esc(k)}" value="${esc(v)}" placeholder="${orVideo ? 'assets/... ou link do Dropbox' : 'assets/...'}" style="margin-top:6px;width:100%;border:1px solid #14201a2e;border-radius:10px;padding:7px 10px;font-size:13px"></div></div></div>`;
+const fImg = (label, k, v, target, orVideo) => `<div class="f"><span>${esc(label)}</span><div class="img"><img data-prev="${esc(k)}" src="${esc(/^blob:|\.(jpe?g|png|webp|gif|avif|svg)$/i.test(v || '') ? v : '')}" alt="" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'"><div><button type="button" class="b2" data-pick="${esc(k)}" data-target="${esc(target)}">Escolher imagem</button><input type="text" data-k="${esc(k)}" value="${esc(v)}" placeholder="${orVideo ? 'assets/... ou link do Dropbox' : 'assets/...'}" style="margin-top:6px;width:100%;border:1px solid #14201a2e;border-radius:10px;padding:7px 10px;font-size:13px"></div></div></div>`;
 
 /* ---------- sections ---------- */
 const S = SITE;
@@ -196,7 +196,7 @@ function projItem(p, i) {
 
 const BNAME = { compare: 'No VFX / With VFX', image: 'Imagem ou GIF', frames: 'Frames lado a lado', imgtext: 'Imagem com texto', video: 'Vídeo', text: 'Texto' };
 const fSeg = (label, k, v, opts) => `<div class="f"><span>${esc(label)}</span><div class="seg" data-seg="${esc(k)}">${opts.map(([val, txt]) => `<button type="button" data-v="${esc(val)}" aria-pressed="${String(v) === String(val)}">${txt}</button>`).join('')}</div><input type="hidden" data-k="${esc(k)}" value="${esc(v)}"></div>`;
-const isPic = v => /^blob:|\.(jpe?g|png|webp|gif|avif)$/i.test(v || '');
+const isPic = v => /^blob:|\.(jpe?g|png|webp|gif|avif|svg)$/i.test(v || '');
 function blockItem(p, i, j) {
   const b = p.blocks[j], k = `P.${i}.blocks.${j}`, base = `assets/ig/${p.id || slug(p.title) || 'projeto'}-${j + 1}`;
   const pv = v => pending[v] ? pending[v]._url : v;
@@ -260,13 +260,22 @@ function render() {
       ${fText('Título', 'S.about.title', S.about && S.about.title)}
       ${fArea('Texto', 'S.about.text', paraOf(S.about && S.about.text), 'Linha em branco separa os parágrafos.', 6)}
       ${fImg('Sua foto', 'S.about.photo', pending[S.about && S.about.photo] ? pending[S.about.photo]._url : (S.about && S.about.photo), 'assets/me')}
-      ${fArea('Efeitos que aparecem na rolagem', 'S.effects', linesOf(S.effects), 'Um por linha.', 4)}
-      ${fArea('Programas que você usa', 'S.toolsText', (S.tools || []).map(t => `${t.name} | ${t.short} | ${t.color}`).join('\n'), 'Um por linha: nome | sigla | cor. Ex.: After Effects | Ae | #3b2d6b', 5)}
-      ${fChk('A lista de programas ainda é um exemplo', 'S.toolsAreExample', S.toolsAreExample)}
+    </div></details>
+
+    <details class="sec"><summary>Programas que você usa</summary><div class="in">
+      <p style="margin:0 0 10px;font-size:14px;color:var(--soft)">Aparecem na rolagem do Sobre, um de cada vez com o porquê, e depois em lista com as logos. Os de baixo são só exemplos: apague os que você não usa.</p>
+      ${fChk('Mostrar os programas no site', 'S.showTools', !S.toolsAreExample)}
+      ${(S.tools || []).map((t, i) => `<div class="item open"><div class="bd" style="border:0;padding-top:12px">
+        <div class="row2">${fText('Programa', `S.tools.${i}.name`, t.name)}${fText('Sigla (sem logo)', `S.tools.${i}.short`, t.short, 'Aparece quando não tem logo.')}</div>
+        ${fText('Por que você usa', `S.tools.${i}.why`, t.why, 'Uma frase curta. Ex.: Onde monto os títulos 3D.')}
+        ${fImg('Logo', `S.tools.${i}.logo`, pending[t.logo] ? pending[t.logo]._url : t.logo, `assets/tools/${slug(t.name) || 'programa-' + (i + 1)}`)}
+        <button type="button" class="mini" data-tmv="${i}" data-d="-1" aria-label="Subir">↑</button> <button type="button" class="mini" data-tmv="${i}" data-d="1" aria-label="Descer">↓</button> <button type="button" class="del" data-tdel="${i}">Apagar</button></div></div>`).join('')}
+      <button type="button" class="add" id="addt">+ Novo programa</button>
     </div></details>
 
     <details class="sec"><summary>Opções</summary><div class="in">
       ${fChk('Mostrar as etiquetas amarelas de lembrete (o que ainda falta)', 'S.showPlaceholderTags', S.showPlaceholderTags)}
+      ${fArea('Palavras da faixa que corre na tela', 'S.effects', linesOf(S.effects), 'Uma por linha. Aparecem na faixa que passa embaixo do título grande.', 4)}
       ${fText('Faixa de texto (ribbon)', 'S.ribbon', S.ribbon)}
     </div></details>
   </div>
@@ -289,6 +298,7 @@ function readField(el) {
   const path = k.slice(2);
   if (path === 'hero.morphLines' || path === 'effects' || path === 'pricing.rules' || /^pricing\.packages\.\d+\.includes$/.test(path)) v = v.split('\n').map(x => x.trim()).filter(Boolean);
   else if (path === 'about.text') v = v.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+  else if (path === 'showTools') { S.toolsAreExample = !v; return; }
   else if (path === 'toolsText') {
     S.tools = v.split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]).map(([name, short, color]) => ({ short: short || name.slice(0, 2), name, color: color || '#386641' }));
     return;
@@ -324,6 +334,9 @@ function wire() {
     });
   });
   $('#addp').onclick = () => { PROJ.unshift({ id: '', title: 'Novo projeto', artist: '', year: String(new Date().getFullYear()), services: '3D title', video: '', versions: {}, before: '', thumb: '', post: '', story: {}, blocks: [], hidden: false, _open: true }); touch(); render(); };
+  $('#addt').onclick = () => { (S.tools = S.tools || []).push({ name: '', short: '', why: '', logo: '', color: '#386641' }); touch(); render(); };
+  $$('[data-tmv]').forEach(b => b.onclick = () => { const i = +b.dataset.tmv, j = i + +b.dataset.d; const L = S.tools; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; touch(); render(); });
+  $$('[data-tdel]').forEach(b => b.onclick = () => { S.tools.splice(+b.dataset.tdel, 1); touch(); render(); });
   $('#adds').onclick = () => { (S.services = S.services || []).push({ name: 'Novo serviço', note: '' }); touch(); render(); };
   $$('[data-smv]').forEach(b => b.onclick = () => { const i = +b.dataset.smv, j = i + +b.dataset.d; const L = S.services; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; touch(); render(); });
   $$('[data-sdel]').forEach(b => b.onclick = () => { S.services.splice(+b.dataset.sdel, 1); touch(); render(); });
@@ -356,7 +369,7 @@ function pickImages(k, target) {
   inp.click();
 }
 function pickImage(k, target) {
-  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/webp,image/gif';
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/webp,image/gif,image/svg+xml';
   inp.onchange = () => {
     const f = inp.files && inp.files[0]; if (!f) return;
     const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace('jpeg', 'jpg');
