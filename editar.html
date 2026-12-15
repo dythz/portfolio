@@ -275,6 +275,10 @@ function render() {
       ${TEXTS.map(([k, l]) => fText(l, 'S.texts.' + k, S.texts[k] || '')).join('')}
     </div></details>
 
+    <details class="sec"><summary>Player do Dropbox <small>qualidades</small></summary><div class="in">
+      ${fText('Chave do app do Dropbox (opcional)', 'S.dropbox.appKey', S.dropbox && S.dropbox.appKey, 'Com a chave, o menu de qualidade do player ganha "All qualities", que abre o player do próprio Dropbox por cima do projeto. Vazio: só o seu player.')}
+    </div></details>
+
     <details class="sec"><summary>Instagram</summary><div class="in">
       ${fText('Seu @ (sem o @)', 'S.instagram.handle', S.instagram && S.instagram.handle, 'Os links do perfil e da DM são feitos a partir dele.')}
       ${fText('Bio', 'S.instagram.bio', S.instagram && S.instagram.bio)}

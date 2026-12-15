@@ -20,6 +20,10 @@ window.SITE = {
   // Turn this to false before going live: it hides the yellow "placeholder" marks.
   showPlaceholderTags: true,
 
+  // Dropbox's own player (all its qualities) opens over the project when this has your app key.
+  // Empty: only the site's own player. Make the key at dropbox.com/developers (Chooser / Embedder domains).
+  dropbox: { appKey: '' },
+
   instagram: {
     handle: 'dythzfx_',
     profile: 'https://www.instagram.com/dythzfx_/',

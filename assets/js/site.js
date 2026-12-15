@@ -553,6 +553,44 @@ const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2,
 const srcs = x => !x ? {} : typeof x === 'string' ? { '': x } : Object.fromEntries(Object.entries(x).filter(([, u]) => u));
 const qh = q => { const m = /(\d+)\s*([pk])/i.exec(q || ''); if (!m) return 0; const n = +m[1]; return m[2].toLowerCase() === 'k' ? ({ 8: 4320, 4: 2160, 2: 1440 }[n] || n * 540) : n; };
 const hname = h => h >= 2160 ? '4K' : h >= 1440 ? '1440p' : h >= 1080 ? '1080p' : h >= 720 ? '720p' : h ? h + 'p' : '';
+/* Dropbox's own player (Embedder, the official way), opened in a frame over the project when SITE.dropbox.appKey is set.
+   It brings Dropbox's quality menu; the site's own player stays underneath as the fallback. */
+const DBX_KEY = () => ((S.dropbox && S.dropbox.appKey) || '').trim();
+let dbxLoad = null;
+const dbxScript = () => dbxLoad || (dbxLoad = new Promise((ok, no) => {
+  if (window.Dropbox && Dropbox.embed) return ok();
+  const s = document.createElement('script');
+  s.src = 'https://www.dropbox.com/static/api/2/dropins.js'; s.id = 'dropboxjs'; s.type = 'text/javascript';
+  s.setAttribute('data-app-key', DBX_KEY());
+  s.onload = () => window.Dropbox && Dropbox.embed ? ok() : no(); s.onerror = () => { dbxLoad = null; no(); };
+  document.head.appendChild(s);
+}));
+function dropboxFrame(link, title, ratio, back) {
+  const host = $('#proj') || document.body;
+  const ov = document.createElement('div');
+  ov.className = 'dbxov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `${title}, Dropbox player`);
+  ov.innerHTML = `<div class="dbxwin"><div class="dbxtop"><div><p class="kicker">Dropbox player</p><b>${esc(title)}</b><small>Pick the quality in the player's settings</small></div><button type="button" class="dbxx">Back to my player</button></div>
+    <div class="dbxbox" style="aspect-ratio:${ratio || '16 / 9'}"><div class="dbxem"></div><p class="dbxmsg">Loading Dropbox's player…</p></div></div>`;
+  host.appendChild(ov);
+  requestAnimationFrame(() => ov.classList.add('on'));
+  let emb = null;
+  const close = () => {
+    try { if (emb && window.Dropbox && Dropbox.unmount) Dropbox.unmount(emb); } catch (e) { }
+    ov.classList.remove('on'); setTimeout(() => ov.remove(), RM ? 0 : 320);
+    document.removeEventListener('keydown', key, true); if (back) back();
+  };
+  const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+  document.addEventListener('keydown', key, true);
+  $('.dbxx', ov).onclick = close;
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  $('.dbxx', ov).focus();
+  const msg = $('.dbxmsg', ov), box = $('.dbxem', ov);
+  const fail = () => { msg.textContent = "Dropbox's player didn't load here. Check the app key and that this site's address is listed in the Dropbox app, then try again."; msg.classList.add('err'); };
+  dbxScript().then(() => {
+    try { emb = Dropbox.embed({ link, file: { zoom: 'best' } }, box); msg.hidden = true; } catch (e) { fail(); }
+  }, fail);
+  return close;
+}
 function player(host, p) {
   const SRC = srcs(p.video), QS = Object.keys(SRC).sort((a, b) => qh(b) - qh(a));
   const small = matchMedia('(max-width:900px)').matches || !!(navigator.connection && navigator.connection.saveData);
@@ -579,11 +617,13 @@ function player(host, p) {
   const qlabel = () => q || hname(v.videoHeight) || 'HD';
   const qmenu = () => {
     const list = QS.length > 1 ? QS : [QS[0]];
-    qm.innerHTML = list.map(k => `<button type="button" role="menuitemradio" aria-checked="${k === q}" data-q="${esc(k)}"><span>${esc(k || qlabel())}</span>${k === q ? '<i aria-hidden="true">✓</i>' : ''}</button>`).join('') + (QS.length > 1 ? '' : '<small>One version for now</small>');
+    qm.innerHTML = list.map(k => `<button type="button" role="menuitemradio" aria-checked="${k === q}" data-q="${esc(k)}"><span>${esc(k || qlabel())}</span>${k === q ? '<i aria-hidden="true">✓</i>' : ''}</button>`).join('') + (DBX_KEY() ? '<button type="button" role="menuitem" class="dbxq" data-dbx="1"><span>All qualities</span><i aria-hidden="true">↗</i></button><small>Opens Dropbox\'s own player</small>' : QS.length > 1 ? '' : '<small>One version for now</small>');
   };
   // while the menu is open, a press anywhere outside it (title, text, backdrop) closes it, not only one on the player
   const qout = e => { if (!e.target.closest('.qual')) qopen(false); };
   const qopen = on => { if (!qm) return; qm.hidden = !on; qb.setAttribute('aria-expanded', on); document[on ? 'addEventListener' : 'removeEventListener']('pointerdown', qout, true); if (on) { qmenu(); const b = $('[aria-checked="true"]', qm); if (b) b.focus(); } };
+  let dbxClose = null;
+  const openDbx = () => { if (dbxClose) return; pause(); const r = v.videoWidth ? `${v.videoWidth} / ${v.videoHeight}` : ''; dbxClose = dropboxFrame(SRC[q], p.title, r, () => { dbxClose = null; qb.focus({ preventScroll: true }); }); };
   const setQ = k => {
     if (k === q || !(k in SRC)) { qopen(false); return; }
     const t = v.currentTime, was = !v.paused; q = k; qopen(false);
@@ -595,7 +635,7 @@ function player(host, p) {
     v.addEventListener('loadedmetadata', () => { fit(v.videoWidth, v.videoHeight); qb.textContent = qlabel(); });
     if (v.readyState >= 1) { fit(v.videoWidth, v.videoHeight); qb.textContent = qlabel(); }
     qb.onclick = e => { e.stopPropagation(); qopen(qm.hidden); };
-    qm.addEventListener('click', e => { const b = e.target.closest('[data-q]'); e.stopPropagation(); if (b) setQ(b.dataset.q); });
+    qm.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('[data-dbx]')) { qopen(false); openDbx(); return; } const b = e.target.closest('[data-q]'); if (b) setQ(b.dataset.q); });
     qm.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); qopen(false); qb.focus(); } });
     pl.addEventListener('click', e => { if (!e.target.closest('.qual')) qopen(false); });
   }
@@ -655,7 +695,7 @@ function player(host, p) {
     requestAnimationFrame(f);
   };
   requestAnimationFrame(f);
-  return { destroy() { alive = false; if (v) { v.pause(); v.removeAttribute('src'); v.load(); } if (bv) { bv.pause(); bv.removeAttribute('src'); } }, focus() { pl.focus({ preventScroll: true }); } };
+  return { destroy() { alive = false; if (dbxClose) dbxClose(); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } if (bv) { bv.pause(); bv.removeAttribute('src'); } }, focus() { pl.focus({ preventScroll: true }); } };
 }
 
 /* ---------- project page ---------- */

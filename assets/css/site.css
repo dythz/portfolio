@@ -887,3 +887,23 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .proj .xpic img{transition:transform .6s var(--ease,ease)}
 @media(hover:hover){.proj .xpic:hover img{transform:scale(1.012)}}
 @media(prefers-reduced-motion:reduce){.proj .xb,.proj .xrow .xt>*{opacity:1;transform:none;filter:none;transition:none}.proj .pin button,.proj .pin em,.proj .pin em b{transition:none}}
+
+/* Dropbox's own player, opened in a frame in the site's look over the project */
+.dbxov{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:clamp(12px,3vw,40px);background:#14201acc;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .3s}
+.dbxov.on{opacity:1}
+.dbxwin{width:min(1180px,100%);background:var(--pine);border:1px solid #f2e8cf33;border-radius:22px;padding:clamp(12px,2vw,20px);box-shadow:0 30px 80px #0009;transform:translateY(18px) scale(.98);filter:blur(6px);transition:transform .45s var(--ease,ease),filter .45s}
+.dbxov.on .dbxwin{transform:none;filter:none}
+.dbxtop{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:12px;color:var(--cream)}
+.dbxtop .kicker{margin:0 0 2px;color:var(--yellow)}
+.dbxtop b{display:block;font:800 clamp(22px,3vw,34px)/1 var(--head);text-transform:uppercase;letter-spacing:.02em}
+.dbxtop small{display:block;margin-top:4px;font:500 12px var(--ui);opacity:.75}
+.dbxx{flex:none;border:1px solid #f2e8cf80;background:transparent;color:var(--cream);font:700 12px var(--ui);letter-spacing:.04em;padding:9px 14px;border-radius:99px;cursor:pointer}
+.dbxx:hover{background:var(--brick);border-color:var(--brick)}
+.dbxx:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.dbxbox{position:relative;width:100%;max-height:72vh;margin-inline:auto;border-radius:14px;overflow:hidden;background:#000}
+.dbxem{position:absolute;inset:0}.dbxem iframe{width:100%!important;height:100%!important;border:0}
+.dbxmsg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;color:var(--cream);font:500 14px var(--ui)}
+.dbxmsg.err{color:#f6c9c9}
+.qm .dbxq{border-top:1px solid #f2e8cf26}
+@media(max-width:600px){.dbxtop{flex-direction:column;align-items:flex-start}.dbxbox{max-height:none}}
+@media(prefers-reduced-motion:reduce){.dbxov,.dbxwin{transition:none}}
