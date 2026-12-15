@@ -91,9 +91,9 @@ section{position:relative}
 .intro .scrollhint i::after{background:#fff!important}
 .intro .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:1100px}
 .intro canvas.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.lg3d{position:fixed;left:50%;top:50%;width:min(60vw,690px,76vh);z-index:95;pointer-events:none;transform-style:preserve-3d;will-change:transform}
+.lg3d{position:fixed;left:0;top:0;width:min(60vw,690px,76vh);aspect-ratio:4139/2055;z-index:95;pointer-events:none;transform-style:preserve-3d;will-change:transform}
 .lg3d .lay{position:absolute;inset:0}
-.lg3d .lay:first-child{position:relative}
+.lg3d .lay svg.logo{width:100%;height:100%}
 .intro .under{position:absolute;left:0;right:0;bottom:clamp(40px,10vh,110px);text-align:center;padding:0 20px}
 .intro .ido{font:extra-condensed 800 clamp(30px,5.5vw,64px)/1 var(--head);text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:6px}
 .intro .ido small{font:600 12px var(--ui);letter-spacing:.1em;color:var(--brick)}
@@ -244,7 +244,7 @@ section{position:relative}
 @keyframes drift{0%{transform:translate(-30%,-20%) scale(1)}50%{transform:translate(40%,10%) scale(1.25)}100%{transform:translate(0,40%) scale(.9)}}
 .pricing .wrap{position:relative;z-index:2}
 .pricing .kicker{color:var(--brick)}
-.ink svg{width:100%;max-width:820px;overflow:visible;display:block}
+.ink svg{width:100%;max-width:1100px;overflow:visible;display:block;margin:6px 0 18px}
 .ink text{font-family:var(--head);font-weight:800;font-stretch:62.5%;text-transform:uppercase}
 .tiers{display:grid;gap:14px;margin-top:30px;perspective:900px}
 @media(min-width:860px){.tiers{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -365,7 +365,24 @@ a,button,.card,.igc,.ba{-webkit-tap-highlight-color:transparent}
 @media(hover:hover){.tier:hover{box-shadow:0 0 0 1px #14201a14,0 28px 60px #14201a2e}}
 
 /* intro hint sits under the centred logo, light on green */
-.intro .pin .scrollhint{position:absolute;left:0;right:0;top:calc(50% + min(15vw,172px,19vh) + 30px);margin:0;justify-content:center;color:#f2e8cfd9;z-index:2}
+.intro .pin .scrollhint{position:absolute;left:50%;right:auto;top:calc(50% + min(15vw,172px,19vh) + 28px);transform:translateX(-50%);margin:0;flex-direction:column;justify-content:center;gap:8px;color:#fff;font:600 12px var(--ui);letter-spacing:.14em;text-transform:uppercase;z-index:2}
+.intro .pin .scrollhint b{display:block;width:1px;height:26px;background:linear-gradient(#fff,#fff0);animation:drop 1.8s var(--ease,ease) infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 .intro .pin .scrollhint i{border-color:#f2e8cf99}
 .intro .pin .scrollhint i::after{background:#fff}
 .intro .green{z-index:0}
+
+/* carousel: cards float, the front one lifts and catches a light sweep */
+.igc .ring>a .post{translate:0 0;animation:bob 4.2s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -.55s);transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .6s}
+@keyframes bob{from{translate:0 -7px}to{translate:0 7px}}
+.igc .ring>a.fr .post{transform:scale(1.07) translateY(-10px);box-shadow:0 0 0 1px #14201a0d,0 30px 60px #1e352440,0 0 0 3px #a7c95799}
+.post .im{overflow:hidden}
+.post .im>*{transition:transform 3.5s ease-out}
+.igc .ring>a.fr .im>*{transform:scale(1.08)}
+.post .im::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 35%,#ffffffa6 50%,#fff0 65%);transform:translateX(-130%);pointer-events:none}
+.igc .ring>a.fr .im::after{animation:shine 1.3s .25s ease-out}
+@keyframes shine{to{transform:translateX(130%)}}
+.igc .scene::after{content:"";position:absolute;left:18%;right:18%;bottom:4%;height:60px;background:radial-gradient(closest-side,#1e35242e,#1e352400);filter:blur(8px);pointer-events:none}
+.insta .dots i{transition:background .25s,width .35s cubic-bezier(.2,.8,.2,1),border-radius .35s}
+.insta .dots i.on{width:22px;border-radius:4px;transform:none}
+@media(prefers-reduced-motion:reduce){.igc .ring>a .post{animation:none}.igc .ring>a.fr .im::after{animation:none}}

@@ -209,11 +209,15 @@ function intro() {
     green.style.opacity = clamp(1 - k * 1.25, 0, 1);
     hint.style.opacity = clamp(1 - k * 4, 0, 1);
     if (!done) {
-      const br = brand.getBoundingClientRect(), w0 = lg.offsetWidth || 1;
-      const dx = (br.left + br.width / 2) - innerWidth / 2, dy = (br.top + br.height / 2) - innerHeight / 2;
+      // centre on the green panel the visitor actually sees, in pixels (not on 50% of the window)
+      const pr = pin.getBoundingClientRect(), br = brand.getBoundingClientRect();
+      const w0 = lg.offsetWidth || 1, h0 = lg.offsetHeight || w0 / 2.014;
+      const cx = pr.left + pr.width / 2, cy = pr.top + pr.height / 2;
+      const dx = (br.left + br.width / 2) - cx, dy = (br.top + br.height / 2) - cy;
+      hint.style.top = (cy - pr.top + h0 / 2 + 28) + 'px';
       if (!RM) { rx += (tx - rx) * .06; ry += (ty - ry) * .06; }
       const sway = RM ? 0 : Math.sin(t * .7) * 9;
-      lg.style.transform = `translate(-50%,-50%) translate(${dx * k}px,${dy * k}px) scale(${lerp(1, br.width / w0, k)}) perspective(1100px) rotateX(${rx * (1 - k)}deg) rotateY(${(ry + sway) * (1 - k)}deg)`;
+      lg.style.transform = `translate(${cx - w0 / 2 + dx * k}px,${cy - h0 / 2 + dy * k}px) scale(${lerp(1, br.width / w0, k)}) perspective(1100px) rotateX(${rx * (1 - k)}deg) rotateY(${(ry + sway) * (1 - k)}deg)`;
       ink.style.opacity = clamp((k - .3) / .45, 0, 1).toFixed(3);
       const eo = clamp(1 - k * 1.4, 0, 1).toFixed(3); ex.forEach(e => e.style.opacity = eo);
     }
@@ -249,16 +253,17 @@ function instagram() {
   igc.dataset.cur = 'Drag';
   const N = PROJECTS.length, reps = Math.max(1, Math.ceil(18 / N)), M = N * reps, step = 360 / M;
   const items = Array.from({ length: M }, (_, j) => PROJECTS[j % N]);
-  ring.innerHTML = items.map((p, j) => `<a href="${esc(p.post || IG.profile)}" target="_blank" rel="noopener" draggable="false" aria-label="${esc(p.title)} on Instagram"${j >= N ? ' aria-hidden="true"' : ''}><div class="post"><div class="ph"><span class="av">${logo()}</span><b>${esc(IG.handle)}</b></div><div class="im">${poster(p)}</div><div class="pa">${ICON.heart}${ICON.com}${ICON.send}<span style="flex:1"></span>${ICON.save}</div><div class="cap"><b>${esc(IG.handle)}</b> ${esc(p.title)}, ${esc(p.services)}</div></div></a>`).join('');
+  ring.innerHTML = items.map((p, j) => `<a style="--i:${j}" href="${esc(p.post || IG.profile)}" target="_blank" rel="noopener" draggable="false" aria-label="${esc(p.title)} on Instagram"${j >= N ? ' aria-hidden="true"' : ''}><div class="post"><div class="ph"><span class="av">${logo()}</span><b>${esc(IG.handle)}</b></div><div class="im">${poster(p)}</div><div class="pa">${ICON.heart}${ICON.com}${ICON.send}<span style="flex:1"></span>${ICON.save}</div><div class="cap"><b>${esc(IG.handle)}</b> ${esc(p.title)}, ${esc(p.services)}</div></div></a>`).join('');
   dots.innerHTML = PROJECTS.map(() => '<i></i>').join('');
   const cards = $$('a', ring), dl = $$('i', dots);
-  let R = 600, off = 0, vel = 0, drag = false, lx = 0, dist = 0, target = null, rot = 0, front = -1;
+  let R = 600, off = 0, vel = 0, drag = false, lx = 0, dist = 0, target = null, rot = 0, front = -1, spd = 9, hov = false, idle = 0;
+  igc.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hov = true; }); igc.addEventListener('pointerleave', () => hov = false);
   onResize(igc, () => { const w = ring.offsetWidth || 200; R = (w + 20) / (2 * Math.sin(Math.PI / M)); cards.forEach((c, i) => c.style.transform = `rotateY(${i * step}deg) translateZ(${-R}px)`); });
-  igc.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; dist = 0; vel = 0; target = null; });
+  igc.addEventListener('pointerdown', e => { idle = 0; drag = true; lx = e.clientX; dist = 0; vel = 0; target = null; });
   addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - lx; lx = e.clientX; dist += Math.abs(dx); const d = -dx * .12; off += d; vel = d / .016; }, { passive: true });
   const up = () => { drag = false; }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
   igc.addEventListener('click', e => { if (dist > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
-  const snapTo = dir => { target = off + (Math.round(rot / step) * step + dir * step - rot); vel = 0; };
+  const snapTo = dir => { idle = 0; target = off + (Math.round(rot / step) * step + dir * step - rot); vel = 0; };
   $('.pv', sec).onclick = () => snapTo(1); $('.nx', sec).onclick = () => snapTo(-1);
   igc.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { e.preventDefault(); snapTo(1); } if (e.key === 'ArrowRight') { e.preventDefault(); snapTo(-1); } });
   watch(sec);
@@ -266,7 +271,7 @@ function instagram() {
     if (!drag) {
       if (target !== null) { off += (target - off) * .12; if (Math.abs(target - off) < .05) { off = target; target = null; } }
       else if (Math.abs(vel) > 2) { off += vel * dt; vel *= .94; }
-      else if (!RM) off -= 1.2 * dt;
+      else if (!RM) { idle += dt; spd += ((hov ? 2 : idle < 1.5 ? 0 : 9) - spd) * Math.min(1, dt * 2); off -= spd * dt; }
     }
     const r = sec.getBoundingClientRect(), H = pin.clientHeight || innerHeight;
     const p = clamp(-r.top / ((sec.offsetHeight - H) || 1), 0, 1);
@@ -274,7 +279,7 @@ function instagram() {
     ring.style.transform = `translateZ(${R}px) rotateY(${rot}deg)`;
     cards.forEach((c, i) => {
       const a = ((i * step + rot) % 360 + 540) % 360 - 180, on = Math.abs(a) < 62;
-      c.style.visibility = on ? 'visible' : 'hidden'; c.tabIndex = Math.abs(a) < step / 2 ? 0 : -1;
+      c.style.visibility = on ? 'visible' : 'hidden'; c.tabIndex = Math.abs(a) < step / 2 ? 0 : -1; c.classList.toggle('fr', Math.abs(a) < step / 2);
       c.style.opacity = (1 - Math.abs(a) / 140).toFixed(3);
     });
     const fi = ((Math.round(-rot / step) % N) + N) % N;
@@ -344,18 +349,12 @@ function pricing() {
   const pos = [[-10, -20], [40, 10], [0, 40], [50, -30]], cols = ['#6A994E99', '#A7C957aa', '#38664166', '#e9dfc4'];
   $('.aurora').innerHTML = cols.map((c, i) => `<i style="left:${pos[i][0]}%;top:${pos[i][1]}%;background:radial-gradient(circle,${c} 0,transparent 65%)"></i>`).join('');
   // rising ink, word by word
-  const ink = $('.ink', sec), WORDS = ['Book', 'your', 'shot'], fid = nid('f'), size = 150, H = WORDS.length * 160;
-  let svg = `<svg viewBox="0 0 1000 ${H}" role="img" aria-label="${WORDS.join(' ')}"><defs><filter id="${fid}" x="-20%" y="-50%" width="140%" height="200%"><feTurbulence type="fractalNoise" baseFrequency=".015 .06" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="40"/></filter></defs>`;
-  const rows = WORDS.map((w, i) => {
-    const mid = nid('m'), y = (i + 1) * 160 - 18, tl = Math.min(980, w.length * size * .5);
-    const t = fill => `<text x="0" y="${y}" font-size="${size}" textLength="${tl}" lengthAdjust="spacingAndGlyphs" fill="${fill}">${esc(w.toUpperCase())}</text>`;
-    svg += `<mask id="${mid}"><rect class="lvl" x="-60" y="${y + 40}" width="1120" height="${H + 300}" fill="#fff" filter="url(#${fid})"/></mask>${t('#1e35241f')}<g mask="url(#${mid})">${t('#386641')}</g>`;
-    return y;
-  });
-  ink.innerHTML = svg + '</svg>';
-  const rects = $$('.lvl', ink);
-  if (RM) rects.forEach((r, i) => r.setAttribute('y', rows[i] - size - 70));
-  watch(ink, () => rows.forEach((y, i) => tween(1700, p => rects[i].setAttribute('y', lerp(y + 40, y - size - 70, eio(p))), i * 450)));
+  const ink = $('.ink', sec), LINE = 'Book your shot', fid = nid('f'), mid = nid('m'), size = 190, H = 200, y = 172;
+  const t = fill => `<text x="0" y="${y}" font-size="${size}" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="${fill}">${esc(LINE.toUpperCase())}</text>`;
+  ink.innerHTML = `<svg viewBox="0 0 1000 ${H}" role="img" aria-label="${LINE}"><defs><filter id="${fid}" x="-20%" y="-50%" width="140%" height="200%"><feTurbulence type="fractalNoise" baseFrequency=".015 .06" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="40"/></filter></defs><mask id="${mid}"><rect class="lvl" x="-60" y="${y + 40}" width="1120" height="${H + 300}" fill="#fff" filter="url(#${fid})"/></mask>${t('#1e35241f')}<g mask="url(#${mid})">${t('#386641')}</g></svg>`;
+  const lvl = $('.lvl', ink);
+  if (RM) lvl.setAttribute('y', y - size - 70);
+  watch(ink, () => tween(2200, p => lvl.setAttribute('y', lerp(y + 40, y - size - 70, eio(p)))));
   // tiers
   $('.tiers', sec).innerHTML = P.packages.map(k => `<article class="tier ${k.highlight ? 'mid' : ''}"><h3>${esc(k.name)}</h3><div class="price">${k.price ? esc(k.price) : '$ —'}<small>${esc(P.currency)}</small> ${k.price ? '' : tag('Price coming')}</div><ul>${k.includes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${igLink('Get it on Instagram', `Hi! I want the ${k.name} package for my music video.`)}</article>`).join('');
   $('.rules', sec).innerHTML = P.rules.map(r => `<span>${r}</span>`).join('');
