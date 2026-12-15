@@ -273,9 +273,9 @@ function instagram() {
     rot = -p * (N - 1) * step + off;
     ring.style.transform = `translateZ(${R}px) rotateY(${rot}deg)`;
     cards.forEach((c, i) => {
-      const a = ((i * step + rot) % 360 + 540) % 360 - 180, on = Math.abs(a) < 75;
+      const a = ((i * step + rot) % 360 + 540) % 360 - 180, on = Math.abs(a) < 62;
       c.style.visibility = on ? 'visible' : 'hidden'; c.tabIndex = Math.abs(a) < step / 2 ? 0 : -1;
-      c.style.opacity = (1 - Math.abs(a) / 170).toFixed(3);
+      c.style.opacity = (1 - Math.abs(a) / 140).toFixed(3);
     });
     const fi = ((Math.round(-rot / step) % N) + N) % N;
     if (fi !== front) { if (dl[front]) dl[front].classList.remove('on'); front = fi; dl[fi].classList.add('on'); }

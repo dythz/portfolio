@@ -139,7 +139,7 @@ section{position:relative}
 .insta{height:300vh;background:transparent}
 .insta .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;padding:calc(var(--navh) + 30px) 0 22px}
 .insta canvas.cw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
-.insta .head{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;text-align:center}
+.insta .head{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;text-align:center}
 .tm{display:grid;font-size:clamp(38px,6.2vw,92px);line-height:.88;filter:url(#goo);max-width:14ch}
 .tm span{grid-area:1/1;align-self:center}
 .insta .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px}
