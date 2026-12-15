@@ -83,7 +83,13 @@ section{position:relative}
 @media(max-width:560px){.nav{padding:0 8px 0 12px;gap:6px;top:8px;width:calc(100% - 16px);--navh:58px}.nav .brand{width:48px}.tabs{margin:0 auto}.tabs a{padding:7px 9px;font-size:12.5px;min-height:36px}.nav>.cta{display:none}.srch{width:40px;height:40px;padding:0 11px}}
 
 /* ---------- intro (logo 3D + snow) ---------- */
-.intro{height:230vh;background:radial-gradient(ellipse at 50% 30%,#eef4e8 0,#fff 60%)}
+.intro{height:230vh;background:#fff}
+/* winter sky behind the 3D logo (Air reference) */
+.sky{position:absolute;inset:0;background:linear-gradient(180deg,#7fb4e0 0%,#b9d8ef 38%,#e6f1f9 70%,#fff 100%);overflow:hidden;will-change:transform}
+.sky i{position:absolute;width:var(--w,46vw);aspect-ratio:3/1;border-radius:50%;background:radial-gradient(closest-side at 30% 62%,#fff 0 62%,#fff0),radial-gradient(closest-side at 55% 40%,#fff 0 70%,#fff0),radial-gradient(closest-side at 78% 64%,#fff 0 60%,#fff0);filter:blur(7px);opacity:.92;animation:cloud var(--d,60s) linear infinite;animation-delay:var(--dl,0s)}
+.sky i:nth-child(1){--w:52vw;top:8%;--d:80s;--dl:-10s}.sky i:nth-child(2){--w:34vw;top:26%;--d:62s;--dl:-40s}.sky i:nth-child(3){--w:60vw;top:52%;--d:95s;--dl:-70s}
+.sky i:nth-child(4){--w:28vw;top:16%;--d:55s;--dl:-25s;opacity:.7}.sky i:nth-child(5){--w:44vw;top:68%;--d:70s;--dl:-5s}.sky i:nth-child(6){--w:38vw;top:40%;--d:85s;--dl:-55s;opacity:.8}
+@keyframes cloud{from{transform:translateX(-70vw)}to{transform:translateX(130vw)}}
 .intro .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:1100px}
 .intro canvas.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .lg3d{position:fixed;left:50%;top:50%;width:min(64vw,720px);z-index:95;pointer-events:none;transform-style:preserve-3d;will-change:transform}
@@ -101,9 +107,25 @@ section{position:relative}
 @keyframes wheel{0%{opacity:0;transform:translate(-50%,0)}40%{opacity:1}100%{opacity:0;transform:translate(-50%,10px)}}
 
 /* ---------- statement (3D text reveal) ---------- */
-.statement{padding:clamp(90px,14vw,170px) 0 clamp(60px,8vw,100px)}
+.statement{padding:clamp(70px,10vw,130px) 0 0}
 .t3d{perspective:900px}
 .t3d .H{font-size:clamp(46px,10.5vw,150px);line-height:.88}
+/* giant full-width type (UGLYCASH reference): each .ln is sized to fill the row */
+.fit .ln{display:block;white-space:nowrap;line-height:.84;width:max-content}
+.H.fit{letter-spacing:-.005em}
+.metabar{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 16px;border-top:1.5px solid var(--text);padding-top:10px;margin-bottom:clamp(24px,4vw,44px);font:600 12px var(--ui);letter-spacing:.02em;text-transform:uppercase}
+@media(min-width:760px){.metabar{grid-template-columns:1fr 2fr 2fr auto}}
+.srow{display:grid;gap:18px;align-items:end;margin-top:26px}
+@media(min-width:860px){.srow{grid-template-columns:1fr auto}}
+.srow .lead{margin:0}
+.srow .row{margin:0!important}
+/* services marquee, skews with scroll speed */
+.mq{margin-top:clamp(50px,8vw,90px);border-block:1.5px solid var(--text);padding:12px 0;overflow:hidden}
+.mq .tr{display:flex;width:max-content;animation:mq 30s linear infinite;transform:skewX(var(--sk,0deg))}
+.mq span{font:400 clamp(40px,7vw,96px)/1 var(--head);text-transform:uppercase;padding:0 .25em;white-space:nowrap}
+.mq span.o{color:transparent;-webkit-text-stroke:1.5px var(--text)}
+.mq b{color:var(--brick);font-size:.6em;vertical-align:.25em;padding:0 .2em}
+@keyframes mq{to{translate:-50% 0}}
 .t3d .w{display:inline-block;white-space:pre;will-change:transform}
 .statement .lead{margin-top:26px}
 .st .w{display:inline-block;white-space:pre}
@@ -168,7 +190,9 @@ section{position:relative}
 .m-glitch{background:linear-gradient(180deg,#f2e8cf,#a7c957 50%,#bc4749 51%,#f2e8cf)}
 
 /* ---------- portfolio grid (meta slides up) ---------- */
-.port .top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:28px}
+.port .top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;border-top:1.5px solid var(--text);padding-top:10px;margin-bottom:10px}
+.port .top .kicker{margin:0}
+.port #port-title{margin-bottom:clamp(20px,3vw,34px)}
 .port .count{font:500 14px var(--ui);color:var(--soft)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vw,18px)}
 @media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -255,7 +279,8 @@ section{position:relative}
 .foot{padding:clamp(90px,14vw,160px) 0 40px;background:radial-gradient(ellipse at 50% 100%,#e6efdd,#fff 65%);overflow:hidden;text-align:center}
 .foot canvas.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .foot .wrap{position:relative;z-index:2}
-.foot .H{margin:0 auto 22px;max-width:12ch}
+.foot .H{margin:0 auto 26px}
+.foot .fit .ln{margin:0 auto}
 .foot .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .foot .logo{width:min(70vw,460px);margin:clamp(60px,10vw,110px) auto 18px;color:var(--pine)}
 .foot small{display:block;color:var(--soft);font:500 13px var(--ui)}
@@ -325,3 +350,9 @@ html.lock,html.lock body{overflow:hidden}
 }
 
 .noscript{padding:120px 20px;text-align:center}
+
+/* cursor label that follows the pointer over things you can play or drag */
+.cur{position:fixed;left:0;top:0;z-index:150;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:var(--brick);color:#fff;display:grid;place-items:center;font:700 12px var(--ui);letter-spacing:.08em;text-transform:uppercase;pointer-events:none;transform:scale(0);transition:transform .25s var(--ease)}
+.cur.on{transform:scale(1)}
+@media(hover:none){.cur{display:none}}
+.cta{will-change:transform}

@@ -79,7 +79,7 @@ function poster(p, raw = false) {
 }
 
 /* ---------- Christmas: snowfall ---------- */
-function snow(host, n = 80) {
+function snow(host, n = 80, white = false) {
   const s = canvasIn(host, 'snow'); if (!s.ctx) return;
   const fl = Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 2.2, v: .02 + Math.random() * .05, p: Math.random() * 6, c: Math.random() < .25 }));
   watch(host);
@@ -87,7 +87,7 @@ function snow(host, n = 80) {
     const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h);
     for (const f of fl) {
       if (!RM) { f.y += f.v * dt * (f.r / 1.5); if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } }
-      ctx.fillStyle = f.c ? `rgba(188,71,73,${.2 + f.r / 6})` : `rgba(106,153,78,${.22 + f.r / 6})`;
+      ctx.fillStyle = white ? `rgba(255,255,255,${.55 + f.r / 5})` : f.c ? `rgba(188,71,73,${.2 + f.r / 6})` : `rgba(106,153,78,${.22 + f.r / 6})`;
       ctx.beginPath(); ctx.arc(f.x * w + Math.sin(t * .6 + f.p) * 12, f.y * h, f.r, 0, 7); ctx.fill();
     }
   });
@@ -126,7 +126,8 @@ function nav() {
 /* ---------- intro: layered 3D logo that flies into the nav ---------- */
 function intro() {
   const sec = $('#top'), pin = $('.pin', sec), brand = $('.nav .brand');
-  snow(pin, innerWidth < 600 ? 50 : 90);
+  snow(pin, innerWidth < 600 ? 60 : 110, true);
+  const sky = $('.sky', pin);
   const lg = document.createElement('div'); lg.className = 'lg3d'; lg.setAttribute('aria-hidden', 'true');
   let layers = `<div class="lay" style="color:var(--pine)">${logo()}</div>`;
   for (let i = 1; i <= 12; i++) layers += `<div class="lay" style="transform:translateZ(${-i * 2.4}px);color:${i > 9 ? '#A7C957' : i > 4 ? '#6A994E' : '#386641'}">${logo()}</div>`;
@@ -148,6 +149,7 @@ function intro() {
       const sway = RM ? 0 : Math.sin(t * .7) * 9;
       lg.style.transform = `translate(-50%,-50%) translate(${dx * k}px,${dy * k}px) scale(${lerp(1, br.width / w0, k)}) perspective(1100px) rotateX(${rx * (1 - k)}deg) rotateY(${(ry + sway) * (1 - k)}deg)`;
       under.style.opacity = clamp(1 - k * 2.5, 0, 1);
+      if (sky) sky.style.transform = `translateY(${-k * 18}%) scale(${1 + k * .15})`;
       if (!RM && k < .4) {
         if (cd > 0) cd -= 1 / 60;
         else {
@@ -163,10 +165,50 @@ function intro() {
   requestAnimationFrame(f);
 }
 
+/* ---------- giant type: every .ln inside .fit grows to fill the row ---------- */
+function fitAll() {
+  $$('.fit').forEach(el => {
+    const W = el.clientWidth; if (!W) return;
+    $$('.ln', el).forEach(l => { l.style.fontSize = '100px'; const w = l.scrollWidth || l.getBoundingClientRect().width; if (w) l.style.fontSize = Math.min(100 * W / w * .995, innerHeight * .42) + 'px'; });
+  });
+}
+function fits() {
+  fitAll();
+  let to; addEventListener('resize', () => { clearTimeout(to); to = setTimeout(fitAll, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+  addEventListener('load', fitAll);
+}
+
+/* ---------- cursor label + magnetic buttons ---------- */
+function cursor() {
+  if (!matchMedia('(hover:hover)').matches) return;
+  const c = document.createElement('div'); c.className = 'cur'; c.setAttribute('aria-hidden', 'true'); document.body.append(c);
+  let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y;
+  addEventListener('pointermove', e => {
+    x = e.clientX; y = e.clientY;
+    const t = e.target.closest && e.target.closest('[data-cur]');
+    if (t) { c.textContent = t.dataset.cur; c.classList.add('on'); } else c.classList.remove('on');
+  }, { passive: true });
+  const f = () => { cx += (x - cx) * .2; cy += (y - cy) * .2; c.style.left = cx + 'px'; c.style.top = cy + 'px'; requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+  if (RM) return;
+  $$('.cta,.ghost,.ig').forEach(b => {
+    b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px,${(e.clientY - r.top - r.height / 2) * .3}px)`; });
+    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+  });
+}
+
 /* ---------- statement: 3D text reveal (words from depth) + staggered lead ---------- */
 function statement() {
   const sec = $('#statement');
-  $('.t3d .H', sec).innerHTML = words(S.hero.statement);
+  const SL = S.hero.statementLines || [S.hero.statement];
+  $('.t3d .H', sec).innerHTML = SL.map(l => `<span class="ln">${words(l)}</span>`).join('');
+  $('.t3d .H', sec).setAttribute('aria-label', S.hero.statement);
+  const tr = $('.mq .tr', sec), FX = S.effects;
+  const one = FX.map((x, i) => `<span class="${i % 2 ? 'o' : ''}">${esc(x)}</span><b>✦</b>`).join('');
+  tr.innerHTML = one + one;
+  let ly = scrollY, sk = 0; const mq = $('.mq', sec); watch(mq);
+  loop(mq, () => { const v = scrollY - ly; ly = scrollY; sk += (clamp(v * -.35, -14, 14) - sk) * .12; tr.style.setProperty('--sk', sk.toFixed(2) + 'deg'); });
   $('.st', sec).innerHTML = words(S.hero.lead);
   const ws = $$('.t3d .w', sec), ls = $$('.st .w', sec);
   ws.forEach(w => { w.style.opacity = 0; }); ls.forEach(w => { w.style.opacity = 0; });
@@ -208,6 +250,7 @@ function instagram() {
   $('.handle', sec).textContent = '@' + IG.handle;
   $('.bio', sec).textContent = IG.bio;
   const igc = $('.igc', sec), ring = $('.ring', igc), dots = $('.dots', sec);
+  igc.dataset.cur = 'Drag';
   const N = PROJECTS.length, step = 360 / N;
   ring.innerHTML = PROJECTS.map(p => `<a href="${esc(p.post || IG.profile)}" target="_blank" rel="noopener" draggable="false" aria-label="${esc(p.title)} on Instagram"><div class="post"><div class="ph"><span class="av">${logo()}</span><b>${esc(IG.handle)}</b></div><div class="im">${poster(p)}</div><div class="pa">${ICON.heart}${ICON.com}${ICON.send}<span style="flex:1"></span>${ICON.save}</div><div class="cap"><b>${esc(IG.handle)}</b> ${esc(p.title)} · ${esc(p.services)}</div></div></a>`).join('');
   dots.innerHTML = PROJECTS.map(() => '<i></i>').join('');
@@ -235,7 +278,7 @@ function instagram() {
     cards.forEach((c, i) => {
       const a = ((i * step + rot) % 360 + 540) % 360 - 180, on = Math.abs(a) < 80;
       c.style.visibility = on ? 'visible' : 'hidden'; c.tabIndex = Math.abs(a) < step / 2 ? 0 : -1;
-      c.style.filter = `brightness(${1 - Math.abs(a) / 150})`;
+      c.style.opacity = (1 - Math.abs(a) / 160).toFixed(3);
     });
     const f = ((Math.round(-rot / step) % N) + N) % N;
     if (f !== front) { if (dl[front]) dl[front].classList.remove('on'); front = f; dl[f].classList.add('on'); }
@@ -247,7 +290,7 @@ function grid() {
   const g = $('#grid');
   g.innerHTML = PROJECTS.map((p, i) => `<button type="button" class="card" data-id="${esc(p.id)}" data-q="${esc((p.title + ' ' + p.artist).toLowerCase())}" aria-label="Open ${esc(p.title)}">${i ? '' : '<span class="pill yes new">New</span>'}${poster(p)}<span class="meta"><b>${esc(p.title)}</b><small>${esc([p.artist, p.services, p.year].filter(Boolean).join(' · '))}</small></span></button>`).join('');
   const cards = $$('.card', g);
-  cards.forEach((c, i) => { c.style.transitionDelay = (i % 3) * 90 + 'ms'; c.onclick = () => openProject(c.dataset.id, c); });
+  cards.forEach((c, i) => { c.style.transitionDelay = (i % 3) * 90 + 'ms'; c.dataset.cur = 'Play'; c.onclick = () => openProject(c.dataset.id, c); });
   const cio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); cio.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   cards.forEach(c => cio.observe(c));
   $('#count').textContent = `${PROJECTS.length} projects · newest first`;
@@ -266,6 +309,7 @@ function baHTML(p, cfg = {}) {
   return `<div class="ba"><div class="L">${L}</div><div class="A">${A}</div><div class="vf"><i></i><i></i><i></i><i></i></div><div class="labels"><span class="pill no">No VFX</span><span class="pill yes">With VFX</span></div><div class="div"><span class="knob" aria-hidden="true">←→</span></div><span class="tc">${esc(p.title.toUpperCase())} · FINAL COMP</span><input type="range" min="0" max="100" value="50" aria-label="Compare ${esc(p.title)} without and with VFX"></div>`;
 }
 function wireBA(ba) {
+  ba.dataset.cur = 'Drag';
   const A = $('.A', ba), dv = $('.div', ba), inp = $('input', ba);
   let touched = false, drag = false;
   const set = x => { x = clamp(x, 0, 100); inp.value = Math.round(x); inp.setAttribute('aria-valuetext', `${Math.round(x)}% without VFX`); A.style.clipPath = `inset(0 0 0 ${x}%)`; dv.style.left = x + '%'; };
@@ -524,11 +568,12 @@ function footer() {
   $$('a[data-ig="dm"]').forEach(a => a.href = IG.dm);
   $$('a[data-ig="profile"]').forEach(a => a.href = IG.profile);
   $('#year').textContent = new Date().getFullYear();
+  $$('.yr').forEach(y => y.textContent = new Date().getFullYear());
 }
 
 /* ---------- start ---------- */
 const run = (name, fn) => { try { fn(); } catch (e) { console.error('[' + name + ']', e); } };
-run('grid', grid); run('nav', nav); run('intro', intro); run('statement', statement); run('instagram', instagram);
+run('grid', grid); run('nav', nav); run('intro', intro); run('instagram', instagram); run('statement', statement);
 run('ribbon', ribbon); run('beforeAfter', beforeAfter); run('pricing', pricing); run('about', about);
-run('footer', footer); run('project', projectDialog);
+run('footer', footer); run('project', projectDialog); run('fit', fits); run('cursor', cursor);
 })();
