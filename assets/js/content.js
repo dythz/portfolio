@@ -127,12 +127,12 @@ window.SITE = {
   /* The programs shown in "What I do". logo: file in assets/tools. color: the page tint while it is on screen.
      glow: extra colors for the tint (DaVinci uses its three petals). tile: background behind logos that are not square. */
   tools: [
+    { name: 'Blender', logo: 'assets/tools/blender.svg', color: '#EA7600', glow: ['#EA7600', '#265787'], tile: '#1e1e1e', pad: true, short: '3D projects', why: '3D projects: models, props, titles and full CG scenes.' },
     { name: 'After Effects', logo: 'assets/tools/after-effects.svg', color: '#9999FF', short: 'Compositing and VFX', why: 'Compositing and VFX: where every shot gets built, layered and finished.' },
     { name: 'Photoshop', logo: 'assets/tools/photoshop.svg', color: '#31A8FF', short: 'Image manipulation', why: 'Image manipulation: cleanups, matte paintings and textures for the shots.' },
     { name: 'SynthEyes', logo: 'assets/tools/syntheyes.svg', color: '#E5173A', short: 'Camera tracking', why: 'Tracking: 3D camera tracks, so everything I add sticks to the real footage.' },
-    { name: 'Higgsfield', logo: 'assets/tools/higgsfield.svg', color: '#C6EA2E', tile: '#DAFD55', short: 'AI generation', why: 'AI: environments, elements and shots generated in a fraction of the time.' },
     { name: 'DaVinci Resolve', logo: 'assets/tools/davinci-resolve.svg', color: '#009BD8', glow: ['#009BD8', '#FF3044', '#F5E64A'], tile: '#1c1c1c', pad: true, short: 'Color and editing', why: 'Color and editing: the grade and the cut that tie the video together.' },
-    { name: 'Blender', logo: 'assets/tools/blender.svg', color: '#EA7600', glow: ['#EA7600', '#265787'], tile: '#1e1e1e', pad: true, short: '3D projects', why: '3D projects: models, props, titles and full CG scenes.' }
+    { name: 'Higgsfield', logo: 'assets/tools/higgsfield.svg', color: '#C6EA2E', tile: '#DAFD55', short: 'AI generation', why: 'AI: environments, elements and shots generated in a fraction of the time.' }
   ],
   toolsAreExample: false,
 
