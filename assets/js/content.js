@@ -1,0 +1,104 @@
+/*
+  DYTHZ: everything you edit lives in this file.
+
+  New project? Copy one block in `projects` and put it at the TOP.
+  The site always shows the first project as the newest one, with the "New" badge.
+
+  Dropbox: paste the share link as it comes (…?dl=0). The site swaps it to ?raw=1 by itself.
+  Leave a field as '' while you don't have it: the site shows a placeholder for it.
+*/
+window.SITE = {
+  // Turn this to false before going live: it hides the yellow "placeholder" marks.
+  showPlaceholderTags: true,
+
+  instagram: {
+    handle: 'dythzfx_',
+    profile: 'https://www.instagram.com/dythzfx_/',
+    dm: 'https://ig.me/m/dythzfx_',
+    bio: 'VFX ARTIST | MOTION'
+  },
+
+  hero: {
+    // the words that change under the logo
+    morph: ['3D titles', 'Compositing', 'Rotoscoping', 'Tracking', 'Cleanup'],
+    statement: "The shot your budget couldn't film.",
+    lead: 'VFX & compositing for music videos. Working remote with artists and directors in the US.'
+  },
+
+  ribbon: 'No VFX → With VFX • DM “VFX” on Instagram • ',
+
+  /*
+    Projects, newest first. Order taken from the Instagram grid (Dec 2026).
+    poster:  { material, scene } draws a stand-in frame until `thumb` has a real image.
+             material: chrome | copper | wood | stone | blue | glitch
+             scene:    warm | bw | street | night | day
+    video:   Dropbox link of the final clip (With VFX)
+    before:  Dropbox link of the same clip without VFX (optional: turns on the No VFX / With VFX button)
+    post:    link of the Instagram post
+  */
+  projects: [
+    { id: 'memorized', title: 'Memorized', artist: '', year: '', services: '3D title', poster: { material: 'wood', scene: 'warm' }, thumb: '', video: '', before: '', post: '',
+      story: { brief: '', did: '', result: '' } },
+    { id: 'doa', title: 'DOA', artist: '', year: '', services: '3D title', poster: { material: 'copper', scene: 'bw' }, thumb: '', video: '', before: '', post: '',
+      story: { brief: '', did: '', result: '' } },
+    { id: 'no-hook', title: 'No Hook', artist: '', year: '', services: '3D title · compositing', poster: { material: 'chrome', scene: 'street' }, thumb: '', video: '', before: '', post: '',
+      story: { brief: '', did: '', result: '' } },
+    { id: 'dennis-rodman', title: 'Dennis Rodman', artist: '', year: '', services: '3D title', poster: { material: 'blue', scene: 'night' }, thumb: '', video: '', before: '', post: '',
+      story: { brief: '', did: '', result: '' } },
+    { id: 'ronda-rousey', title: 'Ronda Rousey', artist: '', year: '', services: '3D title', poster: { material: 'stone', scene: 'day' }, thumb: '', video: '', before: '', post: '',
+      story: { brief: '', did: '', result: '' } },
+    { id: 'highhoe', title: 'HighHoe', artist: '', year: '', services: '3D title · glitch', poster: { material: 'glitch', scene: 'night' }, thumb: '', video: '', before: '', post: '',
+      story: { brief: '', did: '', result: '' } },
+    { id: 'ducking-investigation', title: 'Ducking Investigation', artist: '', year: '', services: '3D title', poster: { material: 'chrome', scene: 'warm' }, thumb: '', video: '', before: '', post: '',
+      story: { brief: '', did: '', result: '' } },
+    { id: 'top-dog', title: 'Top Dog', artist: '', year: '', services: '3D title', poster: { material: 'stone', scene: 'street' }, thumb: '', video: '', before: '', post: '',
+      story: { brief: '', did: '', result: '' } },
+    { id: 'why-sneeze', title: 'Why Sneeze', artist: '', year: '', services: '3D title', poster: { material: 'chrome', scene: 'bw' }, thumb: '', video: '', before: '', post: '',
+      story: { brief: '', did: '', result: '' } }
+  ],
+
+  /*
+    The 3 before/after pieces. `project` is the id of a project above.
+    beforeImg / afterImg: a still of the same frame without and with VFX (jpg or png link).
+    Until they arrive, the stand-in frames are used.
+  */
+  beforeAfter: [
+    { project: 'memorized', beforeImg: '', afterImg: '' },
+    { project: 'no-hook', beforeImg: '', afterImg: '' },
+    { project: 'dennis-rodman', beforeImg: '', afterImg: '' }
+  ],
+
+  /* Pricing: VFX for music videos only. Prices in USD; '' shows "$ —". Names are examples. */
+  pricing: {
+    currency: 'USD',
+    packages: [
+      { name: 'Single Shot', price: '', includes: ['1 VFX shot', '3D title or compositing', 'Review on Frame.io'] },
+      { name: 'Music Video', price: '', includes: ['Several VFX shots', '3D titles', 'Review on Frame.io', 'Final files on Dropbox'], highlight: true },
+      { name: 'Full Package', price: '', includes: ['Every VFX shot in the video', '3D titles + cleanup', 'Priority delivery', 'Final files on Dropbox'] }
+    ],
+    rules: ['<b>50%</b> to start', '<b>50%</b> on delivery', 'Review on <b>Frame.io</b>', 'Final files on <b>Dropbox</b>']
+  },
+
+  /* Effects shown in the pinned "About" scroll, then the tools. Tools list is an example: tell Claude which ones you use. */
+  effects: ['3D titles', 'Compositing', 'Rotoscoping', 'Tracking', 'Cleanup', 'CGI'],
+  tools: [
+    { short: 'Ae', name: 'After Effects', color: '#3b2d6b' },
+    { short: 'C4D', name: 'Cinema 4D', color: '#2c4a6b' },
+    { short: 'Bl', name: 'Blender', color: '#b5642b' },
+    { short: 'Nk', name: 'Nuke', color: '#3d3d3d' },
+    { short: 'Dv', name: 'DaVinci Resolve', color: '#386641' },
+    { short: 'Pr', name: 'Premiere Pro', color: '#4a2d6b' },
+    { short: 'Ps', name: 'Photoshop', color: '#1f4a7a' },
+    { short: 'Mo', name: 'Mocha', color: '#BC4749' }
+  ],
+  toolsAreExample: true,
+
+  about: {
+    photo: '',
+    title: 'About me',
+    text: [
+      'VFX artist from Brazil, working remote with artists and directors in the US.',
+      ''
+    ]
+  }
+};

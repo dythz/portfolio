@@ -1,0 +1,527 @@
+/* DYTHZ portfolio: all interactions. Content comes from content.js (window.SITE). */
+(() => {
+'use strict';
+const S = window.SITE;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => 1 - Math.pow(1 - t, 3);
+const eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+let uid = 0; const nid = p => p + (++uid);
+const logo = (fill = 'currentColor', cls = '') => `<svg class="logo ${cls}" viewBox="-198 -1867 4139 2055" aria-hidden="true"><use href="#lg" fill="${fill}"/></svg>`;
+const tag = (t = 'Placeholder') => S.showPlaceholderTags ? `<span class="tbdtag">${esc(t)}</span>` : '';
+if (!S.showPlaceholderTags) document.documentElement.classList.add('no-tags');
+const IG = S.instagram;
+const dropbox = u => {
+  if (!u) return '';
+  try { const x = new URL(u); if (/dropbox\.com$/.test(x.hostname)) { x.searchParams.delete('dl'); x.searchParams.set('raw', '1'); } return x.href; } catch (e) { return u; }
+};
+const ICON = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+  snd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+  mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+  fs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+  com: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-3-6.2L21 4l-1.2 4A8 8 0 0 1 20 12z"/></svg>',
+  send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 3L3 10l7 3 3 7z"/></svg>',
+  save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+  ig: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'
+};
+const PROJECTS = S.projects.filter(p => p && p.title);
+const byId = id => PROJECTS.find(p => p.id === id);
+
+/* ---------- helpers ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const el = e.target; el._vis = e.isIntersecting;
+  if (e.isIntersecting && el._show && !el._shown) { el._shown = true; el._show(); }
+}), { rootMargin: '80px' });
+const watch = (el, show) => { el._vis = false; if (show) el._show = show; io.observe(el); };
+function loop(el, fn) {
+  let last = performance.now();
+  const f = t => { const dt = Math.min(.05, (t - last) / 1000); last = t; if (el._vis && !document.hidden) fn(t / 1000, dt); requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+function tween(dur, fn, delay = 0) {
+  if (RM) { fn(1); return Promise.resolve(); }
+  const t0 = performance.now() + delay;
+  return new Promise(res => {
+    const f = t => { const p = clamp((t - t0) / dur, 0, 1); if (t >= t0) fn(p); if (p < 1) requestAnimationFrame(f); else res(); };
+    requestAnimationFrame(f);
+  });
+}
+const onResize = (el, fn) => { if (window.ResizeObserver) new ResizeObserver(fn).observe(el); else addEventListener('resize', fn); fn(); };
+function canvasIn(host, cls) {
+  const c = document.createElement('canvas'); if (cls) c.className = cls;
+  c.setAttribute('aria-hidden', 'true'); host.prepend(c);
+  const s = { c, ctx: c.getContext('2d'), w: 1, h: 1, dpr: Math.min(devicePixelRatio || 1, 1.5) };
+  onResize(host, () => { s.w = c.clientWidth || host.clientWidth || 300; s.h = c.clientHeight || host.clientHeight || 300; c.width = Math.round(s.w * s.dpr); c.height = Math.round(s.h * s.dpr); if (s.ctx) s.ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0); });
+  return s;
+}
+function stagger(els, from, to, { dur = 800, step = 40, ez = 'cubic-bezier(.2,.8,.2,1)' } = {}) {
+  els.forEach(e => { e.style.transition = 'none'; Object.assign(e.style, from); });
+  void document.body.offsetWidth;
+  els.forEach((e, i) => {
+    e.style.transition = RM ? 'none' : `transform ${dur}ms ${ez} ${i * step}ms, opacity ${dur}ms ${ez} ${i * step}ms, filter ${dur}ms ${ez} ${i * step}ms`;
+    Object.assign(e.style, to);
+  });
+}
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); };
+const words = (txt, cls = 'w') => esc(txt).split(' ').map(w => `<span class="${cls}">${w}</span>`).join(' ');
+
+function poster(p, raw = false) {
+  if (p.thumb && !raw) return `<div class="pst"><img src="${esc(p.thumb)}" alt="" loading="lazy"></div>`;
+  const po = p.poster || { material: 'chrome', scene: 'bw' };
+  return `<div class="pst sc-${esc(po.scene)}${raw ? ' raw' : ''}${p.title.length > 9 ? ' long' : ''}"><i class="fig"></i>${raw ? '' : `<b class="ttl m-${esc(po.material)}">${esc(p.title)}</b>`}</div>`;
+}
+
+/* ---------- Christmas: snowfall ---------- */
+function snow(host, n = 80) {
+  const s = canvasIn(host, 'snow'); if (!s.ctx) return;
+  const fl = Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 2.2, v: .02 + Math.random() * .05, p: Math.random() * 6 }));
+  watch(host);
+  loop(host, (t, dt) => {
+    const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h);
+    for (const f of fl) {
+      if (!RM) { f.y += f.v * dt * (f.r / 1.5); if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } }
+      ctx.fillStyle = `rgba(242,232,207,${.25 + f.r / 4})`;
+      ctx.beginPath(); ctx.arc(f.x * w + Math.sin(t * .6 + f.p) * 12, f.y * h, f.r, 0, 7); ctx.fill();
+    }
+  });
+}
+
+/* ---------- nav: tabs, scrollspy, search ---------- */
+function nav() {
+  const tabs = $('.tabs'), ind = $('.ind', tabs), links = $$('a', tabs);
+  const place = () => { const on = $('a.on', tabs); ind.style.opacity = on ? 1 : 0; if (on) { ind.style.left = on.offsetLeft + 'px'; ind.style.width = on.offsetWidth + 'px'; } };
+  const secs = links.map(a => $(a.getAttribute('href'))).filter(Boolean);
+  const spy = () => {
+    const y = innerHeight * .4; let cur = null;
+    secs.forEach((s, i) => { const r = s.getBoundingClientRect(); if (r.top < y && r.bottom > y) cur = links[i]; });
+    links.forEach(a => a.classList.toggle('on', a === cur)); place();
+  };
+  addEventListener('scroll', spy, { passive: true }); onResize(tabs, place); spy();
+
+  const box = $('.srch'), inp = $('input', box), ul = $('ul', box);
+  const show = () => {
+    const q = inp.value.trim().toLowerCase();
+    filterGrid(q);
+    if (!q) { ul.innerHTML = ''; return; }
+    const hits = PROJECTS.filter(p => (p.title + ' ' + p.artist).toLowerCase().includes(q)).slice(0, 6);
+    ul.innerHTML = hits.length ? hits.map(p => `<li><button type="button" data-id="${esc(p.id)}">${esc(p.title)}</button></li>`).join('') : '<li class="none">No video with that name</li>';
+  };
+  inp.addEventListener('input', show);
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { const b = $('button', ul); if (b) { e.preventDefault(); b.click(); } }
+    if (e.key === 'Escape') { inp.value = ''; show(); inp.blur(); }
+    if (e.key === 'ArrowDown') { const b = $('button', ul); if (b) { e.preventDefault(); b.focus(); } }
+  });
+  ul.addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return; openProject(b.dataset.id, inp); ul.innerHTML = ''; });
+  box.addEventListener('focusout', () => setTimeout(() => { if (!box.contains(document.activeElement)) ul.innerHTML = ''; }, 120));
+}
+
+/* ---------- intro: layered 3D logo that flies into the nav ---------- */
+function intro() {
+  const sec = $('#top'), pin = $('.pin', sec), brand = $('.nav .brand');
+  snow(pin, innerWidth < 600 ? 50 : 90);
+  const lg = document.createElement('div'); lg.className = 'lg3d'; lg.setAttribute('aria-hidden', 'true');
+  let layers = `<div class="lay" style="color:var(--cream)">${logo()}</div>`;
+  for (let i = 1; i <= 12; i++) layers += `<div class="lay" style="transform:translateZ(${-i * 2.4}px);color:${i > 9 ? '#0b140e' : i > 4 ? '#13241a' : '#2b5a3a'}">${logo()}</div>`;
+  lg.innerHTML = layers; document.body.append(lg);
+  const under = $('.under', sec);
+  // text morph (gooey) under the logo
+  const m = $('.morph', sec), a = $('.a', m), b = $('.b', m), W = S.hero.morph;
+  let i = 0, mt = 0, cd = 1.4; a.textContent = W[0]; b.textContent = W[1 % W.length];
+  let rx = 0, ry = 0, tx = 0, ty = 0;
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; tx = (e.clientY / innerHeight - .5) * -22; ty = (e.clientX / innerWidth - .5) * 32; }, { passive: true });
+  const f = now => {
+    const t = now / 1000, max = sec.offsetHeight - innerHeight, k = eio(clamp(scrollY / (max * .8 || 1), 0, 1));
+    const done = k >= .999;
+    lg.style.visibility = done ? 'hidden' : 'visible'; brand.classList.toggle('on', done);
+    if (!done) {
+      const br = brand.getBoundingClientRect(), w0 = lg.offsetWidth || 1;
+      const dx = (br.left + br.width / 2) - innerWidth / 2, dy = (br.top + br.height / 2) - innerHeight / 2;
+      if (!RM) { rx += (tx - rx) * .06; ry += (ty - ry) * .06; }
+      const sway = RM ? 0 : Math.sin(t * .7) * 9;
+      lg.style.transform = `translate(-50%,-50%) translate(${dx * k}px,${dy * k}px) scale(${lerp(1, br.width / w0, k)}) perspective(1100px) rotateX(${rx * (1 - k)}deg) rotateY(${(ry + sway) * (1 - k)}deg)`;
+      under.style.opacity = clamp(1 - k * 2.5, 0, 1);
+      if (!RM && k < .4) {
+        if (cd > 0) cd -= 1 / 60;
+        else {
+          mt += 1 / 66; const p = Math.min(mt, 1), g = 1 - p;
+          b.style.filter = `blur(${Math.min(8 / p - 8, 100)}px)`; b.style.opacity = Math.pow(p, .4);
+          a.style.filter = `blur(${Math.min(8 / g - 8, 100)}px)`; a.style.opacity = Math.pow(g, .4);
+          if (mt >= 1) { i = (i + 1) % W.length; a.textContent = W[i]; b.textContent = W[(i + 1) % W.length]; a.style.filter = ''; a.style.opacity = 1; b.style.opacity = 0; mt = 0; cd = 1.6; }
+        }
+      }
+    }
+    requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+}
+
+/* ---------- statement: 3D text reveal (words from depth) + staggered lead ---------- */
+function statement() {
+  const sec = $('#statement');
+  $('.t3d .H', sec).innerHTML = words(S.hero.statement);
+  $('.st', sec).innerHTML = words(S.hero.lead);
+  const ws = $$('.t3d .w', sec), ls = $$('.st .w', sec);
+  ws.forEach(w => { w.style.opacity = 0; }); ls.forEach(w => { w.style.opacity = 0; });
+  watch(sec, () => {
+    stagger(ws, { transform: 'translateZ(-700px) translateY(40px)', opacity: 0, filter: 'blur(14px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }, { dur: 1100, step: 120 });
+    setTimeout(() => stagger(ls, { transform: 'translateY(.7em)', opacity: 0 }, { transform: 'none', opacity: 1 }, { dur: 700, step: 40 }), RM ? 0 : 500);
+  });
+}
+
+/* ---------- ribbon: text flowing along a wave ---------- */
+function ribbon() {
+  const r = $('.ribbon'), id = nid('wave');
+  const txt = esc(S.ribbon.toUpperCase());
+  r.innerHTML = `<svg viewBox="0 0 1000 200" preserveAspectRatio="xMidYMid slice" aria-label="${esc(S.ribbon)}"><defs><path id="${id}" d="M-60 120 C140 0 300 230 500 110 S860 0 1060 120"/></defs><use href="#${id}" fill="none" stroke="#f2e8cf40" stroke-width="1"/><text><textPath href="#${id}" class="tpx">${txt.repeat(4)}</textPath></text></svg>`;
+  const tp = $('.tpx', r); let L = 0;
+  watch(r);
+  loop(r, t => { if (!L) { try { L = $('text', r).getComputedTextLength() / 4; } catch (e) { L = 900; } } if (!RM) tp.setAttribute('startOffset', -((t * 60) % (L || 900))); });
+}
+
+/* ---------- instagram: chroma waves + panorama carousel ---------- */
+function instagram() {
+  const sec = $('#instagram');
+  const s = canvasIn(sec, 'cw'); watch(sec);
+  const cols = ['188,71,73', '167,201,87', '242,232,207'];
+  loop(sec, t => {
+    const { ctx, w, h } = s; if (!ctx) return; if (RM) t = 2;
+    ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, w, h); ctx.globalCompositeOperation = 'lighter';
+    const n = w < 600 ? 10 : 16;
+    for (let c = 0; c < 3; c++) {
+      ctx.strokeStyle = `rgba(${cols[c]},.35)`; ctx.lineWidth = 1.2;
+      for (let k = 0; k < n; k++) {
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 10) { const y = h * (k + 1) / (n + 1) + Math.sin(x * .007 + t * .8 + k * .45 + c * .15) * 26 * Math.sin(t * .3 + k * .2) + Math.sin(x * .018 - t) * 4; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        ctx.stroke();
+      }
+    }
+  });
+  $('.handle', sec).textContent = '@' + IG.handle;
+  $('.follow', sec).href = IG.profile;
+  const igc = $('.igc', sec), ring = $('.ring', igc);
+  const N = PROJECTS.length, step = 360 / N;
+  ring.innerHTML = PROJECTS.map(p => `<a href="${esc(p.post || IG.profile)}" target="_blank" rel="noopener" draggable="false" aria-label="${esc(p.title)} on Instagram"><div class="post"><div class="ph"><span class="av">${logo()}</span><b>${esc(IG.handle)}</b></div><div class="im">${poster(p)}</div><div class="pa">${ICON.heart}${ICON.com}${ICON.send}<span style="flex:1"></span>${ICON.save}</div><div class="cap"><b>${esc(IG.handle)}</b> ${esc(p.title)} · ${esc(p.services)}</div></div></a>`).join('');
+  const cards = $$('a', ring);
+  let R = 400, rot = 0, vel = 0, drag = false, lx = 0, dist = 0, target = null;
+  onResize(igc, () => { const w = ring.offsetWidth || 200; R = (w + 22) / (2 * Math.sin(Math.PI / N)); cards.forEach((c, i) => c.style.transform = `rotateY(${i * step}deg) translateZ(${-R}px)`); });
+  igc.addEventListener('pointerdown', e => { if (e.target.closest('.arrows')) return; drag = true; lx = e.clientX; dist = 0; vel = 0; target = null; });
+  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - lx; lx = e.clientX; dist += Math.abs(dx); const d = -dx * .2; rot += d; vel = d / .016; }, { passive: true });
+  const up = () => { drag = false; }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  igc.addEventListener('click', e => { if (dist > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
+  const snapTo = dir => { target = Math.round(rot / step) * step + dir * step; vel = 0; };
+  $('.pv', igc).onclick = () => snapTo(1); $('.nx', igc).onclick = () => snapTo(-1);
+  igc.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') snapTo(1); if (e.key === 'ArrowRight') snapTo(-1); });
+  watch(igc);
+  loop(igc, (t, dt) => {
+    if (!drag) {
+      if (target !== null) { rot += (target - rot) * .12; if (Math.abs(target - rot) < .05) target = null; }
+      else if (Math.abs(vel) > 2) { rot += vel * dt; vel *= .94; }
+      else if (!RM) rot -= 5 * dt;
+    }
+    ring.style.transform = `translateZ(${R}px) rotateY(${rot}deg)`;
+    cards.forEach((c, i) => {
+      const a = ((i * step + rot) % 360 + 540) % 360 - 180, on = Math.abs(a) < 80;
+      c.style.visibility = on ? 'visible' : 'hidden'; c.tabIndex = Math.abs(a) < step / 2 ? 0 : -1;
+      c.style.filter = `brightness(${1 - Math.abs(a) / 150})`;
+    });
+  });
+}
+
+/* ---------- portfolio grid (newest first) ---------- */
+function grid() {
+  const g = $('#grid');
+  g.innerHTML = PROJECTS.map((p, i) => `<button type="button" class="card" data-id="${esc(p.id)}" data-q="${esc((p.title + ' ' + p.artist).toLowerCase())}" aria-label="Open ${esc(p.title)}">${i ? '' : '<span class="pill yes new">New</span>'}${poster(p)}<span class="meta"><b>${esc(p.title)}</b><small>${esc([p.artist, p.services, p.year].filter(Boolean).join(' · '))}</small></span></button>`).join('');
+  const cards = $$('.card', g);
+  cards.forEach((c, i) => { c.style.transitionDelay = (i % 3) * 90 + 'ms'; c.onclick = () => openProject(c.dataset.id, c); });
+  const cio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); cio.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  cards.forEach(c => cio.observe(c));
+  $('#count').textContent = `${PROJECTS.length} projects · newest first`;
+}
+function filterGrid(q) {
+  let n = 0;
+  $$('#grid .card').forEach(c => { const on = !q || c.dataset.q.includes(q); c.hidden = !on; if (on) { n++; c.classList.add('in'); } });
+  $('#count').textContent = q ? `${n} of ${PROJECTS.length} projects` : `${PROJECTS.length} projects · newest first`;
+  $('#empty').hidden = n > 0;
+}
+
+/* ---------- before / after ---------- */
+function baHTML(p, cfg = {}) {
+  const L = cfg.beforeImg ? `<img src="${esc(cfg.beforeImg)}" alt="${esc(p.title)} without VFX" style="width:100%;height:100%;object-fit:cover">` : poster(p, true);
+  const A = cfg.afterImg ? `<img src="${esc(cfg.afterImg)}" alt="${esc(p.title)} with VFX" style="width:100%;height:100%;object-fit:cover">` : poster(p);
+  return `<div class="ba"><div class="L">${L}</div><div class="A">${A}</div><div class="vf"><i></i><i></i><i></i><i></i></div><div class="labels"><span class="pill no">No VFX</span><span class="pill yes">With VFX</span></div><div class="div"><span class="knob" aria-hidden="true">←→</span></div><span class="tc">${esc(p.title.toUpperCase())} · FINAL COMP</span><input type="range" min="0" max="100" value="50" aria-label="Compare ${esc(p.title)} without and with VFX"></div>`;
+}
+function wireBA(ba) {
+  const A = $('.A', ba), dv = $('.div', ba), inp = $('input', ba);
+  let touched = false, drag = false;
+  const set = x => { x = clamp(x, 0, 100); inp.value = Math.round(x); inp.setAttribute('aria-valuetext', `${Math.round(x)}% without VFX`); A.style.clipPath = `inset(0 0 0 ${x}%)`; dv.style.left = x + '%'; };
+  const fromEv = e => { const r = ba.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
+  ba.addEventListener('pointerdown', e => { drag = true; touched = true; fromEv(e); inp.focus({ preventScroll: true }); });
+  addEventListener('pointermove', e => { if (drag) fromEv(e); }, { passive: true });
+  addEventListener('pointerup', () => drag = false);
+  inp.addEventListener('input', () => { touched = true; set(+inp.value); });
+  set(50);
+  watch(ba, async () => {
+    if (RM) return;
+    for (const [a, b] of [[50, 85], [85, 15], [15, 50]]) { if (touched) return; await tween(700, k => { if (!touched) set(lerp(a, b, eio(k))); }); }
+  });
+}
+function beforeAfter() {
+  const host = $('#bas');
+  const story = p => {
+    const s = p.story || {};
+    const row = (k, v) => `<dt>${k}</dt><dd>${v ? esc(v) : tag('Write-up coming')}</dd>`;
+    return `<div class="story"><h3>${esc(p.title)}</h3><dl>${row('The brief', s.brief)}${row('What I did', s.did)}${row('The result', s.result)}</dl></div>`;
+  };
+  host.innerHTML = S.beforeAfter.map(cfg => { const p = byId(cfg.project); return p ? `<div class="bapair">${baHTML(p, cfg)}${story(p)}</div>` : ''; }).join('');
+  $$('.ba', host).forEach(wireBA);
+  if (!S.beforeAfter.some(c => c.beforeImg)) $('#ba-note').innerHTML = tag('Stand-in frames until the real stills arrive');
+}
+
+/* ---------- pricing: aurora (light) + rising ink + tiers ---------- */
+function igLink(label, msg) { return `<a class="ig" href="${esc(IG.dm)}" target="_blank" rel="noopener" data-msg="${esc(msg)}">${ICON.ig}${esc(label)}</a>`; }
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-msg]'); if (!a) return;
+  try { navigator.clipboard.writeText(a.dataset.msg).then(() => toast('Message copied. Paste it in the DM.'), () => {}); } catch (err) { }
+});
+function pricing() {
+  const sec = $('#pricing'), P = S.pricing;
+  const pos = [[-10, -20], [40, 10], [0, 40], [50, -30]], cols = ['#6A994E99', '#A7C957aa', '#38664166', '#e9dfc4'];
+  $('.aur', sec).innerHTML = cols.map((c, i) => `<i style="left:${pos[i][0]}%;top:${pos[i][1]}%;background:radial-gradient(circle,${c} 0,transparent 65%)"></i>`).join('');
+  // rising ink, word by word
+  const ink = $('.ink', sec), WORDS = ['Book', 'your', 'shot'], fid = nid('f'), size = 150, H = WORDS.length * 160;
+  let svg = `<svg viewBox="0 0 1000 ${H}" role="img" aria-label="${WORDS.join(' ')}"><defs><filter id="${fid}" x="-20%" y="-50%" width="140%" height="200%"><feTurbulence type="fractalNoise" baseFrequency=".015 .06" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="40"/></filter></defs>`;
+  const rows = WORDS.map((w, i) => {
+    const mid = nid('m'), y = (i + 1) * 160 - 18, tl = Math.min(980, w.length * size * .5);
+    const t = fill => `<text x="0" y="${y}" font-size="${size}" textLength="${tl}" lengthAdjust="spacingAndGlyphs" fill="${fill}">${esc(w.toUpperCase())}</text>`;
+    svg += `<mask id="${mid}"><rect class="lvl" x="-60" y="${y + 40}" width="1120" height="${H + 300}" fill="#fff" filter="url(#${fid})"/></mask>${t('#1e35241f')}<g mask="url(#${mid})">${t('#386641')}</g>`;
+    return y;
+  });
+  ink.innerHTML = svg + '</svg>';
+  const rects = $$('.lvl', ink);
+  if (RM) rects.forEach((r, i) => r.setAttribute('y', rows[i] - size - 70));
+  watch(ink, () => rows.forEach((y, i) => tween(1700, p => rects[i].setAttribute('y', lerp(y + 40, y - size - 70, eio(p))), i * 450)));
+  // tiers
+  $('.tiers', sec).innerHTML = P.packages.map(k => `<article class="tier ${k.highlight ? 'mid' : ''}"><h3>${esc(k.name)}</h3><div class="price">${k.price ? esc(k.price) : '$ —'}<small>${esc(P.currency)}</small> ${k.price ? '' : tag('Price coming')}</div><ul>${k.includes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${igLink('Get it on Instagram', `Hi! I want the ${k.name} package for my music video.`)}</article>`).join('');
+  $('.rules', sec).innerHTML = P.rules.map(r => `<span>${r}</span>`).join('');
+  if (!P.packages.some(k => k.price)) $('#price-note').innerHTML = tag('Package names and prices are examples');
+  if (!RM && matchMedia('(hover:hover)').matches) $$('.tier', sec).forEach(t => {
+    t.addEventListener('pointermove', e => { const r = t.getBoundingClientRect(); t.style.transform = `rotateX(${((e.clientY - r.top) / r.height - .5) * -7}deg) rotateY(${((e.clientX - r.left) / r.width - .5) * 9}deg)`; });
+    t.addEventListener('pointerleave', () => t.style.transform = '');
+  });
+}
+
+/* ---------- tools + about: pinned scroll ---------- */
+function about() {
+  const sec = $('#about'), pin = $('.pin', sec), big = $('.bigfx', pin), small = $('.small', pin), me = $('.me', pin);
+  const T = S.tools, FX = S.effects;
+  pin.insertAdjacentHTML('beforeend', T.map(t => `<div class="tile" style="background:${esc(t.color)}" role="img" aria-label="${esc(t.name)}">${esc(t.short)}<span>${esc(t.name)}</span></div>`).join(''));
+  const A = S.about;
+  $('.photo', me).innerHTML = A.photo ? `<img src="${esc(A.photo)}" alt="Dythz">` : `<span>${tag('Your photo')}</span>`;
+  $('.txt', me).innerHTML = `<h2 class="H2">${esc(A.title)}</h2>` + A.text.map(p => p ? `<p>${esc(p)}</p>` : `<p>${tag('More about you, we fill this in together')}</p>`).join('') + (S.toolsAreExample ? `<p>${tag('Tools list is an example')}</p>` : '');
+  const tiles = $$('.tile', pin), n = tiles.length;
+  const sc = tiles.map((_, i) => (i / n) * Math.PI * 2 + .4);
+  watch(sec);
+  loop(sec, () => {
+    const H = pin.clientHeight, W = pin.clientWidth, r = sec.getBoundingClientRect();
+    const p = clamp(-r.top / (sec.offsetHeight - H || 1), 0, 1);
+    const tsz = W < 600 ? 60 : 84, cols = W < 600 ? 4 : 4, gapG = tsz + (W < 600 ? 18 : 30);
+    pin.style.setProperty('--t', tsz + 'px');
+    const gx = i => W / 2 + ((i % cols) - (cols - 1) / 2) * gapG - tsz / 2, gy = i => H * .52 + (Math.floor(i / cols) - .5) * (gapG + 10) - tsz / 2;
+    const sGap = Math.min(tsz * .75, (W - 40) / n), sx = i => W / 2 + (i - (n - 1) / 2) * sGap - tsz / 2, sy = () => H * .12;
+    const A1 = .36, B1 = .58, C1 = .74;
+    tiles.forEach((el, i) => {
+      const ox = W / 2 + Math.cos(sc[i]) * W * .9 - tsz / 2, oy = H / 2 + Math.sin(sc[i]) * H * .9 - tsz / 2;
+      let x, y, s = 1, grey = 0, op = 1;
+      if (p < A1) { x = ox; y = oy; op = 0; }
+      else if (p < B1) { const k = ease((p - A1) / (B1 - A1)); x = lerp(ox, gx(i), k); y = lerp(oy, gy(i), k); op = k; }
+      else { const k = eio(clamp((p - B1) / (C1 - B1), 0, 1)); x = lerp(gx(i), sx(i), k); y = lerp(gy(i), sy(), k); s = lerp(1, .6, k); grey = k; }
+      el.style.transform = `translate(${x}px,${y}px) scale(${s})`; el.style.opacity = op;
+      el.style.filter = grey ? `grayscale(${grey}) brightness(${1 + grey * .4}) opacity(${1 - grey * .4})` : 'none';
+      $('span', el).style.opacity = 1 - grey;
+    });
+    if (p < A1) { big.textContent = FX[Math.min(FX.length - 1, Math.floor(p / A1 * FX.length))]; big.style.opacity = 1; small.textContent = 'What I do'; small.style.opacity = 1; }
+    else { big.textContent = 'The tools behind it'; const o = clamp(1 - (p - B1) / .06, 0, 1); big.style.opacity = p < B1 ? clamp((p - A1) / .05, 0, 1) * .25 + .0 : o * .25; small.textContent = 'Tools I use'; small.style.opacity = clamp(1 - (p - B1) / .06, 0, 1); }
+    const k = clamp((p - C1) / .1, 0, 1);
+    me.style.opacity = k; me.style.transform = `translateY(${(1 - k) * 30}px)`;
+  });
+}
+
+/* ---------- video player (viewfinder skin) ---------- */
+const SCN = { warm: ['#5a3424', '#1d120d', '247,178,106'], bw: ['#6b6b6b', '#141414', '255,255,255'], street: ['#2f3b45', '#0d1216', '255,94,77'], night: ['#0c1430', '#05070f', '58,107,255'], day: ['#8fa3ad', '#3c4a43', '255,255,255'] };
+const MAT = { wood: ['#c9925c', '#8a5a34', '#5e3a1f'], copper: ['#ffd8b0', '#c87941', '#6b2e12'], chrome: ['#ffffff', '#9aa1a8', '#3d4349'], blue: ['#d8ecff', '#4b8dff', '#0f3d9e'], stone: ['#e5e1d8', '#a8a49c', '#6d6a64'], glitch: ['#F2E8CF', '#A7C957', '#BC4749'] };
+// stand-in clip drawn in code, used until the Dropbox video is set
+function drawClip(ctx, w, h, t, p, vfx) {
+  const po = p.poster || {}, s = SCN[po.scene] || SCN.bw, m = MAT[po.material] || MAT.chrome;
+  const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, s[0]); g.addColorStop(1, s[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  const lx = w * (.3 + .4 * Math.sin(t * .35)), rg = ctx.createRadialGradient(lx, h * .25, 0, lx, h * .25, h * .9);
+  rg.addColorStop(0, `rgba(${s[2]},.35)`); rg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = rg; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 14; i++) { const px = (i * 97 + t * 14 * (1 + i % 3)) % (w + 60) - 30, py = h * (.55 + .35 * Math.sin(i * 1.7 + t * .2)); ctx.fillStyle = `rgba(255,255,255,${.04 + (i % 4) * .015})`; ctx.beginPath(); ctx.arc(px, py, 20 + (i % 5) * 9, 0, 7); ctx.fill(); }
+  const cx = w * .5 + Math.sin(t * 1.3) * w * .03;
+  ctx.fillStyle = 'rgba(0,0,0,.78)'; ctx.beginPath(); ctx.ellipse(cx, h * 1.05, w * .17, h * .42, 0, Math.PI, 0); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + Math.sin(t * 1.3 + .4) * 4, h * .5, h * .11, 0, 7); ctx.fill();
+  if (vfx && t > .8) {
+    const k = ease(clamp((t - .8) / .9, 0, 1)), fs = Math.min(h * .27, w * .9 / Math.max(3, p.title.length * .5)) * (.75 + .25 * k);
+    ctx.save(); ctx.globalAlpha = k; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `${fs}px Anton, Impact, sans-serif`;
+    const ty = h * .42 - (1 - k) * 30, T = p.title.toUpperCase();
+    for (let i = 10; i >= 1; i--) { ctx.fillStyle = `rgba(0,0,0,${.12 + i * .03})`; ctx.fillText(T, w / 2 + i * .7, ty + i); }
+    const mg = ctx.createLinearGradient(0, ty - fs / 2, 0, ty + fs / 2); mg.addColorStop(0, m[0]); mg.addColorStop(.5, m[1]); mg.addColorStop(.55, m[2]); mg.addColorStop(1, m[0]);
+    ctx.fillStyle = mg; ctx.fillText(T, w / 2, ty);
+    const gx = ((t * .35) % 1.6 - .3) * w, sg = ctx.createLinearGradient(gx - 60, 0, gx + 60, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,255,255,.55)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = sg; ctx.fillText(T, w / 2, ty); ctx.restore();
+  }
+  const vg = ctx.createRadialGradient(w / 2, h / 2, h * .3, w / 2, h / 2, h); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+}
+const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const tcode = t => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}:${String(Math.floor((t % 1) * 24)).padStart(2, '0')}`;
+
+function player(host, p) {
+  const real = !!p.video, hasBefore = !!p.before || !real;
+  host.innerHTML = `<div class="pl idle" tabindex="0" role="region" aria-label="${esc(p.title)} video player">
+    ${real ? `<video class="af" src="${esc(dropbox(p.video))}" playsinline preload="metadata"${p.thumb ? ` poster="${esc(p.thumb)}"` : ''}></video>${p.before ? `<video class="bf" src="${esc(dropbox(p.before))}" playsinline muted preload="metadata"></video>` : ''}` : '<canvas aria-hidden="true"></canvas>'}
+    <div class="vf"><i></i><i></i><i></i><i></i></div><span class="tc"></span>
+    ${real ? '' : `<span class="note">${tag('Stand-in clip until the Dropbox video is set')}</span>`}
+    <button type="button" class="big" aria-label="Play">${ICON.play}</button>
+    <div class="ctl"><button type="button" class="pp" aria-label="Play">${ICON.play}</button>
+      <div class="trk" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0"><b></b></div>
+      <span class="time">0:00</span>
+      ${hasBefore ? '<button type="button" class="vfxt" aria-pressed="true" title="Show the shot without and with VFX">With VFX</button>' : ''}
+      <button type="button" class="snd" aria-label="Mute">${ICON.snd}</button><button type="button" class="fs" aria-label="Full screen">${ICON.fs}</button></div>
+    <div class="endscr"><button type="button" class="again">↺ Watch again</button><div class="prof"><div class="top2"><span class="bigav">${logo()}</span><div><b>${esc(IG.handle)}</b><small>${esc(IG.bio)}</small></div></div><p>Want this in your video?</p><div class="row"><a href="${esc(IG.dm)}" target="_blank" rel="noopener" data-msg="Hi! I saw ${esc(p.title)} on your site and I want VFX for my music video.">Send a DM</a><a href="${esc(IG.profile)}" target="_blank" rel="noopener">Follow</a></div></div></div>
+  </div>`;
+  const pl = $('.pl', host), trk = $('.trk', pl), bar = $('b', trk), time = $('.time', pl), tc = $('.tc', pl), pp = $('.pp', pl), vt = $('.vfxt', pl), end = $('.endscr', pl);
+  const v = $('video.af', pl), bv = $('video.bf', pl), cv = $('canvas', pl), ctx = cv && cv.getContext('2d');
+  let ft = 0, fplaying = false, vfx = true, idle = 0, ended = false, alive = true;
+  const FD = 12;
+  const dur = () => real ? (v.duration || 0) : FD;
+  const cur = () => real ? v.currentTime : ft;
+  const seek = t => { t = clamp(t, 0, dur() || 0); if (real) { v.currentTime = t; if (bv) bv.currentTime = t; } else ft = t; hideEnd(); };
+  const isPlaying = () => real ? !v.paused : fplaying;
+  const hideEnd = () => { if (!ended) return; ended = false; end.classList.remove('show', 'on'); };
+  const showEnd = () => { ended = true; end.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => end.classList.add('show'))); paint(false); };
+  const paint = on => { pl.classList.toggle('playing', on); pp.innerHTML = on ? ICON.pause : ICON.play; pp.setAttribute('aria-label', on ? 'Pause' : 'Play'); };
+  const play = () => { if (ended) { seek(0); hideEnd(); } if (real) { const r = v.play(); if (r && r.catch) r.catch(() => {}); if (bv) bv.play().catch(() => {}); } else fplaying = true; paint(true); };
+  const pause = () => { if (real) { v.pause(); if (bv) bv.pause(); } else fplaying = false; paint(false); };
+  const toggle = () => isPlaying() ? pause() : play();
+  if (real) { v.addEventListener('ended', () => { if (bv) bv.pause(); showEnd(); }); v.addEventListener('pause', () => paint(false)); v.addEventListener('play', () => paint(true)); }
+  $('.big', pl).onclick = play; pp.onclick = toggle;
+  (v || cv).addEventListener('click', toggle);
+  $('.again', end).onclick = () => { seek(0); play(); };
+  if (vt) vt.onclick = () => { vfx = !vfx; vt.textContent = vfx ? 'With VFX' : 'No VFX'; vt.classList.toggle('off', !vfx); vt.setAttribute('aria-pressed', vfx); pl.classList.toggle('raw', !vfx); if (bv) bv.currentTime = v.currentTime; };
+  const snd = $('.snd', pl); snd.onclick = () => { const m = real ? (v.muted = !v.muted) : (snd._m = !snd._m); snd.innerHTML = m ? ICON.mute : ICON.snd; snd.setAttribute('aria-label', m ? 'Unmute' : 'Mute'); };
+  $('.fs', pl).onclick = () => {
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    const f = pl.requestFullscreen || pl.webkitRequestFullscreen;
+    if (f) { try { const r = f.call(pl); if (r && r.catch) r.catch(() => {}); } catch (e) { } }
+    else if (v && v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+  };
+  const seekEv = e => { const r = trk.getBoundingClientRect(); seek(clamp((e.clientX - r.left) / r.width, 0, 1) * dur()); };
+  let sk = false;
+  trk.addEventListener('pointerdown', e => { sk = true; if (trk.setPointerCapture) trk.setPointerCapture(e.pointerId); seekEv(e); });
+  trk.addEventListener('pointermove', e => { if (sk) seekEv(e); });
+  trk.addEventListener('pointerup', () => sk = false);
+  trk.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); seek(cur() + 5); } if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); seek(cur() - 5); } });
+  pl.addEventListener('pointermove', () => { idle = 0; pl.classList.remove('idle'); });
+  pl.addEventListener('keydown', e => {
+    if (e.target.closest('a,button') && (e.key === ' ' || e.key === 'Enter')) return;
+    if (e.key === ' ' || e.key === 'k') { e.preventDefault(); toggle(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); seek(cur() + 5); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); seek(cur() - 5); }
+    else if (e.key === 'f') $('.fs', pl).click();
+    else if (e.key === 'm') snd.click();
+  });
+  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  if (cv) onResize(pl, () => { cv.width = (pl.clientWidth || 640) * dpr; cv.height = (pl.clientHeight || 360) * dpr; if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0); });
+  let last = performance.now();
+  const f = now => {
+    if (!alive) return;
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!real && fplaying) { ft += dt; if (ft >= FD) { ft = FD; fplaying = false; showEnd(); } }
+    if (isPlaying()) { idle += dt; if (idle > 2.2) pl.classList.add('idle'); }
+    if (bv && real && Math.abs(bv.currentTime - v.currentTime) > .15) bv.currentTime = v.currentTime;
+    if (ctx) drawClip(ctx, pl.clientWidth || 640, pl.clientHeight || 360, ft, p, vfx);
+    const d = dur(), t = cur();
+    bar.style.width = (d ? t / d * 100 : 0) + '%';
+    trk.setAttribute('aria-valuemax', Math.round(d)); trk.setAttribute('aria-valuenow', Math.round(t)); trk.setAttribute('aria-valuetext', `${fmt(t)} of ${fmt(d)}`);
+    time.textContent = `${fmt(t)} / ${fmt(d)}`; tc.textContent = (vfx ? 'FINAL COMP' : 'PLATE') + ' · ' + tcode(t);
+    requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+  return { destroy() { alive = false; if (v) { v.pause(); v.removeAttribute('src'); v.load(); } if (bv) { bv.pause(); bv.removeAttribute('src'); } }, focus() { pl.focus({ preventScroll: true }); } };
+}
+
+/* ---------- project page ---------- */
+let current = null, opener = null, curPlayer = null;
+function openProject(id, from) {
+  const p = byId(id); if (!p) return;
+  const dlg = $('#proj'), box = $('.box', dlg);
+  if (curPlayer) curPlayer.destroy();
+  if (!current) opener = from || document.activeElement;
+  current = p;
+  const i = PROJECTS.indexOf(p), prev = PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length], next = PROJECTS[(i + 1) % PROJECTS.length];
+  const s = p.story || {}, ba = S.beforeAfter.find(b => b.project === p.id);
+  const row = (k, v) => `<dt>${k}</dt><dd>${v ? esc(v) : tag('Write-up coming')}</dd>`;
+  box.innerHTML = `
+    <div class="ptitle"><div><p class="kicker">${i === 0 ? 'Newest project' : 'Project'}</p><h2 class="H2" id="proj-title">${esc(p.title)}</h2></div>
+      <div class="meta">${p.artist ? esc(p.artist) : tag('Artist')} · ${esc(p.services)} · ${p.year ? esc(p.year) : tag('Year')}</div></div>
+    <div class="player"></div>
+    <div class="info"><div class="story"><dl>${row('The brief', s.brief)}${row('What I did', s.did)}${row('The result', s.result)}</dl></div>
+      <div class="side"><a class="cta red" href="${esc(IG.dm)}" target="_blank" rel="noopener" data-msg="Hi! I saw ${esc(p.title)} on your site and I want VFX for my music video."><span>DM “VFX” on Instagram</span><i>↗</i></a>
+      ${p.post ? `<a class="ghost" href="${esc(p.post)}" target="_blank" rel="noopener">See the post <i>↗</i></a>` : `<a class="ghost" href="${esc(IG.profile)}" target="_blank" rel="noopener">See it on Instagram <i>↗</i></a> ${tag('Post link coming')}`}</div></div>
+    ${ba ? `<div class="baone"><p class="kicker">No VFX → With VFX</p>${baHTML(p, ba)}</div>` : ''}
+    <div class="nextp"><button type="button" data-id="${esc(prev.id)}">← ${esc(prev.title)}</button><button type="button" data-id="${esc(next.id)}">${esc(next.title)} →</button></div>`;
+  curPlayer = player($('.player', box), p);
+  const b2 = $('.ba', box); if (b2) wireBA(b2);
+  $$('.nextp button', box).forEach(b => b.onclick = () => { openProject(b.dataset.id); dlg.scrollTop = 0; });
+  dlg.hidden = false; void dlg.offsetWidth; dlg.classList.add('open');
+  document.documentElement.classList.add('lock');
+  dlg.scrollTop = 0;
+  if (location.hash !== '#' + p.id) history.replaceState(null, '', '#' + p.id);
+  setTimeout(() => $('.x', dlg).focus({ preventScroll: true }), 50);
+}
+function closeProject() {
+  const dlg = $('#proj'); if (!current) return;
+  dlg.classList.remove('open'); document.documentElement.classList.remove('lock');
+  if (curPlayer) { curPlayer.destroy(); curPlayer = null; }
+  current = null;
+  history.replaceState(null, '', location.pathname + location.search);
+  setTimeout(() => { dlg.hidden = true; }, RM ? 0 : 350);
+  if (opener && opener.focus) opener.focus({ preventScroll: true });
+}
+function projectDialog() {
+  const dlg = $('#proj');
+  $('.x', dlg).onclick = closeProject;
+  dlg.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (document.fullscreenElement) return; closeProject(); }
+    if (e.key === 'Tab') { // keep focus inside
+      const f = $$('a[href],button:not([disabled]),input,[tabindex="0"]', dlg).filter(x => x.offsetParent !== null);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  const fromHash = () => { const id = decodeURIComponent(location.hash.slice(1)); if (byId(id)) openProject(id); };
+  addEventListener('hashchange', fromHash); fromHash();
+}
+
+/* ---------- masked heading + footer ---------- */
+function footer() {
+  const f = $('#contact'); snow(f, innerWidth < 600 ? 40 : 70);
+  $$('a[data-ig="dm"]').forEach(a => a.href = IG.dm);
+  $$('a[data-ig="profile"]').forEach(a => a.href = IG.profile);
+  $('#year').textContent = new Date().getFullYear();
+}
+
+/* ---------- start ---------- */
+const run = (name, fn) => { try { fn(); } catch (e) { console.error('[' + name + ']', e); } };
+run('grid', grid); run('nav', nav); run('intro', intro); run('statement', statement); run('ribbon', ribbon);
+run('instagram', instagram); run('beforeAfter', beforeAfter); run('pricing', pricing); run('about', about);
+run('footer', footer); run('project', projectDialog);
+})();
