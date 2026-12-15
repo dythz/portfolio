@@ -39,281 +39,191 @@ window.PROJETOS = `
 === memorized
 title: Memorized
 artist: BabyRu78 x Topoppgen
-year:
-type: 3D title
+year: 2026
+type: VFX · COMPOSITING
 video: https://www.dropbox.com/scl/fi/h96ot4e2nmhc61ltdfydi/BabyRu78-X-Topoppgen-Memorized-Render-_V1.mp4?rlkey=nl8aigo5ooq5rbugib7vhk5kg&dl=0
-no vfx:
+no vfx: 
 cover: assets/ig/memorized.jpg
 post: https://www.instagram.com/p/DgyCKC9FV15/
 
-[The brief]
+[About the project]
+Memorized: a one-day project with director 1jbvisual. The theme was women hypnotized by the artists, so we added flowers, fire compositing and flash effects.
 
+[No VFX / With VFX]
+no vfx: assets/projects/memorized/ba1-before.jpg
+with vfx: assets/projects/memorized/ba1-after.jpg
+caption: Built the fire environment. I started with AI, which caused a lot of issues, then refined it and matched the color and grain to the music video.
 
-[What I did]
+[No VFX / With VFX]
+no vfx: assets/projects/memorized/ba2-before.jpg
+with vfx: assets/projects/memorized/ba2-after.jpg
+caption: I tracked the eye and recreated the reflection. I built the hypnotized-eye effect with shapes, Polar Coordinates and Swirl.
 
+[No VFX / With VFX]
+no vfx: assets/projects/memorized/ba3-before.jpg
+with vfx: assets/projects/memorized/ba3-after.jpg
+caption: Here I worked on the lighting for the TV. I created it with Nano Banana Pro and then tracked it into the scene.
 
-[The result]
-
+[Image]
+file: assets/projects/memorized/img1.jpg
+size: medium
+caption: Fire effect
 
 
 === doa
 title: DOA
-artist:
-year:
+artist: 
+year: 
 type: 3D title
-video:
-no vfx:
+video: 
+no vfx: 
 cover: assets/ig/doa.jpg
 post: https://www.instagram.com/p/DginDeulR6l/
 
-[The brief]
-
-
-[What I did]
-
-
-[The result]
+[About the project]
 
 
 
 === no-hook
 title: No Hook
 artist: Lil Timm
-year:
-type: 3D title · compositing
+year: 2026
+type: VFX · COMPOSITING
 video: https://www.dropbox.com/scl/fi/3fga7y04ljxczcdfw142q/Lil-Timm-No-Hook_Half_prob4.mp4?rlkey=b4lajktkkyk9z7fftardua49t&dl=0
-no vfx:
+no vfx: 
 cover: assets/ig/no-hook.jpg
 post: https://www.instagram.com/p/Df-iUO6Gieh/
 
-[The brief]
+[About the project]
+A music video I edited with Bearish and delivered the same day. It became one of the most popular posts on my account. I went all out on this scene, adding fire environments, flashes and punch-holes.
 
+[No VFX / With VFX]
+no vfx: assets/projects/no-hook/ba1-before.jpg
+with vfx: assets/projects/no-hook/ba1-after.jpg
+caption: I created the fire scenes with Kling 4.0.
 
-[What I did]
-
-
-[The result]
-
-
-
-=== dennis-rodman
-title: Dennis Rodman
-artist:
-year:
-type: 3D title
-video:
-no vfx:
-cover: assets/ig/dennis-rodman.jpg
-post: https://www.instagram.com/p/DfF7DJlCZsG/
-
-[The brief]
-
-
-[What I did]
-
-
-[The result]
-
-
-
-=== ronda-rousey
-title: Ronda Rousey
-artist:
-year:
-type: 3D title
-video:
-no vfx:
-cover: assets/ig/ronda-rousey.jpg
-post: https://www.instagram.com/p/De2e3UHCaEY/
-
-[The brief]
-
-
-[What I did]
-
-
-[The result]
-
+[Image]
+file: assets/projects/no-hook/img1.gif
+size: full
+caption: A GIF showing the final result.
 
 
 === highhoe
 title: HighHoe
-artist:
-year:
-type: 3D title · glitch
+artist: nomoreleann
+year: 2026
+type: VFX ·  3D
 video: https://www.dropbox.com/scl/fi/4b747fzozccl4a8vuou36/NML_final_v2.mp4?rlkey=0i9pav6hyjfk090y6o3g2pkvk&dl=0
-no vfx:
+no vfx: 
 cover: assets/ig/highhoe.jpg
 post: https://www.instagram.com/p/DekkMXTCVZx/
 
-[The brief]
+[About the project]
+A music video for nomoreleann, done in 3 days. She shared some references and I found new ones. The glitch style is outside my usual work, but I went all in with 3D guns, datamosh, glitches and more.
 
+[No VFX / With VFX]
+no vfx: assets/projects/highhoe/ba1-before.jpg
+with vfx: assets/projects/highhoe/ba1-after.jpg
+caption: I added a 3D gun using Blender.
 
-[What I did]
-
-
-[The result]
-
+[Image]
+file: assets/projects/highhoe/img1.jpg
+size: full
+caption: I tracked the scene and added a lightning bolt in the sky.
 
 
 === ducking-investigation
 title: Ducking Investigation
-artist:
-year:
-type: 3D title
+artist: Baccendz Bo x Darichest
+year: 2026
+type: VFX · COMPOSITING
 video: https://www.dropbox.com/scl/fi/bxqehcmix1y795arvdgwq/Ducking-Ivestigation_Edited.mp4?rlkey=fjifqel68ok7o55dat67nsg6w&dl=0
-no vfx:
+no vfx: 
 cover: assets/ig/ducking-investigation.jpg
 post: https://www.instagram.com/p/DeP27SAiWk8/
 
-[The brief]
+[About the project]
+Ducking Investigation: a 3-day project with director frogeyevisuals and two artists I've been working with for 3 years. This project redefined my editing style and gave me the chance to pull from a lot of references. I used Blender, Higgsfield, After Effects and SynthEyes.
 
-
-[What I did]
-
-
-[The result]
-
-
-
-=== dvd-evom
-title: DVD EVOM
-artist:
-year:
-type: 3D · concept teaser with @sammnovaes
-video:
-no vfx:
-cover: assets/ig/dvd-evom.jpg
-post: https://www.instagram.com/reel/Dd_wcEjBSSC/
-
-[The brief]
-
-
-[What I did]
-
-
-[The result]
-
-
-
-=== vfx-study-2
-title: VFX Study Part 2
-artist:
-year:
-type: Compositing study · Infinite VFX course
-video:
-no vfx:
-cover: assets/ig/vfx-study-2.jpg
-post: https://www.instagram.com/p/Dde-WQpiU1j/
-
-[The brief]
-
-
-[What I did]
-
-
-[The result]
-
-
-
-=== vfx-study-1
-title: VFX Study Part 1
-artist:
-year:
-type: Compositing study · Infinite VFX course
-video:
-no vfx:
-cover: assets/ig/vfx-study-1.jpg
-post: https://www.instagram.com/p/DdM5rzhiWPc/
-
-[The brief]
-
-
-[What I did]
-
-
-[The result]
-
+[Image]
+file: assets/projects/ducking-investigation/img1.jpg
+size: full
+caption: 
 
 
 === top-dog
 title: Top Dog
 artist: IamUnTay
-year:
-type: 3D title
+year: 2026
+type: VFX · COMPOSITING · IA
 video: https://www.dropbox.com/scl/fi/xwlcwa7lu4oq8umhf9jea/IamUnTay-Top-Dog_edited_2.mp4?rlkey=t19nanfaex8ruxyxj1xhoaw68&dl=0
-no vfx:
+no vfx: 
 cover: assets/ig/top-dog.jpg
 post: https://www.instagram.com/p/DcmSjSICQ_e/
 
-[The brief]
+[About the project]
+Top Dog: a 2-day project with director frogeyevisuals. I went for a style built on freeze frames and mask effects, using SynthEyes, Blender and After Effects. It turned out to be one of my most successful posts.
 
-
-[What I did]
-
-
-[The result]
-
+[Image]
+file: assets/projects/top-dog/img1.jpg
+size: full
+caption: I created an effect with Tracery and added a Tesla to the project.
 
 
 === why-sneeze
 title: Why Sneeze
 artist: Baccendz Bo
-year:
-type: 3D title
+year: 2026
+type: VFX · COMPOSITING · 3D
 video: https://www.dropbox.com/scl/fi/3ykhxppbgxqy1zhu2un9u/Baccendz-Bo-Why-Sneeze_Edited.mp4?rlkey=1df5x6otmchxid1f58oayex2j&dl=0
-no vfx:
+no vfx: 
 cover: assets/ig/why-sneeze.jpg
 post: https://www.instagram.com/p/Db_mPjNiWuU/
 
-[The brief]
+[About the project]
+Why Sneeze: a project with director frogeyevisuals for Baccendz Bo. The director gave me the video ungraded, which gave me more freedom to work through more takes in less time. It took 4 days to wrap, and I experimented with new effects and lens distortions.
 
+[No VFX / With VFX]
+no vfx: assets/projects/why-sneeze/ba1-before.jpg
+with vfx: assets/projects/why-sneeze/ba1-after.jpg
+caption: I added smoke to this scene, along with extra fog.
 
-[What I did]
+[No VFX / With VFX]
+no vfx: assets/projects/why-sneeze/ba2-before.jpg
+with vfx: assets/projects/why-sneeze/ba2-after.jpg
+caption: I added the 3D guns using Blender and SynthEyes, and did the compositing in After Effects.
 
-
-[The result]
-
+[Image]
+file: assets/ig/why-sneeze-3.gif
+size: full
+caption: For the fire scene I used Kling 4.0, but the result looked off. So I composited the AI shot with the real footage, then added lens dirt and a grade to tie it together.
 
 
 === barricaded
 title: Barricaded
-artist:
-year:
-type: 3D title
+artist: lilkev
+year: 2026
+type: IA · MOTION · COMPOSITING
 video: https://www.dropbox.com/scl/fi/ucmfv6rz2fpxylh12rtzp/BARRICADED_EDITED.mp4?rlkey=7fm0bo6vq206xj4rv1twf117a&dl=0
-no vfx:
+no vfx: 
 cover: assets/ig/barricaded.jpg
-post:
+post: 
 
-[The brief]
-
-
-[What I did]
-
-
-[The result]
-
+[About the project]
+Edited in 4 days for director isonxtdoor, who gave me creative freedom and a few references. Finding my own references was tough, but I went heavy on masking and delivered on time.
 
 
 === bodies
 title: Bodies
 artist: Choppfrm15th
-year:
-type: 3D title
+year: 2026
+type: IA · VFX · COMPOSITING
 video: https://www.dropbox.com/scl/fi/0atynq1hav6jblzg9r47n/Bodies-choppfrm15th.mp4?rlkey=e0dwoapndiq59cxl8673vps22&dl=0
-no vfx:
+no vfx: 
 cover: assets/ig/bodies.jpg
-post:
+post: 
 
-[The brief]
-
-
-[What I did]
-
-
-[The result]
-
-
+[About the project]
+A music video I made with onlyupproductions in 2 days. It's a drill edit and became one of my most popular posts. I went for an international drill style, drawing on the work of friends of mine in the scene.
 
 `;
