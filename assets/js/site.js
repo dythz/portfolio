@@ -685,7 +685,25 @@ function dropboxFrame(link, title, ratio, back) {
   }, fail);
   return close;
 }
+/* with a Dropbox app key, the project video plays in Dropbox's own player: it streams at Auto quality
+   and offers 2160p down to 480p. Without a key, or if Dropbox's script fails, the site's own player is used. */
 function player(host, p) {
+  const SRC = srcs(p.video), link = SRC[Object.keys(SRC).sort((a, b) => qh(b) - qh(a))[0]];
+  if (!DBX_KEY() || !link || !/dropbox\.com/i.test(link)) return sitePlayer(host, p);
+  host.innerHTML = '<div class="dbxmain" role="region" aria-label="' + esc(p.title) + ' video player"><p class="dbxmsg">Loading the video…</p></div>';
+  const box = $('.dbxmain', host);
+  let emb = null, alive = true, fb = null;
+  const fallback = () => { if (!alive || fb) return; fb = sitePlayer(host, p); };
+  dbxScript().then(() => {
+    if (!alive) return;
+    try { box.innerHTML = ''; emb = Dropbox.embed({ link, file: { zoom: 'best' } }, box); } catch (e) { fallback(); }
+  }, fallback);
+  return {
+    destroy() { alive = false; try { if (emb && window.Dropbox && Dropbox.unmount) Dropbox.unmount(emb); } catch (e) { } if (fb) fb.destroy(); },
+    focus() { if (fb && fb.focus) fb.focus(); else box.focus && box.focus({ preventScroll: true }); }
+  };
+}
+function sitePlayer(host, p) {
   const SRC = srcs(p.video), QS = Object.keys(SRC).sort((a, b) => qh(b) - qh(a));
   const small = matchMedia('(max-width:900px)').matches || !!(navigator.connection && navigator.connection.saveData);
   let q = !QS.length ? '' : small ? (QS.filter(k => qh(k) >= 720).pop() || QS[QS.length - 1]) : QS[0];

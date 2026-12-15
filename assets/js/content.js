@@ -22,7 +22,7 @@ window.SITE = {
 
   // Dropbox's own player (all its qualities) opens over the project when this has your app key.
   // Empty: only the site's own player. Make the key at dropbox.com/developers (Chooser / Embedder domains).
-  dropbox: { appKey: '' },
+  dropbox: { appKey: 'g97hvjehz64sg5v' },
 
   instagram: {
     handle: 'dythzfx_',

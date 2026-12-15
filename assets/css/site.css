@@ -1048,3 +1048,8 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .pl .vol::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006}
 .pl .vol::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:#fff}
 @media(hover:none){.pl .vol{width:64px;opacity:1;margin:0 4px}}
+
+/* ---------- Dropbox's player as the project player ---------- */
+.dbxmain{position:relative;width:100%;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#0c0c0c;box-shadow:0 20px 50px #14201a33}
+.dbxmain iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0}
+.dbxmain .dbxmsg{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#f2e8cfb3;font:600 14px var(--ui)}
