@@ -50,7 +50,7 @@ const PROJECTS = (fromFile.length ? fromFile : S.projects).filter(p => p && p.ti
 S.projects = PROJECTS;
 /* a write-up: paragraphs split by a blank line */
 const paras = v => String(v || '').trim().split(/\n\s*\n/).filter(Boolean).map(x => `<p>${esc(x.trim()).replace(/\n/g, '<br>')}</p>`).join('');
-const storyDL = s => { s = s || {}; const r = [['The brief', s.brief], ['What I did', s.did], ['The result', s.result]].filter(x => x[1]); return r.length ? `<dl>${r.map(([k, v]) => `<dt>${k}</dt><dd>${paras(v)}</dd>`).join('')}</dl>` : ''; };
+const storyDL = s => { s = s || {}; const t = [s.text, s.brief, s.did, s.result].filter(Boolean).join('\n\n'); return t ? `<div class="story1">${paras(t)}</div>` : ''; };
 const byId = id => PROJECTS.find(p => p.id === id);
 
 /* ---------- helpers ---------- */
@@ -377,9 +377,13 @@ function filterGrid(q) {
 }
 
 /* ---------- before / after ---------- */
+const isVid = u => /dropbox\.com|\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(u || '');
+const media = (u, alt) => isVid(u)
+  ? `<video src="${esc(dropbox(u))}" muted loop playsinline autoplay preload="metadata" aria-label="${esc(alt)}" style="width:100%;height:100%;object-fit:cover"></video>`
+  : `<img src="${esc(u)}" alt="${esc(alt)}" loading="lazy" style="width:100%;height:100%;object-fit:cover">`;
 function baHTML(p, cfg = {}) {
-  const L = cfg.beforeImg ? `<img src="${esc(cfg.beforeImg)}" alt="${esc(p.title)} without VFX" style="width:100%;height:100%;object-fit:cover">` : poster(p, true);
-  const A = cfg.afterImg ? `<img src="${esc(cfg.afterImg)}" alt="${esc(p.title)} with VFX" style="width:100%;height:100%;object-fit:cover">` : poster(p);
+  const L = cfg.beforeImg ? media(cfg.beforeImg, `${p.title} without VFX`) : poster(p, true);
+  const A = cfg.afterImg ? media(cfg.afterImg, `${p.title} with VFX`) : poster(p);
   return `<div class="ba show-a"><div class="L">${L}</div><div class="A">${A}</div><div class="labels" role="group" aria-label="Compare ${esc(p.title)}"><button type="button" class="pill no" aria-pressed="false">No VFX</button><button type="button" class="pill yes" aria-pressed="true">With VFX</button></div></div>`;
 }
 function wireBA(ba) {
@@ -597,11 +601,26 @@ function player(host, p) {
 }
 
 /* ---------- project page ---------- */
-let current = null, opener = null, curPlayer = null;
+let current = null, opener = null, curPlayer = null, extraPlayers = [];
+const dropExtras = () => { extraPlayers.forEach(x => x.destroy()); extraPlayers = []; };
+/* the extra things a project can hold (meus-projetos.js / the editor): comparisons, images, videos, texts */
+function blocksHTML(p, ba) {
+  let B = (p.blocks || []).slice();
+  if (ba && !B.some(b => b.type === 'compare')) B.unshift({ type: 'compare', before: ba.beforeImg, after: ba.afterImg });
+  return B.map((b, i) => {
+    const cap = b.caption ? `<p class="xcap">${esc(b.caption)}</p>` : '';
+    if (b.type === 'compare') return `<div class="xb baone"><p class="kicker">No VFX → With VFX</p>${baHTML(p, { beforeImg: b.before, afterImg: b.after })}${cap}</div>`;
+    if (b.type === 'image') return `<figure class="xb ximg"><img src="${esc(b.src)}" alt="${esc(b.caption || p.title)}" loading="lazy">${b.caption ? `<figcaption class="xcap">${esc(b.caption)}</figcaption>` : ''}</figure>`;
+    if (b.type === 'video') return `<div class="xb xvid"><div class="player" data-xv="${i}"></div>${cap}</div>`;
+    if (b.type === 'text') return `<div class="xb xtxt story">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}<div class="xbody">${paras(b.body)}</div></div>`;
+    return '';
+  }).join('');
+}
 function openProject(id, from) {
   const p = byId(id); if (!p) return;
   const dlg = $('#proj'), box = $('.box', dlg);
   if (curPlayer) curPlayer.destroy();
+  dropExtras();
   if (!current) opener = from || document.activeElement;
   current = p;
   const i = PROJECTS.indexOf(p), prev = PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length], next = PROJECTS[(i + 1) % PROJECTS.length];
@@ -613,10 +632,11 @@ function openProject(id, from) {
     <div class="info${storyDL(s) ? '' : ' nostory'}"><div class="story">${storyDL(s)}</div>
       <div class="side"><a class="cta red" href="${esc(IG.dm)}" target="_blank" rel="noopener" data-msg="Hi! I saw ${esc(p.title)} on your site and I want VFX for my music video."><span>DM “VFX” on Instagram</span><i>↗</i></a>
       ${p.post ? `<a class="ghost" href="${esc(p.post)}" target="_blank" rel="noopener">See the post <i>↗</i></a>` : `<a class="ghost" href="${esc(IG.profile)}" target="_blank" rel="noopener">See it on Instagram <i>↗</i></a>`}</div></div>
-    ${ba ? `<div class="baone"><p class="kicker">No VFX → With VFX</p>${baHTML(p, ba)}</div>` : ''}
+    <div class="xblocks">${blocksHTML(p, ba)}</div>
     <div class="nextp"><button type="button" data-id="${esc(prev.id)}">← ${esc(prev.title)}</button><button type="button" data-id="${esc(next.id)}">${esc(next.title)} →</button></div>`;
   curPlayer = player($('.player', box), p);
-  const b2 = $('.ba', box); if (b2) wireBA(b2);
+  $$('.ba', box).forEach(wireBA);
+  $$('[data-xv]', box).forEach(h => { const b = (p.blocks || [])[+h.dataset.xv]; if (b) extraPlayers.push(player(h, { id: p.id + '-x' + h.dataset.xv, title: b.caption || p.title, video: b.src })); });
   $$('.nextp button', box).forEach(b => b.onclick = () => { openProject(b.dataset.id); dlg.scrollTop = 0; });
   dlg.hidden = false; void dlg.offsetWidth; dlg.classList.add('open');
   document.documentElement.classList.add('lock');
@@ -628,6 +648,7 @@ function closeProject() {
   const dlg = $('#proj'); if (!current) return;
   dlg.classList.remove('open'); document.documentElement.classList.remove('lock');
   if (curPlayer) { curPlayer.destroy(); curPlayer = null; }
+  dropExtras();
   current = null;
   history.replaceState(null, '', location.pathname + location.search);
   setTimeout(() => { dlg.hidden = true; }, RM ? 0 : 350);

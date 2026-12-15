@@ -4,15 +4,33 @@ window.parseProjetos = (txt, SP) => {
   const KEY = { title: 'title', 'título': 'title', titulo: 'title', artist: 'artist', artista: 'artist', year: 'year', ano: 'year',
     type: 'services', tipo: 'services', services: 'services', video: 'video', 'vídeo': 'video', 'no vfx': 'before', 'sem vfx': 'before', before: 'before',
     cover: 'thumb', capa: 'thumb', thumb: 'thumb', post: 'post', show: 'show', mostrar: 'show' };
-  const SEC = { 'the brief': 'brief', brief: 'brief', briefing: 'brief', 'what i did': 'did', 'o que eu fiz': 'did', 'the result': 'result', result: 'result', resultado: 'result' };
+  const SEC = { 'about the project': 'text', 'sobre o projeto': 'text', 'texto do projeto': 'text', story: 'text', 'the brief': 'brief', brief: 'brief', briefing: 'brief', 'what i did': 'did', 'o que eu fiz': 'did', 'the result': 'result', result: 'result', resultado: 'result' };
+  const BLK = { 'no vfx / with vfx': 'compare', 'no vfx/with vfx': 'compare', compare: 'compare', 'comparação': 'compare', comparacao: 'compare', 'antes e depois': 'compare', 'before / after': 'compare', 'before/after': 'compare',
+    image: 'image', imagem: 'image', foto: 'image', video: 'video', 'vídeo': 'video' };
+  const BK = { 'no vfx': 'before', 'sem vfx': 'before', before: 'before', antes: 'before', 'with vfx': 'after', 'com vfx': 'after', after: 'after', depois: 'after',
+    file: 'src', arquivo: 'src', src: 'src', image: 'src', imagem: 'src', link: 'src', video: 'src', 'vídeo': 'src', caption: 'caption', legenda: 'caption' };
   const slug = t => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const out = [];
   String(txt).replace(/\r/g, '').split(/^===/m).slice(1).forEach(blk => {
     const lines = blk.split('\n'), p = { id: slug(lines.shift()), story: {} };
-    let sec = '', vids = {};
+    let sec = '', vids = {}, xb = null; p.blocks = [];
     lines.forEach(l => {
       const h = /^\s*\[([^\]]+)\]\s*$/.exec(l);
-      if (h) { sec = SEC[h[1].trim().toLowerCase()] || ''; if (sec) p.story[sec] = ''; return; }
+      if (h) {
+        const name = h[1].trim(), low = name.toLowerCase(); xb = null; sec = '';
+        if (SEC[low]) { sec = SEC[low]; p.story[sec] = ''; return; }
+        const tx = /^(text|texto)\s*(?::\s*(.*))?$/i.exec(name);
+        if (tx) { xb = { type: 'text', title: (tx[2] || '').trim(), body: '' }; p.blocks.push(xb); return; }
+        const ty = BLK[low.replace(/\s+/g, ' ')];
+        if (ty) { xb = { type: ty }; p.blocks.push(xb); }
+        return;
+      }
+      if (xb) {
+        if (xb.type === 'text') { xb.body += l + '\n'; return; }
+        const m = /^\s*([^:]+?)\s*:\s*(.*)$/.exec(l); if (!m) return;
+        const k = BK[m[1].trim().toLowerCase()]; if (k) xb[k] = m[2].trim();
+        return;
+      }
       if (sec) { p.story[sec] += l + '\n'; return; }
       const m = /^\s*([^:]+?)\s*:\s*(.*)$/.exec(l); if (!m) return;
       const k = m[1].trim().toLowerCase(), v = m[2].trim();
@@ -21,6 +39,8 @@ window.parseProjetos = (txt, SP) => {
       if (KEY[k]) p[KEY[k]] = v;
     });
     Object.keys(p.story).forEach(k => p.story[k] = p.story[k].trim());
+    p.blocks.forEach(b => { if (b.type === 'text') b.body = b.body.trim(); });
+    p.blocks = p.blocks.filter(b => b.type === 'compare' || (b.type === 'text' ? b.title || b.body : b.src));
     if (Object.keys(vids).length) p.video = p.video ? Object.assign({ [(p.video && 'Original')]: p.video }, vids) : vids;
     if (!p.id) p.id = slug(p.title);
     if (!p.title || !p.id) return;

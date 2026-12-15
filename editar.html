@@ -74,6 +74,14 @@ details.sec>summary small{font:500 13px Inter;text-transform:none;color:var(--so
 .img img{width:96px;height:72px;object-fit:cover;border-radius:8px;background:#ddd}
 .img .b2{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px;cursor:pointer;font-size:13px;font-weight:600}
 .more{font-size:13px;color:var(--hunter);cursor:pointer;margin:-4px 0 10px;display:inline-block}
+.blks{border-top:1px dashed #14201a2e;margin:6px 0 14px;padding-top:12px}
+.blks .bh{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--hunter)}
+.bhint{display:block;font-style:normal;font-size:12px;color:var(--soft);margin:2px 0 10px}
+.blk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.blk .bt{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.blk .bt b{margin-right:auto;font-size:14px}
+.addrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.addrow .add{padding:8px 10px;font-size:13px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--pine);color:var(--cream);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.3s;z-index:50;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .stop{max-width:560px;margin:15vh auto;padding:24px;text-align:center}
@@ -112,7 +120,12 @@ PROJ.forEach(p => {
   if (p.video && typeof p.video === 'object') { p.versions = p.video; p.video = p.versions.Original || ''; delete p.versions.Original; }
   else p.versions = {};
   p.hidden = /^(no|n[aã]o|off|false)$/i.test(String(p.show || '').trim());
+  p.blocks = p.blocks || [];
+  const st = p.story || {};
+  p.story = { text: [st.text, st.brief, st.did, st.result].filter(Boolean).join('\n\n') };
 });
+(SITE.beforeAfter || []).forEach(c => { const p = PROJ.find(x => x.id === c.project); if (p && !p.blocks.some(b => b.type === 'compare')) p.blocks.unshift({ type: 'compare', before: c.beforeImg || '', after: c.afterImg || '', caption: '' }); });
+SITE.beforeAfter = [];
 const pending = {}; // path -> File (images to copy into the site folder on save)
 let dirty = false;
 const touch = () => { if (!dirty) { dirty = true; paintStatus(); } };
@@ -136,7 +149,7 @@ const set = (o, path, v) => { const ks = path.split('.'); const last = ks.pop();
 const fText = (label, k, v, hint = '', type = 'text') => `<label class="f"><span>${esc(label)}</span><input type="${type}" data-k="${esc(k)}" value="${esc(v)}">${hint ? `<em>${hint}</em>` : ''}</label>`;
 const fArea = (label, k, v, hint = '', rows = 4) => `<label class="f"><span>${esc(label)}</span><textarea data-k="${esc(k)}" rows="${rows}">${esc(v)}</textarea>${hint ? `<em>${hint}</em>` : ''}</label>`;
 const fChk = (label, k, v) => `<label class="chk"><input type="checkbox" data-k="${esc(k)}"${v ? ' checked' : ''}> ${esc(label)}</label>`;
-const fImg = (label, k, v, target) => `<div class="f"><span>${esc(label)}</span><div class="img"><img data-prev="${esc(k)}" src="${esc(v || '')}" alt="" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'"><div><button type="button" class="b2" data-pick="${esc(k)}" data-target="${esc(target)}">Escolher imagem</button><input type="text" data-k="${esc(k)}" value="${esc(v)}" placeholder="assets/..." style="margin-top:6px;width:100%;border:1px solid #14201a2e;border-radius:10px;padding:7px 10px;font-size:13px"></div></div></div>`;
+const fImg = (label, k, v, target, orVideo) => `<div class="f"><span>${esc(label)}</span><div class="img"><img data-prev="${esc(k)}" src="${esc(/^blob:|\.(jpe?g|png|webp|gif|avif)$/i.test(v || '') ? v : '')}" alt="" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'"><div><button type="button" class="b2" data-pick="${esc(k)}" data-target="${esc(target)}">Escolher imagem</button><input type="text" data-k="${esc(k)}" value="${esc(v)}" placeholder="${orVideo ? 'assets/... ou link do Dropbox' : 'assets/...'}" style="margin-top:6px;width:100%;border:1px solid #14201a2e;border-radius:10px;padding:7px 10px;font-size:13px"></div></div></div>`;
 
 /* ---------- sections ---------- */
 const S = SITE;
@@ -165,14 +178,29 @@ function projItem(p, i) {
       ${fText('Link do mesmo clipe sem VFX (opcional)', `P.${i}.before`, p.before, 'Liga o botão No VFX / With VFX no player.', 'url')}
       ${fImg('Capa', `P.${i}.thumb`, pending[p.thumb] ? pending[p.thumb]._url : p.thumb, `assets/ig/${p.id || slug(p.title) || 'projeto'}`)}
       ${fText('Post no Instagram', `P.${i}.post`, p.post, '', 'url')}
-      ${fArea('The brief', `P.${i}.story.brief`, p.story.brief, 'O pedido do artista. Linha em branco separa os parágrafos.', 5)}
-      ${fArea('What I did', `P.${i}.story.did`, p.story.did, '', 6)}
-      ${fArea('The result', `P.${i}.story.result`, p.story.result, '', 4)}
+      ${fArea('Texto do projeto', `P.${i}.story.text`, p.story.text, 'Escreva do seu jeito. Linha em branco separa os parágrafos.', 9)}
+      <div class="blks"><span class="bh">Mais coisas neste projeto</span>
+        <em class="bhint">Aparecem na página do projeto, embaixo do texto, nesta ordem.</em>
+        ${p.blocks.map((b, j) => blockItem(p, i, j)).join('')}
+        <div class="addrow"><button type="button" class="add" data-addb="compare">+ No VFX / With VFX</button><button type="button" class="add" data-addb="image">+ Imagem</button><button type="button" class="add" data-addb="video">+ Vídeo</button><button type="button" class="add" data-addb="text">+ Texto</button></div>
+      </div>
       ${fChk('Esconder este projeto do site', `P.${i}.hidden`, p.hidden)}
       <button type="button" class="del" data-del>Apagar projeto</button>
     </div></div>`;
 }
 
+const BNAME = { compare: 'No VFX / With VFX', image: 'Imagem', video: 'Vídeo', text: 'Texto' };
+function blockItem(p, i, j) {
+  const b = p.blocks[j], k = `P.${i}.blocks.${j}`, base = `assets/ig/${p.id || slug(p.title) || 'projeto'}-${j + 1}`;
+  const pv = v => pending[v] ? pending[v]._url : v;
+  let f = '';
+  if (b.type === 'compare') f = `<div class="row2">${fImg('Sem VFX', k + '.before', pv(b.before), base + '-sem-vfx', true)}${fImg('Com VFX', k + '.after', pv(b.after), base + '-com-vfx', true)}</div>
+    <em class="bhint">Pode ser imagem ou link de vídeo do Dropbox. Vazio mostra um quadro provisório.</em>${fText('Legenda (opcional)', k + '.caption', b.caption)}`;
+  if (b.type === 'image') f = fImg('Imagem', k + '.src', pv(b.src), base) + fText('Legenda (opcional)', k + '.caption', b.caption);
+  if (b.type === 'video') f = fText('Link do vídeo (Dropbox)', k + '.src', b.src, '', 'url') + fText('Legenda (opcional)', k + '.caption', b.caption);
+  if (b.type === 'text') f = fText('Título', k + '.title', b.title) + fArea('Texto', k + '.body', b.body, 'Linha em branco separa os parágrafos.', 5);
+  return `<div class="blk" data-j="${j}"><div class="bt"><b>${BNAME[b.type]}</b><button type="button" class="mini" data-bmv="-1" aria-label="Subir">↑</button><button type="button" class="mini" data-bmv="1" aria-label="Descer">↓</button><button type="button" class="del" data-bdel>Remover</button></div>${f}</div>`;
+}
 function render() {
   const keepOpen = $$('details.sec').map(d => d.open);
   app.innerHTML = `
@@ -225,12 +253,6 @@ function render() {
       ${fChk('A lista de programas ainda é um exemplo', 'S.toolsAreExample', S.toolsAreExample)}
     </div></details>
 
-    <details class="sec"><summary>Antes e depois</summary><div class="in">
-      ${(S.beforeAfter || []).map((b, i) => `<div class="item open"><div class="bd" style="border:0;padding-top:12px">
-        <label class="f"><span>Projeto</span><select data-k="S.beforeAfter.${i}.project">${PROJ.map(p => `<option value="${esc(p.id)}"${p.id === b.project ? ' selected' : ''}>${esc(p.title)}</option>`).join('')}</select></label>
-        <div class="row2">${fImg('Quadro sem VFX', `S.beforeAfter.${i}.beforeImg`, b.beforeImg, `assets/ba/${b.project}-sem-vfx`)}${fImg('Quadro com VFX', `S.beforeAfter.${i}.afterImg`, b.afterImg, `assets/ba/${b.project}-com-vfx`)}</div></div></div>`).join('')}
-    </div></details>
-
     <details class="sec"><summary>Opções</summary><div class="in">
       ${fChk('Mostrar as etiquetas amarelas de lembrete (o que ainda falta)', 'S.showPlaceholderTags', S.showPlaceholderTags)}
       ${fText('Faixa de texto (ribbon)', 'S.ribbon', S.ribbon)}
@@ -280,8 +302,15 @@ function wire() {
     $$('[data-mv]', it).forEach(b => b.onclick = () => { const j = i + +b.dataset.mv; if (j < 0 || j >= PROJ.length) return; [PROJ[i], PROJ[j]] = [PROJ[j], PROJ[i]]; touch(); render(); });
     $('[data-del]', it).onclick = () => { if (!confirm(`Apagar o projeto "${PROJ[i].title || 'sem nome'}"? Para só tirar do site, use "Esconder".`)) return; PROJ.splice(i, 1); touch(); render(); };
     $('[data-more]', it).onclick = () => { const v = $('[data-vers]', it); v.hidden = !v.hidden; };
+    const B = PROJ[i].blocks;
+    $$('[data-addb]', it).forEach(bt => bt.onclick = () => { const t = bt.dataset.addb; B.push(t === 'compare' ? { type: t, before: '', after: '', caption: '' } : t === 'text' ? { type: t, title: '', body: '' } : { type: t, src: '', caption: '' }); PROJ[i]._open = true; touch(); render(); });
+    $$('.blk', it).forEach(bk => {
+      const j = +bk.dataset.j;
+      $$('[data-bmv]', bk).forEach(bt => bt.onclick = () => { const n = j + +bt.dataset.bmv; if (n < 0 || n >= B.length) return; [B[j], B[n]] = [B[n], B[j]]; touch(); render(); });
+      $('[data-bdel]', bk).onclick = () => { if (!confirm('Remover este bloco?')) return; B.splice(j, 1); touch(); render(); };
+    });
   });
-  $('#addp').onclick = () => { PROJ.unshift({ id: '', title: 'Novo projeto', artist: '', year: String(new Date().getFullYear()), services: '3D title', video: '', versions: {}, before: '', thumb: '', post: '', story: {}, hidden: false, _open: true }); touch(); render(); };
+  $('#addp').onclick = () => { PROJ.unshift({ id: '', title: 'Novo projeto', artist: '', year: String(new Date().getFullYear()), services: '3D title', video: '', versions: {}, before: '', thumb: '', post: '', story: {}, blocks: [], hidden: false, _open: true }); touch(); render(); };
   $('#adds').onclick = () => { (S.services = S.services || []).push({ name: 'Novo serviço', note: '' }); touch(); render(); };
   $$('[data-smv]').forEach(b => b.onclick = () => { const i = +b.dataset.smv, j = i + +b.dataset.d; const L = S.services; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; touch(); render(); });
   $$('[data-sdel]').forEach(b => b.onclick = () => { S.services.splice(+b.dataset.sdel, 1); touch(); render(); });
@@ -302,7 +331,7 @@ function pickImage(k, target) {
     f._url = URL.createObjectURL(f); pending[path] = f;
     const el = $(`input[data-k="${CSS.escape(k)}"]`); el.value = path; readField(el); touch();
     const im = $(`[data-prev="${CSS.escape(k)}"]`); if (im) im.src = f._url;
-    const it = el.closest('.item[data-i]'); if (it) { const hi = $('.hd img, .hd .noimg', it); if (hi) hi.outerHTML = `<img src="${f._url}" alt="">`; }
+    const it = el.closest('.item[data-i]'); if (it && /\.thumb$/.test(k)) { const hi = $('.hd img, .hd .noimg', it); if (hi) hi.outerHTML = `<img src="${f._url}" alt="">`; }
   };
   inp.click();
 }
@@ -326,7 +355,13 @@ function projectsFile() {
     ['4K', '1080p', '720p'].concat(Object.keys(v).filter(k => !['4K', '1080p', '720p'].includes(k))).forEach(q => { if (v[q]) s += `video ${q}: ${one(v[q])}\n`; });
     s += `no vfx: ${one(p.before)}\ncover: ${one(p.thumb)}\npost: ${one(p.post)}\n`;
     if (p.hidden) s += 'show: no\n';
-    s += `\n[The brief]\n${body(p.story.brief)}\n\n[What I did]\n${body(p.story.did)}\n\n[The result]\n${body(p.story.result)}\n`;
+    s += `\n[About the project]\n${body(p.story.text)}\n`;
+    (p.blocks || []).forEach(b => {
+      if (b.type === 'compare') s += `\n[No VFX / With VFX]\nno vfx: ${one(b.before)}\nwith vfx: ${one(b.after)}\ncaption: ${one(b.caption)}\n`;
+      else if (b.type === 'image') { if (one(b.src)) s += `\n[Image]\nfile: ${one(b.src)}\ncaption: ${one(b.caption)}\n`; }
+      else if (b.type === 'video') { if (one(b.src)) s += `\n[Video]\nlink: ${one(b.src)}\ncaption: ${one(b.caption)}\n`; }
+      else if (b.type === 'text') { const t = one(b.title).replace(/[\[\]]/g, ''); if (t || body(b.body)) s += `\n[Text${t ? ': ' + t : ''}]\n${body(b.body)}\n`; }
+    });
     return s;
   });
   return (projHead || '/* MEUS PROJETOS: edite em http://localhost:8000/editar.html */\n') + 'window.PROJETOS = `\n' + blocks.join('\n\n') + '\n`;\n';
