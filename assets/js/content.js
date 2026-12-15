@@ -52,7 +52,7 @@ window.SITE = {
     post:    link of the Instagram post
   */
   projects: [
-    { id: 'memorized', title: 'Memorized', artist: '', year: '', services: '3D title', poster: { material: 'wood', scene: 'warm' }, thumb: 'assets/ig/memorized.jpg', video: '', before: '', post: 'https://www.instagram.com/p/DgyCKC9FV15/',
+    { id: 'memorized', title: 'Memorized', artist: '', year: '', services: '3D title', poster: { material: 'wood', scene: 'warm' }, thumb: 'assets/ig/memorized.jpg', video: 'https://www.dropbox.com/scl/fi/h96ot4e2nmhc61ltdfydi/BabyRu78-X-Topoppgen-Memorized-Render-_V1.mp4?rlkey=nl8aigo5ooq5rbugib7vhk5kg&dl=0', before: '', post: 'https://www.instagram.com/p/DgyCKC9FV15/',
       story: { brief: '', did: '', result: '' } },
     { id: 'doa', title: 'DOA', artist: '', year: '', services: '3D title', poster: { material: 'copper', scene: 'bw' }, thumb: 'assets/ig/doa.jpg', video: '', before: '', post: 'https://www.instagram.com/p/DginDeulR6l/',
       story: { brief: '', did: '', result: '' } },
@@ -62,9 +62,9 @@ window.SITE = {
       story: { brief: '', did: '', result: '' } },
     { id: 'ronda-rousey', title: 'Ronda Rousey', artist: '', year: '', services: '3D title', poster: { material: 'stone', scene: 'day' }, thumb: 'assets/ig/ronda-rousey.jpg', video: '', before: '', post: 'https://www.instagram.com/p/De2e3UHCaEY/',
       story: { brief: '', did: '', result: '' } },
-    { id: 'highhoe', title: 'HighHoe', artist: '', year: '', services: '3D title · glitch', poster: { material: 'glitch', scene: 'night' }, thumb: 'assets/ig/highhoe.jpg', video: '', before: '', post: 'https://www.instagram.com/p/DekkMXTCVZx/',
+    { id: 'highhoe', title: 'HighHoe', artist: '', year: '', services: '3D title · glitch', poster: { material: 'glitch', scene: 'night' }, thumb: 'assets/ig/highhoe.jpg', video: 'https://www.dropbox.com/scl/fi/4b747fzozccl4a8vuou36/NML_final_v2.mp4?rlkey=0i9pav6hyjfk090y6o3g2pkvk&dl=0', before: '', post: 'https://www.instagram.com/p/DekkMXTCVZx/',
       story: { brief: '', did: '', result: '' } },
-    { id: 'ducking-investigation', title: 'Ducking Investigation', artist: '', year: '', services: '3D title', poster: { material: 'chrome', scene: 'warm' }, thumb: 'assets/ig/ducking-investigation.jpg', video: '', before: '', post: 'https://www.instagram.com/p/DeP27SAiWk8/',
+    { id: 'ducking-investigation', title: 'Ducking Investigation', artist: '', year: '', services: '3D title', poster: { material: 'chrome', scene: 'warm' }, thumb: 'assets/ig/ducking-investigation.jpg', video: 'https://www.dropbox.com/scl/fi/bxqehcmix1y795arvdgwq/Ducking-Ivestigation_Edited.mp4?rlkey=fjifqel68ok7o55dat67nsg6w&dl=0', before: '', post: 'https://www.instagram.com/p/DeP27SAiWk8/',
       story: { brief: '', did: '', result: '' } },
     { id: 'dvd-evom', title: 'DVD EVOM', artist: '', year: '', services: '3D · concept teaser with @sammnovaes', poster: { material: 'stone', scene: 'night' }, thumb: 'assets/ig/dvd-evom.jpg', video: '', before: '', post: 'https://www.instagram.com/reel/Dd_wcEjBSSC/',
       story: { brief: '', did: '', result: '' } },
@@ -72,9 +72,13 @@ window.SITE = {
       story: { brief: '', did: '', result: '' } },
     { id: 'vfx-study-1', title: 'VFX Study Part 1', artist: '', year: '', services: 'Compositing study · Infinite VFX course', poster: { material: 'glitch', scene: 'bw' }, thumb: 'assets/ig/vfx-study-1.jpg', video: '', before: '', post: 'https://www.instagram.com/p/DdM5rzhiWPc/',
       story: { brief: '', did: '', result: '' } },
-    { id: 'top-dog', title: 'Top Dog', artist: '', year: '', services: '3D title', poster: { material: 'stone', scene: 'street' }, thumb: 'assets/ig/top-dog.jpg', video: '', before: '', post: 'https://www.instagram.com/p/DcmSjSICQ_e/',
+    { id: 'top-dog', title: 'Top Dog', artist: '', year: '', services: '3D title', poster: { material: 'stone', scene: 'street' }, thumb: 'assets/ig/top-dog.jpg', video: 'https://www.dropbox.com/scl/fi/xwlcwa7lu4oq8umhf9jea/IamUnTay-Top-Dog_edited_2.mp4?rlkey=t19nanfaex8ruxyxj1xhoaw68&dl=0', before: '', post: 'https://www.instagram.com/p/DcmSjSICQ_e/',
       story: { brief: '', did: '', result: '' } },
-    { id: 'why-sneeze', title: 'Why Sneeze', artist: '', year: '', services: '3D title', poster: { material: 'chrome', scene: 'bw' }, thumb: 'assets/ig/why-sneeze.jpg', video: '', before: '', post: 'https://www.instagram.com/p/Db_mPjNiWuU/',
+    { id: 'why-sneeze', title: 'Why Sneeze', artist: '', year: '', services: '3D title', poster: { material: 'chrome', scene: 'bw' }, thumb: 'assets/ig/why-sneeze.jpg', video: 'https://www.dropbox.com/scl/fi/3ykhxppbgxqy1zhu2un9u/Baccendz-Bo-Why-Sneeze_Edited.mp4?rlkey=1df5x6otmchxid1f58oayex2j&dl=0', before: '', post: 'https://www.instagram.com/p/Db_mPjNiWuU/',
+      story: { brief: '', did: '', result: '' } },
+    { id: 'barricaded', title: 'Barricaded', artist: '', year: '', services: '3D title', poster: { material: 'chrome', scene: 'night' }, video: 'https://www.dropbox.com/scl/fi/ucmfv6rz2fpxylh12rtzp/BARRICADED_EDITED.mp4?rlkey=7fm0bo6vq206xj4rv1twf117a&dl=0', before: '', post: '',
+      story: { brief: '', did: '', result: '' } },
+    { id: 'bodies', title: 'Bodies', artist: '', year: '', services: '3D title', poster: { material: 'copper', scene: 'street' }, video: 'https://www.dropbox.com/scl/fi/0atynq1hav6jblzg9r47n/Bodies-choppfrm15th.mp4?rlkey=e0dwoapndiq59cxl8673vps22&dl=0', before: '', post: '',
       story: { brief: '', did: '', result: '' } }
   ],
 
