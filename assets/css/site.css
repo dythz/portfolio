@@ -107,21 +107,34 @@ section{position:relative}
 .statement .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 
 /* ---------- text path ribbon ---------- */
-.ribbon{height:clamp(140px,20vw,240px);background:var(--hunter);overflow:hidden}
+.ribbon{height:clamp(150px,18vw,230px);background:var(--hunter);overflow:hidden}
 .ribbon svg{width:100%;height:100%;display:block}
-.ribbon text{font:400 46px var(--head);letter-spacing:2px;text-transform:uppercase;fill:var(--cream)}
+.ribbon text{font:400 44px var(--head);letter-spacing:2px;text-transform:uppercase;fill:var(--cream)}
 
-/* ---------- instagram (chroma waves + panorama) ---------- */
-.insta{background:#13241a;overflow:hidden;padding:clamp(70px,10vw,120px) 0 30px}
+/* ---------- instagram (pinned panorama carousel over chroma waves) ---------- */
+.insta{height:300vh;background:#13241a}
+.insta .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;padding:calc(var(--navh) + 30px) 0 22px}
 .insta canvas.cw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.8}
-.insta .head{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px}
-.igc{position:relative;z-index:2;height:clamp(380px,56vw,560px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;margin-top:20px}
+.insta .head{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;width:100%}
+.insta .head .H2{font-size:clamp(30px,4.6vw,60px)}
+.igprof{display:flex;align-items:center;gap:10px;text-decoration:none;order:2}
+.igprof .av{width:46px;height:46px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;flex:none;box-shadow:0 0 0 2px #13241a,0 0 0 4px var(--brick)}
+.igprof .av .logo{width:36px;color:#000}
+.igprof b{display:block;font:700 15px var(--ui);letter-spacing:-.01em}
+.igprof small{font:500 12px var(--ui);color:var(--soft);letter-spacing:.02em}
+.insta .follow{order:3}
+@media(max-width:760px){.insta{height:240vh}.insta .follow{display:none}.igprof{order:0}}
+.igc{position:relative;z-index:2;flex:1;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;margin-top:10px}
 .igc:active{cursor:grabbing}
 .igc .scene{position:absolute;inset:0;perspective:1800px;display:grid;place-items:center}
-.igc .ring{position:relative;width:clamp(170px,22vw,240px);aspect-ratio:.75;transform-style:preserve-3d}
+.igc .ring{position:relative;width:clamp(190px,24vw,300px);aspect-ratio:.75;transform-style:preserve-3d}
+@media(max-height:700px){.igc .ring{width:clamp(160px,20vw,230px)}}
 .igc .ring>a{position:absolute;inset:0;backface-visibility:hidden;text-decoration:none;-webkit-user-drag:none}
-.igc .arrows{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:5}
-.igc .arrows button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#0008;font-size:18px}
+.insta .arrows{position:relative;z-index:3;display:flex;justify-content:center;align-items:center;gap:14px}
+.insta .arrows button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#0008;font-size:18px}
+.insta .dots{display:flex;gap:6px}
+.insta .dots i{width:7px;height:7px;border-radius:50%;background:#f2e8cf40;transition:background .2s,transform .2s}
+.insta .dots i.on{background:var(--yellow);transform:scale(1.3)}
 .post{display:flex;flex-direction:column;height:100%;background:#0c0c0c;border-radius:16px;overflow:hidden;color:#fff;box-shadow:0 14px 40px #0009;font:500 11px var(--ui);letter-spacing:0}
 .post .ph{display:flex;align-items:center;gap:7px;padding:8px 9px}
 .post .av{width:22px;height:22px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;flex:none}

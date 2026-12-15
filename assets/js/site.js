@@ -180,16 +180,17 @@ function statement() {
 function ribbon() {
   const r = $('.ribbon'), id = nid('wave');
   const txt = esc(S.ribbon.toUpperCase());
-  r.innerHTML = `<svg viewBox="0 0 1000 200" preserveAspectRatio="xMidYMid slice" aria-label="${esc(S.ribbon)}"><defs><path id="${id}" d="M-60 120 C140 0 300 230 500 110 S860 0 1060 120"/></defs><use href="#${id}" fill="none" stroke="#f2e8cf40" stroke-width="1"/><text><textPath href="#${id}" class="tpx">${txt.repeat(4)}</textPath></text></svg>`;
+  // tall viewBox so the wave peaks never cut the letters; long path + many repeats so there is no gap on the right
+  r.innerHTML = `<svg viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid slice" aria-label="${esc(S.ribbon)}"><defs><path id="${id}" d="M-500 150 C-300 80 -100 220 100 150 S500 80 700 150 S1100 220 1300 150 S1700 80 1900 150"/></defs><use href="#${id}" fill="none" stroke="#f2e8cf40" stroke-width="1"/><text dy="14"><textPath href="#${id}" class="tpx">${txt.repeat(8)}</textPath></text></svg>`;
   const tp = $('.tpx', r); let L = 0;
   watch(r);
-  loop(r, t => { if (!L) { try { L = $('text', r).getComputedTextLength() / 4; } catch (e) { L = 900; } } if (!RM) tp.setAttribute('startOffset', -((t * 60) % (L || 900))); });
+  loop(r, t => { if (!L) { try { L = $('text', r).getComputedTextLength() / 8; } catch (e) { L = 900; } } if (!RM) tp.setAttribute('startOffset', -((t * 60) % (L || 900))); });
 }
 
-/* ---------- instagram: chroma waves + panorama carousel ---------- */
+/* ---------- instagram: pinned panorama carousel, turned by scroll (the main showcase) ---------- */
 function instagram() {
-  const sec = $('#instagram');
-  const s = canvasIn(sec, 'cw'); watch(sec);
+  const sec = $('#instagram'), pin = $('.pin', sec);
+  const s = canvasIn(pin, 'cw'); watch(sec);
   const cols = ['188,71,73', '167,201,87', '242,232,207'];
   loop(sec, t => {
     const { ctx, w, h } = s; if (!ctx) return; if (RM) t = 2;
@@ -205,33 +206,39 @@ function instagram() {
     }
   });
   $('.handle', sec).textContent = '@' + IG.handle;
-  $('.follow', sec).href = IG.profile;
-  const igc = $('.igc', sec), ring = $('.ring', igc);
+  $('.bio', sec).textContent = IG.bio;
+  const igc = $('.igc', sec), ring = $('.ring', igc), dots = $('.dots', sec);
   const N = PROJECTS.length, step = 360 / N;
   ring.innerHTML = PROJECTS.map(p => `<a href="${esc(p.post || IG.profile)}" target="_blank" rel="noopener" draggable="false" aria-label="${esc(p.title)} on Instagram"><div class="post"><div class="ph"><span class="av">${logo()}</span><b>${esc(IG.handle)}</b></div><div class="im">${poster(p)}</div><div class="pa">${ICON.heart}${ICON.com}${ICON.send}<span style="flex:1"></span>${ICON.save}</div><div class="cap"><b>${esc(IG.handle)}</b> ${esc(p.title)} · ${esc(p.services)}</div></div></a>`).join('');
-  const cards = $$('a', ring);
-  let R = 400, rot = 0, vel = 0, drag = false, lx = 0, dist = 0, target = null;
-  onResize(igc, () => { const w = ring.offsetWidth || 200; R = (w + 22) / (2 * Math.sin(Math.PI / N)); cards.forEach((c, i) => c.style.transform = `rotateY(${i * step}deg) translateZ(${-R}px)`); });
-  igc.addEventListener('pointerdown', e => { if (e.target.closest('.arrows')) return; drag = true; lx = e.clientX; dist = 0; vel = 0; target = null; });
-  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - lx; lx = e.clientX; dist += Math.abs(dx); const d = -dx * .2; rot += d; vel = d / .016; }, { passive: true });
+  dots.innerHTML = PROJECTS.map(() => '<i></i>').join('');
+  const cards = $$('a', ring), dl = $$('i', dots);
+  // rotation = scroll part (the feed turns once while the section is pinned) + your own drag / arrow offset
+  let R = 400, off = 0, vel = 0, drag = false, lx = 0, dist = 0, target = null, rot = 0, front = -1;
+  onResize(igc, () => { const w = ring.offsetWidth || 200; R = (w + 26) / (2 * Math.sin(Math.PI / N)); cards.forEach((c, i) => c.style.transform = `rotateY(${i * step}deg) translateZ(${-R}px)`); });
+  igc.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; dist = 0; vel = 0; target = null; });
+  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - lx; lx = e.clientX; dist += Math.abs(dx); const d = -dx * .2; off += d; vel = d / .016; }, { passive: true });
   const up = () => { drag = false; }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
   igc.addEventListener('click', e => { if (dist > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
-  const snapTo = dir => { target = Math.round(rot / step) * step + dir * step; vel = 0; };
-  $('.pv', igc).onclick = () => snapTo(1); $('.nx', igc).onclick = () => snapTo(-1);
-  igc.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') snapTo(1); if (e.key === 'ArrowRight') snapTo(-1); });
-  watch(igc);
-  loop(igc, (t, dt) => {
+  const snapTo = dir => { target = off + (Math.round(rot / step) * step + dir * step - rot); vel = 0; };
+  $('.pv', sec).onclick = () => snapTo(1); $('.nx', sec).onclick = () => snapTo(-1);
+  igc.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { e.preventDefault(); snapTo(1); } if (e.key === 'ArrowRight') { e.preventDefault(); snapTo(-1); } });
+  loop(sec, (t, dt) => {
     if (!drag) {
-      if (target !== null) { rot += (target - rot) * .12; if (Math.abs(target - rot) < .05) target = null; }
-      else if (Math.abs(vel) > 2) { rot += vel * dt; vel *= .94; }
-      else if (!RM) rot -= 5 * dt;
+      if (target !== null) { off += (target - off) * .12; if (Math.abs(target - off) < .05) { off = target; target = null; } }
+      else if (Math.abs(vel) > 2) { off += vel * dt; vel *= .94; }
+      else if (!RM) off -= 1.5 * dt;
     }
+    const r = sec.getBoundingClientRect(), H = pin.clientHeight || innerHeight;
+    const p = clamp(-r.top / ((sec.offsetHeight - H) || 1), 0, 1);
+    rot = -p * (N - 1) * step + off;
     ring.style.transform = `translateZ(${R}px) rotateY(${rot}deg)`;
     cards.forEach((c, i) => {
       const a = ((i * step + rot) % 360 + 540) % 360 - 180, on = Math.abs(a) < 80;
       c.style.visibility = on ? 'visible' : 'hidden'; c.tabIndex = Math.abs(a) < step / 2 ? 0 : -1;
       c.style.filter = `brightness(${1 - Math.abs(a) / 150})`;
     });
+    const f = ((Math.round(-rot / step) % N) + N) % N;
+    if (f !== front) { if (dl[front]) dl[front].classList.remove('on'); front = f; dl[f].classList.add('on'); }
   });
 }
 
@@ -521,7 +528,7 @@ function footer() {
 
 /* ---------- start ---------- */
 const run = (name, fn) => { try { fn(); } catch (e) { console.error('[' + name + ']', e); } };
-run('grid', grid); run('nav', nav); run('intro', intro); run('statement', statement); run('ribbon', ribbon);
-run('instagram', instagram); run('beforeAfter', beforeAfter); run('pricing', pricing); run('about', about);
+run('grid', grid); run('nav', nav); run('intro', intro); run('statement', statement); run('instagram', instagram);
+run('ribbon', ribbon); run('beforeAfter', beforeAfter); run('pricing', pricing); run('about', about);
 run('footer', footer); run('project', projectDialog);
 })();
