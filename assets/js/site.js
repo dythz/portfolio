@@ -197,8 +197,10 @@ function intro() {
   const t0 = performance.now();
   const lg = document.createElement('div'); lg.className = 'lg3d'; lg.setAttribute('aria-hidden', 'true');
   // white logo on green; a pine copy fades in on top as it flies into the light nav
-  let layers = `<div class="lay" style="color:#fff">${logo()}</div><div class="lay ink" style="color:var(--pine);opacity:0;transform:translateZ(.5px)">${logo()}</div>`;
-  for (let i = 1; i <= 12; i++) layers += `<div class="lay ex" style="transform:translateZ(${-i * 2.4}px);color:${i > 9 ? '#1E3524' : i > 4 ? '#386641' : '#A7C957'}">${logo()}</div>`;
+  // back to front: opacity/blur during the opening flatten the 3D, and then layers paint in source order
+  let layers = '';
+  for (let i = 12; i >= 1; i--) layers += `<div class="lay ex" style="transform:translateZ(${-i * 2.4}px);color:${i > 9 ? '#1E3524' : i > 4 ? '#386641' : '#A7C957'}">${logo()}</div>`;
+  layers += `<div class="lay" style="color:#fff">${logo()}</div><div class="lay ink" style="color:var(--pine);opacity:0;transform:translateZ(.5px)">${logo()}</div>`;
   lg.innerHTML = layers; document.body.append(lg);
   const ink = $('.ink', lg), ex = $$('.ex', lg);
   let rx = 0, ry = 0, tx = 0, ty = 0;

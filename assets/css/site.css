@@ -608,7 +608,7 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 @media(prefers-reduced-motion:reduce){.boot{display:none}.idx li.in{animation:none}.idxp{transition:none}.idx .t{transition:none}}
 
 /* ===== round 9: pencil-sketch opening, pill labels in Inter, cleaner headline, still carousel, services ===== */
-.boot .bc{display:grid;place-items:center;padding:0}
+.boot .bc{display:grid;grid-template:1fr/1fr;place-items:center;padding:0}
 .boot .sk{width:min(60vw,690px,76vh);height:auto;aspect-ratio:4139/2055;overflow:visible;transition:transform 1s cubic-bezier(.76,0,.24,1),opacity .5s}
 .boot .sk path,.boot .sk line,.boot .sk circle{fill:none;stroke-dasharray:1 1;stroke-dashoffset:1;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .boot .sk .p1 path{stroke:var(--pine);stroke-width:1.6;transition:stroke-dashoffset 1.25s cubic-bezier(.45,.05,.25,1) var(--d)}
