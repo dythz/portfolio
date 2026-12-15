@@ -1,224 +1,289 @@
 # DYTHZ — Plano do site
 
-Plano de seções, interações e animações do site de portfólio. Parte do brief (`README.md`) e das anotações do Dythz de 15/12/2026. Ainda não é código: depois de aprovado, vira o site.
+Plano de seções, interações e animações do site de portfólio. Parte do brief (`README.md`), das anotações do Dythz e das decisões dele de 15/12/2026, e do resumo do perfil do Instagram. Ainda não é código: depois de aprovado, vira o site.
 
-**Regras do brief que valem para tudo aqui**
+**Decisões do Dythz (15/12/2026)**
 
-- Pensado primeiro para o celular (a maioria vem do link da bio).
-- Páginas leves: imagens em WebP/AVIF, vídeos por embed (YouTube ou Vimeo), nada de MP4 pesado hospedado.
+- Portfólio com o **projeto mais recente sempre em cima**.
+- Vídeos servidos do **Dropbox dele**, com um **player próprio** bonito.
+- **Antes e depois de 3 trabalhos de VFX**, cada um com um texto sobre a experiência do projeto.
+- **Tabela de preços** de edição de vídeo, como pacote, **interativa**. O conteúdo vem do Dythz.
+- Seção de **ferramentas**.
+- Depois de assistir um projeto, a pessoa é **levada para o Instagram** para entrar em contato.
+- **Contato só pelo Instagram** (sem e-mail, sem formulário).
+- Seção **Sobre** preenchida aos poucos.
+
+**Regras do brief que continuam valendo**
+
+- Pensado primeiro para o celular: a maioria vem do link da bio.
+- Páginas leves: imagens em WebP, vídeo só carrega quando a pessoa aperta play.
 - Cores e fontes em variáveis CSS (`--hunter`, `--sage`, `--yellow`, `--champagne`, `--brick`, `--pine`), para trocar a "era" num lugar só.
 - Site em inglês. Texto curto, resultado primeiro.
 - Toda animação respeita `prefers-reduced-motion`: quem pede menos movimento vê a versão parada.
-
-> **Pendente:** a análise do Instagram (seção 4) foi feita com a lista de trabalhos do brief, porque o perfil pede login e não consegui abrir. Os pontos marcados com **[IG]** precisam ser confirmados olhando o perfil.
 
 ---
 
 ## 1. Ordem das seções
 
-Uma página só, com navegação fixa: **Work · Breakdowns · About · Contact**. No celular, a navegação vira uma barra fina no topo com a logo e um botão `Book`.
+Uma página só, com navegação fixa: **Work · Before/After · Pricing · About**, e um botão `DM "VFX"` sempre visível. No celular, a navegação vira uma barra fina no topo com a logo e esse botão.
 
 | # | Seção | O que tem | Objetivo |
 | --- | --- | --- | --- |
-| 0 | Intro / loading | Logo DYTHZ com glitch vermelho/verde (≤ 1,2 s) | Marca na primeira impressão |
+| 0 | Intro | Logo DYTHZ com glitch vermelho/verde (≤ 1,2 s) | Marca na primeira impressão |
 | 1 | Hero | Logo, `No VFX → With VFX`, subtítulo, 2 botões, showreel | Entender em 3 segundos o que ele faz |
-| 2 | Latest drop | O trabalho mais recente em destaque | Mostrar que está ativo |
-| 3 | Work | Grade de trabalhos com swipe antes/depois | Provar qualidade |
-| 4 | Breakdowns | Camadas de um shot, passo a passo | Mostrar processo para editores |
-| 5 | Toolkit | Ferramentas que usa | Confiança técnica |
-| 6 | Skills | O que ele entrega (títulos 3D, comp, roto…) | Diretor saber o que pedir |
-| 7 | About | Foto, 2–3 frases, artistas com quem trabalhou | Prova social |
-| 8 | Contact | DM no Instagram, e-mail, formulário curto | Fechar o trabalho |
-| 9 | Rodapé | © DYTHZ, @dythzfx_, e-mail | — |
+| 2 | Work | Portfólio, do mais recente para o mais antigo, com o player | Provar qualidade e mostrar que está ativo |
+| 3 | Before / After | 3 trabalhos com swipe e texto da experiência | Mostrar o que o VFX muda |
+| 4 | Toolkit | Ferramentas e o que ele faz com cada uma | Confiança técnica |
+| 5 | Pricing | Pacote de edição interativo | Diretor saber quanto custa antes de mandar DM |
+| 6 | About | Foto, quem é, artistas com quem trabalhou (preenchido aos poucos) | Prova social |
+| 7 | Contact | Bloco grande levando ao Instagram | Fechar o trabalho |
+| 8 | Rodapé | © DYTHZ e @dythzfx_ | — |
 
-### 1.0 Intro / loading
-- Fundo Deep Pine, logo creme no centro, glitch rápido com separação de canal (vermelho Brick e verde Yellow Green deslocados 2–4 px), depois a logo "assenta".
-- Só na primeira visita da sessão (`sessionStorage`). Se o showreel já carregou, a intro some antes.
+### 1.0 Intro
+- Fundo Deep Pine, logo creme no centro, glitch rápido com separação de canal (Brick e Yellow Green deslocados 2–4 px), depois a logo "assenta".
+- Só na primeira visita da sessão. Se a página já carregou, a intro some antes.
 
 ### 1.1 Hero
 - Logo grande (SVG do repositório, em creme).
-- Título `NO VFX → WITH VFX` em Anton, com o efeito de **masked heading** (ver seção 5): as palavras aparecem uma a uma e um frame de vídeo/cor se mexe por dentro das letras.
-- A seta `→` em Yellow Green entra por último, com um pequeno "empurrão".
+- Título `NO VFX → WITH VFX` em Anton, com o efeito **masked heading** (seção 5): as palavras aparecem uma a uma e um frame de clipe se mexe por dentro das letras.
+- A seta `→` em Yellow Green entra por último.
 - Subtítulo: `VFX & compositing for music videos. Working with artists and directors in the US.`
-- Botões: `Book a commission` (Brick, sólido) e `See the work` (contorno creme).
-- **Showreel** em 16:9 logo abaixo, com cantoneiras de visor e timecode `SHOWREEL · 00:00:00:00` que conta enquanto toca. O embed só carrega quando o usuário toca (imagem de capa + botão play), para a página abrir rápido.
-
-### 1.2 Latest drop (post principal / o mais recente)
-- Um card largo, maior que os da grade, com selo `NEW` em Yellow Green.
-- Mostra o slider antes/depois do trabalho mais recente + título do clipe, artista e o que foi feito.
-- Botão `Watch full video` (abre o clipe no YouTube).
-- Fácil de trocar: os dados vêm de um arquivo (`content/latest.json` ou do primeiro item de `projects.json` com `featured: true`).
-- **[IG]** Qual é o trabalho mais recente? Pelo brief, a grade tem Memorized, DOA, No Hook, Dennis Rodman, Ronda Rousey, Top Dog e Why Sneeze; falta saber qual saiu por último.
-
-### 1.3 Work
-- Grade: 1 coluna no celular, 2 no desktop.
-- Cada card = **swipe No VFX / With VFX** (seção 2) + título + artista + linha do que foi feito (`3D title · compositing`).
-- Filtros em pílulas no topo: `All · 3D Titles · Compositing · Studies`. Trocar o filtro reorganiza a grade com animação de layout (os cards deslizam para o lugar novo).
-- Tocar no card abre um painel em tela cheia (sheet que sobe de baixo no celular) com: vídeo completo por embed, antes/depois grande, créditos (artista, diretor) e 1–3 frames extras.
-
-### 1.4 Breakdowns
-- Um shot por vez, mostrado em 4 etapas: **Plate → Roto & track → Comp → Grade**.
-- Interação: uma régua de 4 pontos embaixo do frame; arrastar ou tocar troca a camada (crossfade). No desktop, a rolagem da página avança as etapas (seção "presa" na tela enquanto rola).
-- Bom lugar para o **VFX Study — Compositing (InfiniteVFX), partes 1 e 2** que estão no Instagram.
-- Opcional: vídeos curtos de 20–40 s por embed no lugar das imagens.
-
-### 1.5 Toolkit (ferramentas)
-- Linha de ícones/logos em faixa que corre devagar (marquee), pausando no hover/toque.
-- Ao tocar numa ferramenta, aparece uma frase curta do uso: `After Effects — 3D titles & comp`.
-- **Falta você confirmar a lista.** O brief deixou em aberto: After Effects, Nuke, DaVinci Resolve, Blender… (e talvez Element 3D, Mocha, Cinema 4D?).
-
-### 1.6 Skills (habilidades)
-- Grade de 6 cards pequenos, cada um com um verbo e um mini-loop de animação:
-  - `3D Titles` — letras giram em 3D e assentam
-  - `Compositing` — duas camadas se juntam
-  - `Rotoscoping` — um contorno se desenha em volta de uma forma
-  - `Tracking` — pontos de track seguem um alvo
-  - `Cleanup` — um objeto some com um "wipe"
-  - `Color / Grade` — a imagem passa de flat para graduada
-- Os loops são SVG/CSS leves (nada de vídeo), e só tocam quando o card está na tela.
-- **[IG]** Confirmar quais desses você realmente oferece e se falta algum (ex.: efeitos de partícula, set extension, screen replacement).
-
-### 1.7 About
-- Foto ou frame de trabalho com cantoneiras de visor.
-- 2–3 frases (do brief): quem é, Brasil → EUA, remoto, ferramentas.
-- Faixa de prova social: nomes de artistas/clipes passando em Anton, grandes, em marquee.
-- Número animado (contador): `+X music videos`, `X artists`, `24h reply` — só se tiver números reais.
-
-### 1.8 Contact
-- Bloco inteiro em Hunter Green.
-- Título grande `Got a shot your budget couldn't film?` com o mesmo efeito de máscara do hero.
-- Texto: `Send the video, the deadline and the shots you need. I reply within 24h.`
-- Botões: `DM "VFX" on Instagram` e e-mail visível em texto (com botão de copiar).
-- Formulário curto opcional (nome, link do vídeo, prazo, quantos shots). Sem back-end próprio: Formspree, Netlify Forms ou mailto.
+- Botões: `Book a commission` (Brick, leva ao DM do Instagram) e `See the work` (contorno creme, rola até Work).
+- **Showreel** logo abaixo, no player do site (seção 2), em 16:9.
 
 ---
 
-## 2. Como funciona o swipe No VFX / With VFX
+## 2. O player de vídeo
+
+Um player só, usado no showreel, nos projetos e no antes/depois. Os vídeos vêm do Dropbox do Dythz.
 
 **Visual**
-- As duas imagens (1920×1080, mesmo frame) ficam sobrepostas. A "With VFX" é revelada por uma divisória vertical.
-- Selo `NO VFX` (pílula com contorno creme) no canto esquerdo e `WITH VFX` (pílula Brick) no canto direito. Cada selo some suavemente quando o lado dele está quase todo escondido.
-- Divisória: linha creme de 2 px com uma alça redonda no meio contendo `←→` em Yellow Green.
-- Cantoneiras de visor e timecode `FINAL COMP · 00:00:04:12` por cima.
+- Cantoneiras de visor (viewfinder) nos 4 cantos do frame.
+- Timecode no canto, contando enquanto toca: `FINAL COMP · 00:00:04:12`.
+- Barra de progresso fina em Yellow Green, que engrossa ao tocar/passar o mouse. Mostra uma miniatura do frame ao arrastar, se der para gerar.
+- Controles mínimos que somem depois de 2 s parado: play/pause, som, tela cheia. Fundo dos controles em Deep Pine translúcido.
+- Antes de tocar: imagem de capa (poster) com o título 3D do clipe e um botão play redondo em Brick. Nada do vídeo é baixado antes do play.
 
-**Interação**
-- Celular: arrastar com o dedo (a divisória segue o dedo, sem atraso). Toque simples alterna entre 0 % e 100 %.
-- Desktop: arrastar com o mouse; opção de a divisória seguir o cursor só no hover.
-- Teclado (exigência do brief): a alça é um `input type="range"` acessível; setas movem de 5 em 5 %, Home/End vão aos extremos. `aria-label="Compare No VFX and With VFX"`.
-- Evitar conflito com a rolagem: o arrasto horizontal só "pega" depois de alguns pixels na horizontal; arrasto vertical continua rolando a página.
+**Interações**
+- Tocar no vídeo: play/pause. Duplo toque nas laterais: volta/avança 5 s.
+- Teclado: espaço (play/pause), setas (5 s), M (som), F (tela cheia).
+- **Botão `No VFX / With VFX` durante o vídeo**, nos projetos que tiverem as duas versões: alterna entre o plate e o final no mesmo ponto do vídeo, com um corte rápido em glitch. É a versão em vídeo do swipe.
+- Ao abrir, o player cresce a partir do card do projeto (transição contínua, sem corte seco).
 
-**Animação de entrada ("hint")**
-- Quando o card entra na tela pela primeira vez, a divisória faz um movimento sozinha: vai de 50 % até 85 %, volta até 15 % e para em 50 % (≈ 1,2 s, com mola). Isso ensina que dá para arrastar, sem texto.
+**Tela final (leva ao Instagram)**
+- Quando o vídeo termina, o frame escurece e aparece:
+  - `Want this in your video?`
+  - Botão Brick: `DM "VFX" on Instagram` → abre `https://ig.me/m/dythzfx_` (conversa direta) ou o perfil.
+  - Link menor: `Watch again` e `Next project →`.
+- A mesma chamada aparece, discreta, no canto do player depois de 80% do vídeo.
 
-**Variações**
-- **Vídeo x vídeo:** em vez de imagens, dois loops curtos (MP4 leve de 3–5 s, sem som, ou GIF/WebM) sincronizados. Usar só no "Latest drop" para manter o site leve.
-- **Modo "flash":** um botão `Hold to see No VFX` no celular: segurar mostra o plate original, soltar volta para o final.
-
-**Técnica**
-- `clip-path: inset(0 0 0 X%)` na imagem de cima (mais rápido que mudar largura).
-- Imagens com `loading="lazy"`, `srcset` com 640 / 1280 / 1920 px.
+**Dropbox: como servir e cuidados**
+- Usar o link de compartilhamento de cada arquivo trocando `?dl=0` por `?raw=1`, para o navegador tocar o arquivo direto no `<video>`.
+- Exportar para web: MP4 H.264, 1080p, 6–8 Mbps, áudio AAC, com `faststart` (começa a tocar antes de baixar tudo). Uma versão 720p para celular, se possível.
+- `preload="none"` e poster em WebP: o vídeo só gasta banda quando alguém aperta play.
+- **Limite:** a Dropbox pausa os links compartilhados por 24 h quando passam do limite diário de tráfego. No plano grátis são 20 GB por dia (cerca de 300 vídeos de 1 min em 1080p assistidos inteiros); nos planos pagos, como o Plus, 1 TB por dia.
+- **Plano B, se um link cair:** cada projeto guarda também um link do YouTube (não listado) ou Vimeo; se o vídeo do Dropbox der erro ao carregar, o player troca sozinho para esse link.
+- Os links ficam em um arquivo só (`content/projects.json`), para trocar o lugar dos vídeos depois sem mexer no site.
 
 ---
 
-## 3. Animações de texto e de projetos
+## 3. Work (portfólio)
+
+- **Ordem:** sempre do mais recente para o mais antigo, pela data de cada projeto. O mais recente aparece em cima, num card largo com o selo `NEW` em Yellow Green; os outros vêm numa grade (1 coluna no celular, 2 no desktop).
+- Cada card: poster com o título 3D, nome do clipe, artista e o que foi feito (`3D title · compositing`). No hover/toque, um loop curto (3–5 s, sem som) do trabalho.
+- Filtros em pílulas: `All · 3D Titles · Compositing · Studies`. Trocar o filtro reorganiza a grade com animação.
+- Tocar no card abre a página do projeto (sheet que sobe de baixo no celular): player, créditos, texto curto e o botão para o Instagram.
+- Cada card tem `View on Instagram`, levando ao post original.
+
+**Conteúdo do Instagram para a grade** (resumo do perfil, 15/12/2026)
+
+| Projeto | Visual | Categoria |
+| --- | --- | --- |
+| Memorized | Título 3D em madeira/cobre | 3D Titles |
+| DOA | Título 3D cobre/cromado, frame P&B | 3D Titles |
+| No Hook | Título 3D prateado na frente do artista | 3D Titles |
+| Dennis Rodman | Título 3D azul em cena noturna | 3D Titles |
+| Ronda Rousey | Título 3D em pedra/prata | 3D Titles |
+| HighHoe (nome a confirmar) | Título 3D com glitch/pixel | 3D Titles |
+| Ducking Investigation (nome a confirmar) | Título 3D sobre mão com copo | 3D Titles |
+| Top Dog | Título 3D em pedra/concreto | 3D Titles |
+| Why Sneeze | Título 3D sobre artista P&B | 3D Titles |
+| VFX Study — Compositing (InfiniteVFX), partes 1 e 2 | Estudo de compositing | Studies |
+
+A assinatura dele é clara: **título 3D com material (cromo, cobre, pedra, madeira) integrado ao frame do clipe**. O site deve deixar isso evidente logo na grade, com os posters mostrando o título.
+
+---
+
+## 4. Before / After (3 trabalhos)
+
+Três projetos, cada um num bloco grande, um abaixo do outro.
+
+**Cada bloco tem**
+1. O **swipe No VFX / With VFX** (abaixo).
+2. Título do clipe, artista, diretor.
+3. **A experiência do projeto**, em 3 partes curtas:
+   - `The brief` — o que o artista/diretor pediu
+   - `What I did` — o que foi feito no shot (aqui cabem "roto", "track", "comp")
+   - `The result` — o que mudou no clipe, prazo, feedback do cliente
+4. Botão `Watch the full video` (abre o player) e o botão para o Instagram.
+
+**O swipe**
+- As duas imagens (mesmo frame, 1920×1080) sobrepostas; a "With VFX" é revelada por uma divisória vertical.
+- Selo `NO VFX` (pílula com contorno creme) à esquerda e `WITH VFX` (pílula Brick) à direita.
+- Divisória: linha creme de 2 px com uma alça redonda com `←→` em Yellow Green. Cantoneiras de visor e timecode por cima.
+- Celular: arrastar com o dedo; toque simples alterna entre 0% e 100%. O arrasto só "pega" depois de alguns pixels na horizontal, para não travar a rolagem.
+- Teclado: a alça é um controle deslizante acessível; setas movem 5%, Home/End vão aos extremos.
+- **Dica de entrada:** quando o bloco aparece na tela pela primeira vez, a divisória se mexe sozinha (vai a 85%, volta a 15%, para em 50%), ensinando que dá para arrastar.
+- Técnica: `clip-path` na imagem de cima; imagens com `srcset` 640/1280/1920 px.
+
+**Quais 3 trabalhos?** Falta o Dythz escolher. Precisam ter o plate original (No VFX). Pelo diagnóstico do Instagram, a grade hoje não mostra nenhum antes/depois, então esses 3 servem também para os posts fixados e o destaque "Before/After" do perfil.
+
+---
+
+## 5. Animações de texto e de projetos
 
 ### Texto
 | Onde | Efeito | Referência |
 | --- | --- | --- |
-| Hero e Contact | **Masked heading**: texto como janela para um fundo que se mexe (frame de clipe ou mesh com a paleta), palavras reveladas uma a uma | React Bits — Masked Heading |
-| Títulos de seção (`WORK`, `BREAKDOWNS`…) | Linha sobe de dentro de uma máscara (clip) ao entrar na tela | Padrão comum de "reveal" |
-| Nome dos projetos | **Scramble/decode**: letras embaralham e formam o nome, como um timecode travando | React Bits — Decrypted/Scrambled Text |
-| Timecodes | Contador que roda até o valor final | — |
-| Prova social | Marquee de nomes grandes em Anton, velocidade muda com a rolagem | — |
-| Logo | Glitch com separação de canal (intro e hover da logo na navegação) | Brief, seção 4 |
+| Hero e Contact | **Masked heading**: texto como janela para um frame de clipe que se mexe, palavras reveladas uma a uma | React Bits — Masked Heading |
+| Títulos de seção (`WORK`, `PRICING`…) | Linha sobe de dentro de uma máscara ao entrar na tela | — |
+| Nome dos projetos | **Scramble**: letras embaralham e formam o nome, como um timecode travando | React Bits — textos animados |
+| Timecodes e preços | Números que rodam até o valor final | — |
+| About | Marquee de nomes de artistas em Anton | — |
+| Logo | Glitch com separação de canal (intro e hover na navegação) | Brief |
 
 ### Projetos
-- **Entrada dos cards:** sobem 24 px e aparecem em sequência (stagger de 60–80 ms), só na primeira vez.
-- **Hover no desktop:** o card inclina levemente (tilt 3D de até 4°) e as cantoneiras de visor "fecham" sobre o frame.
-- **Abrir projeto:** o card cresce até virar o painel de detalhe (shared layout transition), em vez de um corte seco.
+- **Entrada dos cards:** sobem 24 px e aparecem em sequência (60–80 ms entre um e outro), só na primeira vez.
+- **Hover no desktop:** leve inclinação 3D (até 4°) e as cantoneiras de visor "fecham" sobre o frame.
+- **Abrir projeto:** o card cresce até virar a página do projeto com o player.
 - **Filtros:** reorganização animada da grade.
-- **Breakdowns:** crossfade entre camadas + a régua de etapas se preenche.
-- **Rolagem:** leve parallax nos frames grandes (≤ 30 px de deslocamento). Nada de scroll-jacking fora da seção de breakdowns.
+- **Rolagem:** parallax leve nos frames grandes (até 30 px). Nada de travar a rolagem da página.
 
-### Regras de movimento (do Emil Kowalski)
-- Durações curtas: 150–300 ms para interface, até ~800 ms para entradas de título.
-- `ease-out` para coisas que entram, molas para coisas arrastadas.
-- Animar só `transform` e `opacity` (e `clip-path` no slider) para não travar no celular.
-- Tudo interrompível: se o usuário arrasta durante o "hint", o hint para na hora.
-
-### Stack sugerida
-- **Astro** (página estática, rápida, ótima para one-page) com ilhas em **React** só onde tem interação (slider, grade, breakdowns).
-- **Motion** (antigo Framer Motion) para layout, molas e gestos; **GSAP + ScrollTrigger** só se a seção de breakdowns presa na rolagem pedir.
-- Componentes do **React Bits** copiados para dentro do projeto (são código aberto), adaptados às variáveis de cor.
-- Hospedagem: Vercel ou Netlify (grátis), domínio próprio depois.
+### Regras de movimento (skills do Emil Kowalski)
+- 150–300 ms para interface, até ~800 ms para entrada de títulos.
+- `ease-out` para o que entra, molas para o que é arrastado.
+- Animar só `transform`, `opacity` e `clip-path`, para não travar no celular.
+- Tudo pode ser interrompido: se a pessoa arrasta durante a dica do swipe, a dica para na hora.
 
 ---
 
-## 4. Portfólio interativo a partir do Instagram
+## 6. Toolkit (ferramentas)
 
-> Feito com a lista do brief. Os pontos **[IG]** dependem de olhar o perfil.
-
-**O que já se sabe (brief, seção 7)**
-- Formato principal: títulos 3D em clipes de rap (Memorized, DOA, No Hook, Dennis Rodman, Ronda Rousey, Top Dog, Why Sneeze).
-- Estudo de compositing em 2 partes (InfiniteVFX).
-- Destaques previstos: Reel, Before/After, Clients, Work with me — que espelham as seções do site.
-
-**Ideias de interação**
-1. **Grade estilo perfil:** na seção Work, uma opção de visualização "Grid" que imita a grade 3×3 do Instagram (proporção 4:5). No hover/toque, o quadrado mostra o antes/depois em loop. Quem vem da bio reconhece na hora.
-2. **Stories de breakdown:** os destaques "Before/After" e "Clients" viram uma barra de círculos no topo da seção Work. Tocar abre um player vertical estilo stories (barras de progresso, tocar para avançar) com frames do antes → depois → créditos. Formato vertical 9:16, natural para o conteúdo que já existe.
-3. **Título 3D interativo:** para os trabalhos de título 3D, um card onde o título gira levemente seguindo o dedo/mouse (imagem em camadas com parallax, ou um modelo leve em three.js só se valer o peso).
-4. **"Spot the VFX":** num frame final, o visitante toca onde acha que tem efeito; pontos aparecem marcando o que foi adicionado. Brincadeira curta, ótima para diretor entender o nível de integração.
-5. **Linha do tempo de um shot:** arrastar uma régua de timecode e ver o shot evoluir do plate ao final (mesma base da seção Breakdowns).
-6. **Link de volta para o post:** cada projeto tem `View on Instagram` levando ao post original, para mostrar números e comentários reais.
-
-**[IG] Falta confirmar no perfil**
-- Quais 4–6 posts têm melhor resposta (para a grade e o Latest drop).
-- Quais posts já são antes/depois (carrossel com 2 frames, ou reel com corte).
-- Qual o trabalho mais recente.
-- Formatos usados: reels verticais, carrosséis, imagens únicas — isso decide se o player de stories (ideia 2) entra.
+- Faixa de logos das ferramentas correndo devagar, pausando ao tocar.
+- Ao tocar numa ferramenta, aparece uma linha: `After Effects — 3D titles & comp`.
+- Abaixo, os serviços em cards pequenos com um mini-loop cada (SVG leve): `3D Titles`, `Compositing`, `Rotoscoping`, `Tracking`, `Cleanup`, `Video Editing`.
+- **Falta o Dythz confirmar** a lista de ferramentas e de serviços.
 
 ---
 
-## 5. Skills e referências que você listou
+## 7. Pricing (pacote de edição, interativo)
+
+O conteúdo (itens, preços, prazos) vem do Dythz. A estrutura:
+
+**Pacote base** — card grande em Hunter Green
+- Nome: `[nome do pacote]`
+- Preço: `$[valor]`
+- O que inclui: `[item]`, `[item]`, `[item]`
+- Prazo: `[x] days`
+
+**Montar o pacote (interativo)**
+- Abaixo do card, opções que a pessoa liga e desliga, e o total no card se atualiza na hora (número rodando até o valor novo):
+  - `[ ] 3D title +$[valor]`
+  - `[ ] Extra VFX shot +$[valor] cada` (com botões − / +)
+  - `[ ] Rush delivery +$[valor]`
+  - `[ ] [outro extra]`
+- Um resumo fixo no rodapé do card no celular: `Your package: $[total] · [x] days`.
+- Botão `Send this package on Instagram`: abre o DM e, se der, copia para a área de transferência um texto pronto (`Hi! I want the [pacote] + 3D title + 2 extra shots`), para a pessoa só colar.
+- Linha pequena: `Final price confirmed by DM.`
+
+**Ainda a definir com o Dythz:** se é um pacote só ou 2–3 níveis (ex.: Basic / Pro / Full), a moeda (USD, já que o público é dos EUA) e o que entra em cada item.
+
+---
+
+## 8. About (preenchido aos poucos)
+
+- Foto ou frame de trabalho com cantoneiras de visor.
+- 2–3 frases: quem é, Brasil → EUA, remoto.
+- Marquee com artistas/clipes em que trabalhou.
+- Contadores (`+X music videos`, `X artists`) só quando tiver números reais.
+
+**Perguntas para ir preenchendo**
+1. Há quanto tempo você faz VFX, e como começou?
+2. De que cidade você é?
+3. Com quais artistas ou diretores já trabalhou (que pode citar)?
+4. O que você mais gosta de fazer num clipe?
+5. Uma frase sua sobre como você trabalha (prazo, comunicação).
+6. Tem foto sua para usar, ou prefere um frame de trabalho?
+
+---
+
+## 9. Contact (só Instagram)
+
+- Bloco inteiro em Hunter Green.
+- Título com masked heading: `Got a shot your budget couldn't film?`
+- Texto: `DM "VFX" on Instagram with the video, the deadline and the shots you need.`
+- Botão grande Brick: `DM "VFX" on Instagram` → `https://ig.me/m/dythzfx_`.
+- Rodapé: © DYTHZ · @dythzfx_.
+
+---
+
+## 10. Ligação com o Instagram
+
+Do resumo do perfil (15/12/2026): bio sem CTA, sem link, sem destaques e nenhum antes/depois na grade. O site resolve parte disso:
+
+- **Link da bio → site.** A nova bio já planejada termina em `DM "VFX" for commissions ↓`.
+- **Destaques ↔ seções do site:** Reel → Hero, Before/After → seção 4, Clients → About, Work with me → Pricing.
+- **Posts fixados:** showreel, melhor antes/depois e "open for commissions", os mesmos que abrem o site.
+- **Mesmo selo No VFX / With VFX** nos posts e no site.
+- **Cada projeto novo** entra no site no topo do Work (mais recente em cima) no mesmo dia do post, com o link do post.
+- O avatar amarelo ainda não combina com a paleta nova; o site usa a paleta Christmas era.
+
+---
+
+## 11. Skills e referências
 
 | Referência | Vale usar? | Para quê |
 | --- | --- | --- |
-| **Emil Kowalski — skills** (`emilkowalski/skills`) | **Sim, a mais útil** | `animate`, `gestures` (o swipe antes/depois), `choreograph` (stagger dos cards), `mobile-native` (bugs de celular), `animation-performance`, `review-animations` no final |
-| **React Bits — Masked Heading** | **Sim** | Título do hero e do contact. Também há outros textos animados no mesmo site (scramble, split text) |
-| **Mobbin — Discover sites** | Sim, como inspiração | Ver layouts de sites reais; precisa de conta para ver a maior parte |
-| **Frontend Design (Anthropic)** | **Sim** | Guiar o visual para fugir do "site genérico de IA": direção estética, tipografia, layout |
-| **Brand Guidelines (Anthropic)** | Não diretamente | Ela aplica a marca da *Anthropic*. Serve só como modelo de como escrever uma skill com a marca DYTHZ |
-| **Theme Factory (Anthropic)** | Talvez | Útil para criar os temas das "eras" (Christmas era hoje, outras depois) com cor + fonte |
-| **Canvas Design (Anthropic)** | Talvez | Gerar peças estáticas (imagem de compartilhamento Open Graph, posters de projeto), não o site |
-| **Brand Identity** (`rampstackco/claude-skills`) | Pouco | A identidade já existe no brief. Pode ajudar a organizar o "motion" da marca. O mesmo repositório tem `frontend-component-build`, `accessibility-audit` e `performance-optimization`, que servem mais |
-| **Brandkit** (Taste Skill, `Leonxlnx`) | Não agora | Gera imagens de brand board e conceitos de logo; a logo já está pronta |
-| **Tillwell brand skill** (`griffinwooldridge/...`) | Não encontrei | O link veio cortado e a busca não achou o repositório. Mande o link completo |
+| **Emil Kowalski — skills** (`emilkowalski/skills`) | **Sim, a mais útil** | `animate`, `gestures` (swipe e player), `choreograph` (entrada dos cards), `mobile-native` (problemas de celular), `animation-performance`, `review-animations` no final |
+| **React Bits — Masked Heading** | **Sim** | Hero e Contact; outros textos animados do mesmo site para nomes e títulos |
+| **Mobbin — Discover sites** | Sim, como inspiração | Layouts de sites reais; precisa de conta para ver a maior parte |
+| **Frontend Design (Anthropic)** | **Sim** | Direção visual, tipografia e layout fora do "site genérico" |
+| **Theme Factory (Anthropic)** | Talvez | Criar os temas das próximas "eras" |
+| **Canvas Design (Anthropic)** | Talvez | Imagem de compartilhamento (Open Graph) e posters dos projetos |
+| **Brand Guidelines (Anthropic)** | Só como modelo | Ela aplica a marca da Anthropic; serve de modelo para uma skill `dythz-brand` |
+| **Brand Identity** (`rampstackco/claude-skills`) | Pouco | A identidade já existe; o mesmo repositório tem `frontend-component-build`, `accessibility-audit` e `performance-optimization`, que servem mais |
+| **Brandkit** (`Leonxlnx`) | Não agora | Gera brand boards e conceitos de logo; a logo já está pronta |
+| **Tillwell brand skill** (`griffinwooldridge/...`) | Não encontrei | O link veio cortado; falta o link completo |
 
-**Sugestão:** criar uma skill própria `dythz-brand` no repositório (paleta, fontes, selos, tom de voz) usando o brief, no formato que a Brand Guidelines e a Tillwell usam. Assim qualquer página nova sai na marca.
-
-Nenhuma dessas skills foi instalada ainda.
+**Sugestão:** criar uma skill própria `dythz-brand` (paleta, fontes, selos, tom de voz) a partir do brief. Nenhuma skill foi instalada ainda.
 
 ---
 
-## 6. Estrutura de arquivos proposta
+## 12. Stack e arquivos
+
+- **Astro** (página estática e rápida) com partes em **React** só onde tem interação: player, swipe, grade, pricing.
+- **Motion** para layout, molas e gestos. Componentes do React Bits copiados para o projeto e ajustados às variáveis de cor.
+- Hospedagem grátis: Vercel ou Netlify.
 
 ```
 portfolio/
 ├─ docs/plano-do-site.md
 ├─ src/
 │  ├─ styles/tokens.css        ← variáveis da era (cores, fontes)
-│  ├─ content/projects.json    ← trabalhos, antes/depois, créditos, featured
+│  ├─ content/projects.json    ← projetos, vídeos, antes/depois, textos
+│  ├─ content/pricing.json     ← pacote e extras
 │  ├─ components/
+│  │  ├─ VideoPlayer.tsx       ← player com tela final para o Instagram
 │  │  ├─ BeforeAfter.tsx       ← swipe No VFX / With VFX
+│  │  ├─ ProjectGrid.tsx / ProjectSheet.tsx
+│  │  ├─ PricingBuilder.tsx
 │  │  ├─ MaskedHeading.tsx
-│  │  ├─ ProjectCard.tsx / ProjectSheet.tsx
-│  │  ├─ Breakdown.tsx
-│  │  └─ Toolkit.tsx / Skills.tsx
+│  │  └─ Toolkit.tsx
 │  └─ pages/index.astro
-└─ public/work/<projeto>/{no-vfx,with-vfx}.webp
+└─ public/work/<projeto>/{poster,no-vfx,with-vfx}.webp
 ```
 
-Cada trabalho em `projects.json`:
+Cada projeto em `projects.json`:
 
 ```json
 {
@@ -226,23 +291,35 @@ Cada trabalho em `projects.json`:
   "title": "Memorized",
   "artist": "[artista]",
   "director": "[diretor]",
+  "date": "2026-11-01",
   "services": ["3D title", "compositing"],
   "category": "3d-titles",
-  "before": "/work/memorized/no-vfx.webp",
-  "after": "/work/memorized/with-vfx.webp",
-  "video": "https://youtube.com/...",
-  "instagram": "https://instagram.com/p/...",
-  "date": "2026-11-01",
-  "featured": false
+  "poster": "/work/memorized/poster.webp",
+  "video": "https://www.dropbox.com/scl/fi/.../memorized.mp4?raw=1",
+  "videoNoVfx": "https://www.dropbox.com/scl/fi/.../memorized-plate.mp4?raw=1",
+  "fallbackVideo": "https://youtu.be/...",
+  "beforeAfter": {
+    "before": "/work/memorized/no-vfx.webp",
+    "after": "/work/memorized/with-vfx.webp",
+    "brief": "[o que pediram]",
+    "whatIDid": "[o que foi feito]",
+    "result": "[o resultado]"
+  },
+  "instagram": "https://www.instagram.com/p/..."
 }
 ```
 
+O site ordena pela `date`, do mais recente para o mais antigo, então basta adicionar o projeto novo com a data certa.
+
 ---
 
-## 7. O que falta de você
+## 13. O que falta do Dythz
 
-1. Acesso ao Instagram (ou prints da grade e dos destaques) para fechar a seção 4.
-2. Lista de ferramentas que você usa.
-3. Quais skills/serviços você oferece (seção 1.6).
-4. O link completo da skill Tillwell.
-5. Do brief: frames antes/depois de pelo menos 4 trabalhos, nomes de artistas e diretores, link do showreel e e-mail profissional.
+1. Quais **3 trabalhos** vão para o antes/depois, com o frame No VFX e o With VFX de cada um, e a história de cada projeto.
+2. Os **links do Dropbox** dos vídeos (e, se der, uma versão no YouTube não listado como plano B).
+3. O **pacote de preços**: itens, valores, prazos e extras.
+4. A **lista de ferramentas** e de serviços.
+5. As respostas do **About** (seção 8), aos poucos.
+6. Data de cada projeto, artista e diretor, para a ordem e os créditos.
+7. O link completo da skill **Tillwell**.
+8. Confirmar os nomes "HighHoe" e "Ducking Investigation", lidos de miniaturas cortadas.
