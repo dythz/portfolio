@@ -11,12 +11,17 @@ window.parseProjetos = (txt, SP) => {
   const BK = { 'no vfx': 'before', 'sem vfx': 'before', before: 'before', antes: 'before', 'with vfx': 'after', 'com vfx': 'after', after: 'after', depois: 'after',
     file: 'src', arquivo: 'src', src: 'src', image: 'src', imagem: 'src', link: 'src', video: 'src', 'vídeo': 'src', caption: 'caption', legenda: 'caption',
     size: 'size', tamanho: 'size', cols: 'cols', columns: 'cols', colunas: 'cols', side: 'side', lado: 'side', align: 'align', alinhamento: 'align',
-    title: 'title', 'título': 'title', titulo: 'title' };
+    title: 'title', 'título': 'title', titulo: 'title', arrow: 'arrow', seta: 'arrow', 'flecha': 'arrow' };
   const NORM = { size: { full: 'full', grande: 'full', inteira: 'full', medium: 'medium', 'média': 'medium', media: 'medium', small: 'small', pequena: 'small' },
-    side: { left: 'left', esquerda: 'left', right: 'right', direita: 'right' },
+    side: { left: 'left', esquerda: 'left', right: 'right', direita: 'right', center: 'center', centro: 'center', meio: 'center', auto: '', 'automático': '', automatico: '' },
     align: { left: 'left', esquerda: 'left', center: 'center', centro: 'center', right: 'right', direita: 'right' } };
   const putKey = (b, k, v) => {
     if (k === 'src' && b.type === 'frames') { if (v) (b.files = b.files || []).push(v); return; }
+    if (k === 'arrow') { // arrow: 34, 58, what I did here   (x and y in % of the picture)
+      const a = /^\s*(\d+(?:[.,]\d+)?)\s*%?\s*[,;\s]\s*(\d+(?:[.,]\d+)?)\s*%?\s*[,;]?\s*(.*)$/.exec(v);
+      if (a) (b.arrows = b.arrows || []).push({ x: Math.min(100, Math.max(0, +a[1].replace(',', '.'))), y: Math.min(100, Math.max(0, +a[2].replace(',', '.'))), t: a[3].trim() });
+      return;
+    }
     if (NORM[k]) v = NORM[k][v.toLowerCase()] || '';
     if (k === 'cols') v = Math.min(4, Math.max(2, parseInt(v, 10) || 3));
     b[k] = v;

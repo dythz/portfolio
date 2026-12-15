@@ -389,18 +389,20 @@ function baHTML(p, cfg = {}) {
   const L = cfg.beforeImg ? media(cfg.beforeImg, `${p.title} without VFX`) : poster(p, true);
   const A = cfg.afterImg ? media(cfg.afterImg, `${p.title} with VFX`) : poster(p);
   // wipe: With VFX underneath, No VFX on top cut at --x; drag anywhere, or use the handle with the arrow keys
-  return `<div class="ba" style="--x:100%"><div class="A">${A}</div><div class="L">${L}</div><div class="wl" aria-hidden="true"></div>`
+  return `<div class="ba" style="--x:100%"><div class="A">${A}</div><div class="L">${L}</div>${cfg.extra || ''}<div class="wl" aria-hidden="true"></div>`
     + `<div class="wh" role="slider" tabindex="0" aria-label="Wipe between No VFX and With VFX on ${esc(p.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12h17M8 7.5 3.5 12 8 16.5M16 7.5l4.5 4.5-4.5 4.5"/></svg></div>`
     + `<button type="button" class="pill no">No VFX</button><button type="button" class="pill yes">With VFX</button></div>`;
 }
 function wireBA(ba) {
   const h = $('.wh', ba), no = $('.pill.no', ba), yes = $('.pill.yes', ba);
   let x = 100, anim = 0;
+  const pins = $$('.pin', ba);
   // x is how much of the frame shows No VFX, from the left
   const set = v => {
     x = clamp(v, 0, 100); ba.style.setProperty('--x', x + '%');
     h.setAttribute('aria-valuenow', Math.round(x)); h.setAttribute('aria-valuetext', `Line at ${Math.round(x)}%: No VFX on the left, With VFX on the right`);
     no.style.opacity = clamp((x - 6) / 14, 0, 1); yes.style.opacity = clamp((94 - x) / 14, 0, 1);
+    pins.forEach(pn => pn.classList.toggle('off', +pn.dataset.x < x + 1));
   };
   const glide = (to, dur = 650) => {
     const from = x, id = ++anim, t0 = performance.now();
@@ -412,7 +414,7 @@ function wireBA(ba) {
   // a press on the picture moves the line there; a sideways drag follows the finger; an upright swipe still scrolls the page
   let down = null;
   ba.addEventListener('pointerdown', e => {
-    if (e.button || e.target.closest('.pill')) return;
+    if (e.button || e.target.closest('.pill,.pin')) return;
     down = { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: e.pointerType === 'mouse' || !!e.target.closest('.wh') };
     if (down.on) { anim++; ba.setPointerCapture(e.pointerId); ba.classList.add('drag'); set(at(e)); e.preventDefault(); }
   });
@@ -437,12 +439,13 @@ function wireBA(ba) {
     else if (e.key === 'Home') { e.preventDefault(); glide(0); }
     else if (e.key === 'End') { e.preventDefault(); glide(100); }
   });
+  ba._glide = glide;
   no.onclick = () => glide(100);
   yes.onclick = () => glide(0);
   // first time it comes into view, the line sweeps in from the right and stops in the middle
   set(RM ? 50 : 100);
   if (RM || !window.IntersectionObserver) return set(50);
-  const o = new IntersectionObserver(es => { if (es.some(en => en.isIntersecting)) { o.disconnect(); setTimeout(() => { if (x === 100 && !down) glide(50, 1300); }, 150); } }, { threshold: .55 });
+  const o = new IntersectionObserver(es => { if (es.some(en => en.isIntersecting)) { o.disconnect(); setTimeout(() => { if (x === 100 && !down) glide(pins.length ? 0 : 50, pins.length ? 1900 : 1300); }, 150); } }, { threshold: .55 });
   o.observe(ba);
   // project blocks take the shape of their own pictures (4:3, 16:9...) instead of the fixed frame
   const im = $('.A img', ba); if (im && ba.closest('.baone')) { const fit = () => { if (im.naturalWidth) { const k = im.naturalWidth / im.naturalHeight; ba.style.aspectRatio = k; ba.style.maxWidth = `calc(80vh * ${k.toFixed(4)})`; ba.style.marginInline = 'auto'; } }; im.complete ? fit() : im.addEventListener('load', fit); }
@@ -659,20 +662,68 @@ function player(host, p) {
 let current = null, opener = null, curPlayer = null, extraPlayers = [];
 const dropExtras = () => { extraPlayers.forEach(x => x.destroy()); extraPlayers = []; };
 /* the extra things a project can hold (meus-projetos.js / the editor): comparisons, images, videos, texts */
+/* arrows over a picture: a numbered dot where the effect is, a line and the words */
+const annHTML = A => A && A.length ? `<div class="ann">${A.map((a, k) => `<span class="pin ${a.x > 56 ? 'lf' : 'rt'}" data-x="${+a.x}" style="left:${+a.x}%;top:${+a.y}%;--d:${k}" data-a="${k}"><button type="button" aria-label="${esc(`${k + 1}. ${a.t}`)}"><i>${k + 1}</i></button>${a.t ? `<em><b></b>${esc(a.t)}</em>` : ''}</span>`).join('')}</div>` : '';
 function blocksHTML(p, ba) {
   const B = (p.blocks || []).slice();
   if (ba && !B.some(b => b.type === 'compare')) B.unshift({ type: 'compare', before: ba.beforeImg, after: ba.afterImg });
   const pic = (u, alt) => isVid(u) ? `<video src="${esc(dropbox(u))}" muted loop playsinline autoplay preload="metadata" aria-label="${esc(alt)}"></video>` : `<img src="${esc(u)}" alt="${esc(alt)}" loading="lazy">`;
+  const CYCLE = ['left', 'right', 'center'];
+  let m = 0, n = 0;
   return B.map(b => {
     const cap = b.caption ? `<p class="xcap">${esc(b.caption)}</p>` : '';
-    if (b.type === 'compare') return `<div class="xb baone"><p class="kicker">No VFX → With VFX</p>${baHTML(p, { beforeImg: b.before, afterImg: b.after })}${cap}</div>`;
-    if (b.type === 'image') return `<figure class="xb ximg sz-${b.size || 'full'}">${pic(b.src, b.caption || p.title)}${b.caption ? `<figcaption class="xcap">${esc(b.caption)}</figcaption>` : ''}</figure>`;
+    if (b.type === 'compare' || b.type === 'image') {
+      const A = (b.arrows || []).filter(a => a && isFinite(a.x) && isFinite(a.y));
+      const words = b.caption || A.some(a => a.t);
+      const side = b.side || (words ? CYCLE[m++ % 3] : 'center');
+      const num = String(++n).padStart(2, '0');
+      const media = b.type === 'compare'
+        ? baHTML(p, { beforeImg: b.before, afterImg: b.after, extra: annHTML(A) })
+        : `<div class="xpic">${pic(b.src, b.caption || p.title)}${annHTML(A)}</div>`;
+      const steps = A.filter(a => a.t).length ? `<ol class="xsteps">${A.map((a, k) => a.t ? `<li data-a="${k}"><i>${k + 1}</i><span>${esc(a.t)}</span></li>` : '').join('')}</ol>` : '';
+      const kick = b.type === 'compare' ? '<p class="kicker">No VFX → With VFX</p>' : '';
+      const text = words || b.type === 'compare' ? `<div class="xt"><span class="xn">${num}</span>${kick}${b.caption ? `<p class="xlead">${esc(b.caption)}</p>` : ''}${steps}</div>` : '';
+      return `<section class="xb xrow side-${side}${b.type === 'image' ? ' sz-' + (b.size || 'full') : ''}${b.type === 'compare' ? ' iscmp' : ''}"><div class="xm">${media}</div>${text}</section>`;
+    }
     if (b.type === 'frames') return `<figure class="xb xfr c${b.cols || 3}"><div class="g">${b.files.map((f, j) => pic(f, `${p.title}, frame ${j + 1}`)).join('')}</div>${b.caption ? `<figcaption class="xcap">${esc(b.caption)}</figcaption>` : ''}</figure>`;
-    if (b.type === 'imgtext') return `<div class="xb xit side-${b.side || 'left'}">${b.src ? `<figure>${pic(b.src, b.title || p.title)}</figure>` : ''}<div class="t story">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}<div class="xbody">${paras(b.body)}</div></div></div>`;
+    if (b.type === 'imgtext') return `<div class="xb xit side-${b.side === 'right' ? 'right' : 'left'}">${b.src ? `<figure>${pic(b.src, b.title || p.title)}</figure>` : ''}<div class="t story">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}<div class="xbody">${paras(b.body)}</div></div></div>`;
     if (b.type === 'video') return `<div class="xb xvid"><div class="player" data-xsrc="${esc(b.src)}" data-xcap="${esc(b.caption || '')}"></div>${cap}</div>`;
     if (b.type === 'text') return `<div class="xb xtxt story al-${b.align || 'left'}">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}<div class="xbody">${paras(b.body)}</div></div>`;
     return '';
   }).join('');
+}
+/* the project page comes alive: blocks rise in as they scroll into view, a comparison shows the plate first and then the VFX, the arrows draw in, and a dot and its line in the list light up together */
+let blockIO = null;
+function wireBlocks(box, dlg) {
+  if (blockIO && blockIO.disconnect) blockIO.disconnect();
+  const X = $$('.xb', box);
+  // a comparison takes the shape of its picture, so the arrows sit where they were placed
+  $$('.xrow .ba', box).forEach(b => $$('img,video', b).forEach(m => {
+    const fit = () => { const w = m.naturalWidth || m.videoWidth, h = m.naturalHeight || m.videoHeight; if (w && h && m.closest('.A')) b.style.aspectRatio = `${w} / ${h}`; };
+    if (m.complete || m.readyState > 0) fit(); m.addEventListener('load', fit); m.addEventListener('loadedmetadata', fit);
+  }));
+  const enter = el => {
+    if (el.classList.contains('in')) return; el.classList.add('in');
+  };
+  if (RM || !('IntersectionObserver' in window)) X.forEach(enter);
+  else { blockIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { enter(e.target); blockIO.unobserve(e.target); } }), { root: dlg, threshold: .18 }); X.forEach(x => blockIO.observe(x)); }
+  $$('.xrow', box).forEach(row => {
+    const hot = (k, on) => $$(`[data-a="${k}"]`, row).forEach(x => x.classList.toggle('hot', on));
+    $$('[data-a]', row).forEach(x => {
+      x.addEventListener('mouseenter', () => hot(x.dataset.a, true));
+      x.addEventListener('mouseleave', () => hot(x.dataset.a, false));
+    });
+    $$('.pin button', row).forEach(bt => bt.addEventListener('click', e => {
+      e.stopPropagation(); const k = bt.parentElement.dataset.a, on = !bt.parentElement.classList.contains('open');
+      $$('.pin.open', row).forEach(x => x.classList.remove('open'));
+      bt.parentElement.classList.toggle('open', on); hot(k, on);
+      if (!on) $$('.hot', row).forEach(x => x.classList.remove('hot'));
+    }));
+    $$('.xsteps li', row).forEach(li => li.addEventListener('click', () => {
+      const b = $('.ba', row); if (b && b._glide) b._glide(0);
+      const pin = $(`.pin[data-a="${li.dataset.a}"]`, row); if (pin) $('button', pin).click();
+    }));
+  });
 }
 function openProject(id, from) {
   const p = byId(id); if (!p) return;
@@ -694,6 +745,7 @@ function openProject(id, from) {
     <div class="nextp"><button type="button" data-id="${esc(prev.id)}">← ${esc(prev.title)}</button><button type="button" data-id="${esc(next.id)}">${esc(next.title)} →</button></div>`;
   curPlayer = player($('.player', box), p);
   $$('.ba', box).forEach(wireBA);
+  wireBlocks(box, dlg);
   $$('[data-xsrc]', box).forEach((h, j) => extraPlayers.push(player(h, { id: p.id + '-x' + j, title: h.dataset.xcap || p.title, video: h.dataset.xsrc })));
   $$('.nextp button', box).forEach(b => b.onclick = () => { openProject(b.dataset.id); dlg.scrollTop = 0; });
   dlg.hidden = false; void dlg.offsetWidth; dlg.classList.add('open');
