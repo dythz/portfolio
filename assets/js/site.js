@@ -11,7 +11,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => 1 - Math.pow(1 - t, 3);
 const eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 let uid = 0; const nid = p => p + (++uid);
-const logo = (fill = 'currentColor', cls = '') => `<svg class="logo ${cls}" viewBox="-198 -1867 4139 2055" aria-hidden="true"><use href="#lg" fill="${fill}"/></svg>`;
+const logo = (fill = 'currentColor', cls = '') => `<svg class="logo ${cls}" viewBox="0 0 4139 2055" aria-hidden="true"><use href="#lg" fill="${fill}"/></svg>`;
 const tag = (t = 'Placeholder') => S.showPlaceholderTags ? `<span class="tbdtag">${esc(t)}</span>` : '';
 if (!S.showPlaceholderTags) document.documentElement.classList.add('no-tags');
 const IG = S.instagram;

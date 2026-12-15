@@ -447,6 +447,8 @@ html{scrollbar-color:var(--sage) transparent;caret-color:var(--brick)}
 .hud .tl{grid-column:1;grid-row:1;display:flex;gap:14px;align-items:center;font:500 12px var(--mono);letter-spacing:.06em;align-self:start;margin-top:calc(var(--navh) + 4px)}
 .hud .tl>span{background:#0f1c1366;border:1px solid #ffffff26;border-radius:8px;padding:7px 10px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .hud .tl b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--yellow)}
+/* the player's corner .tc rule is absolute; keep the HUD timecode inside its chip */
+.hud .tl b.tc{position:static;font:inherit;font-weight:600;opacity:1;letter-spacing:inherit}
 .hud .rec{display:inline-flex;align-items:center;gap:7px}
 .hud .rec i{width:8px;height:8px;border-radius:50%;background:var(--brick);animation:blink 1s steps(2,start) infinite}
 @keyframes blink{to{visibility:hidden}}
@@ -470,7 +472,7 @@ html{scrollbar-color:var(--sage) transparent;caret-color:var(--brick)}
 .roll .r1,.roll .r2{display:flex;white-space:pre}
 .roll .c{display:inline-block;transition:transform .5s cubic-bezier(.65,0,.35,1) calc(var(--i) * 16ms)}
 .cta:hover .roll .c,.split:hover .roll .c{transform:translateY(-100%)}
-.split>span.roll{display:inline-flex;flex-direction:column;justify-content:center;height:48px;line-height:48px}
+.split>span.roll{display:inline-flex;flex-direction:column;justify-content:flex-start;height:48px;line-height:48px}
 .split .roll .r1,.split .roll .r2{height:48px;align-items:center}
 
 /* headings that rise letter by letter */
