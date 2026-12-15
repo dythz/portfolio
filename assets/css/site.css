@@ -1040,3 +1040,11 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .proj .info:not(.nostory) .story::before{content:"About the project";display:block;font:600 13px var(--ui);letter-spacing:-.01em;color:var(--brick);margin-bottom:12px}
 .proj .story>p:first-of-type,.proj .story .story1>p:first-child,.proj .story>dl>dd:first-of-type p:first-child{font-size:clamp(20px,2vw,26px);line-height:1.42;letter-spacing:-.035em;color:var(--text);font-weight:500}
 @media(min-width:860px){.proj .story{position:sticky;top:110px;padding-top:6px}}
+
+/* ---------- player: volume slider next to the mute button ---------- */
+.pl .volw{display:flex;align-items:center;gap:4px}
+.pl .vol{-webkit-appearance:none;appearance:none;width:0;opacity:0;height:4px;border-radius:99px;margin:0;background:linear-gradient(90deg,#fff 0 var(--v,100%),#ffffff40 var(--v,100%) 100%);cursor:pointer;transition:width .25s var(--ease),opacity .2s,margin .25s}
+.pl .volw:hover .vol,.pl .vol:focus-visible,.pl .volw:focus-within .vol{width:84px;opacity:1;margin:0 6px 0 2px}
+.pl .vol::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006}
+.pl .vol::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:#fff}
+@media(hover:none){.pl .vol{width:64px;opacity:1;margin:0 4px}}

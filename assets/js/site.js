@@ -331,7 +331,7 @@ function instagram() {
     send: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3 3 10.2l7.2 3 3 7.3L21.5 3zM10.2 13.2 21.5 3"/></svg>',
     save: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.5h13v17l-6.5-5-6.5 5z"/></svg>'
   };
-  ring.innerHTML = items.map((p, j) => `<a style="--i:${j}" href="${esc(p.post || IG.profile)}" target="_blank" rel="noopener" draggable="false" aria-label="${esc(p.title)}: open the post on Instagram"${j >= N ? ' aria-hidden="true"' : ''}><div class="post igp"><div class="ph"><span class="av">${logo()}</span><span class="who"><b>${esc(IG.handle)}</b><small>${esc(p.artist || p.services)}</small></span><span class="mo" aria-hidden="true">•••</span></div><div class="im">${poster(p)}</div><div class="pa">${ic.like}${ic.talk}${ic.send}<i></i>${ic.save}</div><p class="pc"><b>${esc(IG.handle)}</b> ${esc(p.title)} · ${esc(p.services)}</p></div></a>`).join('');
+  ring.innerHTML = items.map((p, j) => `<a style="--i:${j}" href="#${esc(p.id)}" data-open="${esc(p.id)}" draggable="false" aria-label="${esc(p.title)}: open the project"${j >= N ? ' aria-hidden="true"' : ''}><div class="post igp"><div class="ph"><span class="av">${logo()}</span><span class="who"><b>${esc(IG.handle)}</b><small>${esc(p.artist || p.services)}</small></span><span class="mo" aria-hidden="true">•••</span></div><div class="im">${poster(p)}</div><div class="pa">${ic.like}${ic.talk}${ic.send}<i></i>${ic.save}</div><p class="pc"><b>${esc(IG.handle)}</b> ${esc(p.title)} · ${esc(p.services)}</p></div></a>`).join('');
   dots.innerHTML = PROJECTS.map(() => '<i></i>').join('');
   const cards = $$('a', ring), dl = $$('i', dots);
   let R = 600, off = 0, vel = 0, drag = false, lx = 0, dist = 0, target = null, rot = 0, front = -1, spd = 9, hov = false, idle = 0;
@@ -341,6 +341,7 @@ function instagram() {
   addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - lx; lx = e.clientX; dist += Math.abs(dx); const d = -dx * .12; off += d; vel = d / .016; }, { passive: true });
   const up = () => { drag = false; }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
   igc.addEventListener('click', e => { if (dist > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
+  igc.addEventListener('click', e => { const a = e.target.closest('a[data-open]'); if (!a || dist > 6) return; e.preventDefault(); openProject(a.dataset.open, a); });
   const snapTo = dir => { idle = 0; target = off + (Math.round(rot / step) * step + dir * step - rot); vel = 0; };
   $('.pv', sec).onclick = () => snapTo(1); $('.nx', sec).onclick = () => snapTo(-1);
   igc.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { e.preventDefault(); snapTo(1); } if (e.key === 'ArrowRight') { e.preventDefault(); snapTo(-1); } });
@@ -498,6 +499,7 @@ document.addEventListener('click', e => {
 });
 function pricing() {
   const sec = $('#pricing'), P = S.pricing;
+  if (!sec) return;
   const pos = [[-10, -20], [40, 10], [0, 40], [50, -30]], cols = ['#6A994E99', '#A7C957aa', '#38664166', '#e9dfc4'];
   $('.aurora').innerHTML = cols.map((c, i) => `<i style="left:${pos[i][0]}%;top:${pos[i][1]}%;background:radial-gradient(circle,${c} 0,transparent 65%)"></i>`).join('');
   // rising ink, word by word
@@ -698,7 +700,7 @@ function player(host, p) {
       <span class="time">0:00</span>
       ${hasBefore ? '<button type="button" class="vfxt" aria-pressed="true" title="Show the shot without and with VFX">With VFX</button>' : ''}
       ${real ? `<div class="qual"><button type="button" class="q" aria-haspopup="menu" aria-expanded="false" aria-label="Video quality">${esc(q || 'HD')}</button><div class="qm" role="menu" hidden></div></div>` : ''}
-      <button type="button" class="snd" aria-label="Mute">${ICON.snd}</button><button type="button" class="fs" aria-label="Full screen">${ICON.fs}</button></div>
+      <div class="volw"><button type="button" class="snd" aria-label="Mute">${ICON.snd}</button><input class="vol" type="range" min="0" max="1" step="0.02" value="1" aria-label="Volume"></div><button type="button" class="fs" aria-label="Full screen">${ICON.fs}</button></div>
     <div class="endscr"><button type="button" class="again">↺ Watch again</button><div class="prof"><div class="top2"><span class="bigav">${logo()}</span><div><b>${esc(IG.handle)}</b><small>${esc(IG.bio)}</small></div></div><p>Want this in your video?</p><div class="row"><a href="${esc(IG.dm)}" target="_blank" rel="noopener" data-msg="Hi! I saw ${esc(p.title)} on your site and I want VFX for my music video.">Send a DM</a><a href="${esc(IG.profile)}" target="_blank" rel="noopener">Follow</a></div></div></div>
   </div>`;
   const pl = $('.pl', host), trk = $('.trk', pl), bar = $('b', trk), time = $('.time', pl), pp = $('.pp', pl), vt = $('.vfxt', pl), end = $('.endscr', pl);
@@ -748,7 +750,14 @@ function player(host, p) {
   (v || cv).addEventListener('click', toggle);
   $('.again', end).onclick = () => { seek(0); play(); };
   if (vt) vt.onclick = () => { vfx = !vfx; vt.textContent = vfx ? 'With VFX' : 'No VFX'; vt.classList.toggle('off', !vfx); vt.setAttribute('aria-pressed', vfx); pl.classList.toggle('raw', !vfx); if (bv) bv.currentTime = v.currentTime; };
-  const snd = $('.snd', pl); snd.onclick = () => { const m = real ? (v.muted = !v.muted) : (snd._m = !snd._m); snd.innerHTML = m ? ICON.mute : ICON.snd; snd.setAttribute('aria-label', m ? 'Unmute' : 'Mute'); };
+  const snd = $('.snd', pl), vol = $('.vol', pl);
+  let lastVol = 1;
+  const volPaint = () => { const m = real ? (v.muted || v.volume === 0) : !!snd._m; const lv = real ? (v.muted ? 0 : v.volume) : (m ? 0 : 1); snd.innerHTML = m ? ICON.mute : ICON.snd; snd.setAttribute('aria-label', m ? 'Unmute' : 'Mute'); vol.value = lv; vol.style.setProperty('--v', (lv * 100).toFixed(0) + '%'); };
+  snd.onclick = () => { if (real) { if (v.muted || v.volume === 0) { v.muted = false; if (v.volume === 0) v.volume = lastVol || 1; } else { lastVol = v.volume; v.muted = true; } } else snd._m = !snd._m; volPaint(); };
+  vol.addEventListener('input', () => { const x = +vol.value; if (real) { v.volume = x; v.muted = x === 0; if (x > 0) lastVol = x; } else snd._m = x === 0; volPaint(); });
+  ['pointerdown', 'click', 'keydown'].forEach(t => vol.addEventListener(t, e => e.stopPropagation()));
+  if (real) v.addEventListener('volumechange', volPaint);
+  volPaint();
   $('.fs', pl).onclick = () => {
     if (document.fullscreenElement) { document.exitFullscreen(); return; }
     const f = pl.requestFullscreen || pl.webkitRequestFullscreen;
