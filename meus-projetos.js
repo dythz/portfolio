@@ -15,6 +15,8 @@
     projeto (site/#nome): só letras minúsculas, números e hífen.
   - A ordem aqui é a ordem no site: o primeiro é o mais novo.
   - O que ficar vazio não aparece no site (sem etiqueta "coming").
+  - Projeto sem vídeo não aparece no site. Coloque o link do vídeo e ele volta.
+  - Para esconder um projeto sem apagar, escreva a linha: show: no
   - Para tirar um projeto, apague o bloco dele inteiro.
   - Para criar um projeto, copie um bloco, mude o "=== nome" e preencha.
   - Não use o acento grave (a crase invertida, a tecla do lado do 1): ela

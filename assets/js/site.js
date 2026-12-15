@@ -37,7 +37,7 @@ const ICON = {
 const fromText = txt => {
   const KEY = { title: 'title', 'título': 'title', titulo: 'title', artist: 'artist', artista: 'artist', year: 'year', ano: 'year',
     type: 'services', tipo: 'services', services: 'services', video: 'video', 'vídeo': 'video', 'no vfx': 'before', 'sem vfx': 'before', before: 'before',
-    cover: 'thumb', capa: 'thumb', thumb: 'thumb', post: 'post' };
+    cover: 'thumb', capa: 'thumb', thumb: 'thumb', post: 'post', show: 'show', mostrar: 'show' };
   const SEC = { 'the brief': 'brief', brief: 'brief', briefing: 'brief', 'what i did': 'did', 'o que eu fiz': 'did', 'the result': 'result', result: 'result', resultado: 'result' };
   const slug = t => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const out = [];
@@ -65,7 +65,8 @@ const fromText = txt => {
 };
 let fromFile = [];
 try { if (typeof window.PROJETOS === 'string') fromFile = fromText(window.PROJETOS); } catch (e) { fromFile = []; }
-const PROJECTS = (fromFile.length ? fromFile : S.projects).filter(p => p && p.title);
+/* only projects with a video show up; "show: no" hides one by hand */
+const PROJECTS = (fromFile.length ? fromFile : S.projects).filter(p => p && p.title && p.video && !/^(no|n[aã]o|off|false)$/i.test(String(p.show || '').trim()));
 S.projects = PROJECTS;
 /* a write-up: paragraphs split by a blank line */
 const paras = v => String(v || '').trim().split(/\n\s*\n/).filter(Boolean).map(x => `<p>${esc(x.trim()).replace(/\n/g, '<br>')}</p>`).join('');
