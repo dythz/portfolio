@@ -190,7 +190,10 @@ function ribbon() {
 
 function intro() {
   const sec = $('#top'), pin = $('.pin', sec), brand = $('.nav .brand'), nav = $('.nav'), green = $('.green', pin), hint = $('.scrollhint', sec);
+  pixels(green);
   snow(green, innerWidth < 600 ? 60 : 110, true);
+  const hud = $('.hud', sec), tcEl = $('.tc', sec); $('.bl', hud).textContent = S.hero.lead || '';
+  const t0 = performance.now();
   const lg = document.createElement('div'); lg.className = 'lg3d'; lg.setAttribute('aria-hidden', 'true');
   // white logo on green; a pine copy fades in on top as it flies into the light nav
   let layers = `<div class="lay" style="color:#fff">${logo()}</div><div class="lay ink" style="color:var(--pine);opacity:0;transform:translateZ(.5px)">${logo()}</div>`;
@@ -208,6 +211,8 @@ function intro() {
     nav.style.setProperty('--nk', nk.toFixed(3)); nav.style.pointerEvents = nk > .5 ? '' : 'none';
     green.style.opacity = clamp(1 - k * 1.25, 0, 1);
     hint.style.opacity = clamp(1 - k * 4, 0, 1);
+    const ho = clamp(1 - k * 2.2, 0, 1); hud.style.opacity = ho; hud.style.visibility = ho < .02 ? 'hidden' : '';
+    if (!RM && ho > 0) { const fr = Math.floor((now - t0) / 1000 * 24); const p2 = n => String(n).padStart(2, '0'); tcEl.textContent = `${p2(Math.floor(fr / 86400))}:${p2(Math.floor(fr / 1440) % 60)}:${p2(Math.floor(fr / 24) % 60)}:${p2(fr % 24)}`; }
     if (!done) {
       // centre on the green panel the visitor actually sees, in pixels (not on 50% of the window)
       const pr = pin.getBoundingClientRect(), br = brand.getBoundingClientRect();
@@ -562,9 +567,157 @@ function footer() {
   $('#year').textContent = new Date().getFullYear();
 }
 
+
+/* ---------- hero card: pixel field (craft.wild.as idea), denser at the edges, brighter under the pointer ---------- */
+function pixels(host) {
+  const s = canvasIn(host, 'px'); if (!s.ctx) return;
+  let mx = -1e4, my = -1e4;
+  addEventListener('pointermove', e => { const r = s.c.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; }, { passive: true });
+  const pal = ['#2b4a33', '#386641', '#6A994E', '#A7C957', '#F2E8CF', '#BC4749'];
+  watch(host);
+  loop(host, t => {
+    const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h);
+    const cs = w < 600 ? 13 : 17, cols = Math.ceil(w / cs), rows = Math.ceil(h / cs), T = RM ? 0 : t;
+    for (let jj = 0; jj < rows; jj++) {
+      const yy = jj / rows, edge = Math.pow(Math.abs(yy - .5) * 2, 1.7);
+      for (let ii = 0; ii < cols; ii++) {
+        const xx = ii / cols;
+        const n = Math.sin(xx * 6.1 + T * .35) * Math.cos(yy * 5.3 - T * .27) * .5 + Math.sin((xx + yy) * 11.7 + T * .6) * .25 + Math.sin(xx * 23.3 - yy * 17.1 + T * .9) * .15;
+        const hs = Math.sin(ii * 127.1 + jj * 311.7) * 43758.5453, rr = hs - Math.floor(hs);
+        let v = (n * .5 + .5) * .62 + edge * .6 + (rr - .5) * .28;
+        const dx = ii * cs + cs / 2 - mx, dy = jj * cs + cs / 2 - my, d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 170) v += (1 - d / 170) * .55;
+        if (v < .66) continue;
+        ctx.fillStyle = pal[Math.min(pal.length - 1, Math.floor((v - .66) / .11))];
+        ctx.fillRect(ii * cs + 1, jj * cs + 1, cs - 2, cs - 2);
+      }
+    }
+  });
+}
+
+/* ---------- frame ruler on the left edge (metic.studio idea, counted in frames) ---------- */
+function ruler() {
+  const r = $('.ruler'); if (!r) return;
+  const STEP = 80; let labels = [];
+  const build = () => { r.innerHTML = ''; labels = Array.from({ length: Math.ceil(innerHeight / STEP) + 2 }, () => { const s = document.createElement('span'); r.append(s); return s; }); draw(); };
+  const draw = () => {
+    const off = scrollY % STEP, base = Math.floor(scrollY / STEP);
+    r.style.backgroundPositionY = -off + 'px';
+    labels.forEach((s, i) => { s.style.transform = `translateY(${i * STEP - off}px)`; s.textContent = String((base + i) * 8).padStart(5, '0'); });
+  };
+  addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true });
+  addEventListener('resize', build); build();
+}
+
+/* ---------- letters that roll on hover (jeton.com idea) ---------- */
+function rollText() {
+  if (!matchMedia('(hover:hover)').matches || RM) return;
+  $$('.cta>span, .split>span').forEach(sp => {
+    const txt = sp.textContent; if (!txt.trim()) return;
+    const row = cls => `<span class="${cls}">${[...txt].map((ch, i) => `<span class="c" style="--i:${i}">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('')}</span>`;
+    sp.closest('a').setAttribute('aria-label', (sp.closest('a').getAttribute('aria-label') || txt));
+    sp.classList.add('roll'); sp.setAttribute('aria-hidden', 'true');
+    sp.innerHTML = row('r1') + row('r2');
+  });
+}
+
+/* ---------- headings that rise letter by letter when they come into view ---------- */
+function splitHeads() {
+  $$('.splt').forEach(h => {
+    const txt = h.textContent.trim(); let k = 0;
+    h.setAttribute('aria-label', txt);
+    h.innerHTML = txt.split(' ').map(w => `<span class="wd" aria-hidden="true">${[...w].map(ch => `<span class="ch" style="--i:${k++}">${esc(ch)}</span>`).join('')}</span>`).join(' ');
+    const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { h.classList.add('in'); o.unobserve(h); } }), { rootMargin: '0px 0px -12% 0px' });
+    o.observe(h);
+  });
+}
+
+/* ---------- manifesto: giant words blur in with the scroll, the last line in red (air.inc + terradeninguem.com ideas) ---------- */
+function manifesto() {
+  const m = S.manifesto; const sec = $('#manifesto'); if (!m || !sec) return;
+  $('.mlbl', sec).textContent = m.label || '';
+  const h = $('.mtx', sec);
+  h.innerHTML = words(m.text, 'mw') + ` <span class="hot">${words(m.hot, 'mw')}<svg class="sq" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20 C 40 4, 62 28, 96 15 S 152 3, 186 18 S 252 29, 296 9"/></svg></span>`;
+  const ws = $$('.mw', h), sq = $('.sq path', h);
+  let L = 400; try { L = sq.getTotalLength(); } catch (e) { }
+  sq.style.strokeDasharray = L; sq.style.strokeDashoffset = L;
+  const upd = () => {
+    const H = innerHeight;
+    ws.forEach(w => { const top = w.getBoundingClientRect().top; const p = RM ? 1 : clamp((H * .92 - top) / (H * .42), 0, 1); w.style.opacity = (.1 + .9 * p).toFixed(3); w.style.filter = p > .99 ? 'none' : `blur(${((1 - p) * 10).toFixed(1)}px)`; w.style.transform = `translateY(${((1 - p) * 26).toFixed(1)}px)`; });
+    const ht = $('.hot', h).getBoundingClientRect().top, hp = RM ? 1 : clamp((H * .7 - ht) / (H * .3), 0, 1);
+    sq.style.strokeDashoffset = (L * (1 - hp)).toFixed(1);
+  };
+  addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true }); addEventListener('resize', upd); upd();
+  // halftone dots behind the words; they swell under the pointer
+  const ht = $('.halftone', sec), s = canvasIn(ht, 'hf'); if (!s.ctx) return;
+  let mx = -1e4, my = -1e4;
+  sec.addEventListener('pointermove', e => { const r = s.c.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; }, { passive: true });
+  sec.addEventListener('pointerleave', () => { mx = my = -1e4; });
+  watch(sec);
+  loop(sec, t => {
+    const { ctx, w, h: hh } = s; ctx.clearRect(0, 0, w, hh);
+    const g = w < 600 ? 11 : 15, T = RM ? 0 : t;
+    ctx.fillStyle = '#6A994E';
+    for (let y = g / 2; y < hh; y += g) for (let x = g / 2; x < w; x += g) {
+      // a soft figure on the right, like a halftone print of a performer
+      const fx = (x - w * .74) / (w * .2), fy = (y - hh * .42) / (hh * .3);
+      const head = Math.exp(-(fx * fx + fy * fy) * 2.2);
+      const by = (y - hh * 1.05) / (hh * .5), bx = (x - w * .74) / (w * .34);
+      const body = Math.exp(-(bx * bx + by * by) * 1.6);
+      let v = Math.max(head, body) * .9 + Math.sin(x * .02 + y * .015 + T * .8) * .06;
+      const d = Math.hypot(x - mx, y - my); if (d < 150) v += (1 - d / 150) * .6;
+      const r = clamp(v, 0, 1) * g * .48; if (r < .5) continue;
+      ctx.globalAlpha = .26 + clamp(v, 0, 1) * .3; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  });
+}
+
+/* ---------- process: pinned, the four steps slide across (terradeninguem.com idea) ---------- */
+function process() {
+  const sec = $('#process'); if (!sec || !S.process) return;
+  const p0 = PROJECTS[0] || { title: 'Title', poster: { material: 'chrome', scene: 'bw' } };
+  const marks = Array.from({ length: 7 }, (_, i) => `<i style="--x:${[18, 34, 62, 78, 26, 55, 82][i]}%;--y:${[22, 64, 30, 70, 44, 82, 48][i]}%;--d:${i * .37}s"></i>`).join('');
+  const vis = [
+    `${poster(p0, true)}<span class="vt">RAW PLATE</span><span class="vf"><i></i><i></i><i></i><i></i></span>`,
+    `${poster(p0, true)}<span class="trk" aria-hidden="true">${marks}</span><span class="vt">CAMERA SOLVE</span>`,
+    `<span class="wf"><b>${esc(p0.title)}</b></span><span class="vt">3D BUILD</span>`,
+    `${poster(p0)}<span class="vt hotp">FINAL COMP</span>`
+  ];
+  const tr = $('.track', sec);
+  tr.innerHTML = S.process.map((st, i) => `<article class="step" role="listitem"><div class="vis">${vis[i % 4]}</div><div class="stx"><span class="num" aria-hidden="true">0${i + 1}</span><h3>${esc(st.name)}</h3><p>${esc(st.text)}</p></div></article>`).join('');
+  const bar = $('.pbar i', sec);
+  let max = 0;
+  const size = () => { max = Math.max(0, tr.scrollWidth - innerWidth + 24); sec.style.height = (innerHeight + max * 1.1) + 'px'; upd(); };
+  const upd = () => {
+    const p = clamp((scrollY - sec.offsetTop) / ((sec.offsetHeight - innerHeight) || 1), 0, 1);
+    tr.style.transform = `translate3d(${(-p * max).toFixed(1)}px,0,0)`; bar.style.transform = `scaleX(${p.toFixed(3)})`;
+    $$('.step', tr).forEach((s2, i, a) => s2.classList.toggle('on', p >= i / a.length - .02));
+  };
+  addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true });
+  addEventListener('resize', size);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+  size();
+}
+
+/* ---------- portfolio: an x-ray lens shows the raw plate under the finished shot (metic.studio idea) ---------- */
+function xray() {
+  if (!matchMedia('(hover:hover)').matches) { const xh = $('.xhint'); if (xh) xh.hidden = true; return; }
+  $$('#grid .card').forEach(c => {
+    const p = byId(c.dataset.id); if (!p) return;
+    const ba = (S.beforeAfter || []).find(b => b.project === p.id && b.beforeImg);
+    const raw = ba ? `<div class="pst"><img src="${esc(ba.beforeImg)}" alt="" loading="lazy"></div>` : poster(p, true);
+    const x = document.createElement('div'); x.className = 'xr'; x.setAttribute('aria-hidden', 'true');
+    x.innerHTML = `${raw}<i class="gr"></i><span class="xl">RAW PLATE</span>`;
+    const ring = document.createElement('i'); ring.className = 'ring2'; ring.setAttribute('aria-hidden', 'true');
+    c.querySelector('.pst').after(x, ring); delete c.dataset.cur;
+    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); c.style.setProperty('--x', (e.clientX - r.left) + 'px'); c.style.setProperty('--y', (e.clientY - r.top) + 'px'); }, { passive: true });
+  });
+}
+
 /* ---------- start ---------- */
 const run = (name, fn) => { try { fn(); } catch (e) { console.error('[' + name + ']', e); } };
-run('grid', grid); run('nav', nav); run('intro', intro); run('instagram', instagram);
+run('grid', grid); run('xray', xray); run('nav', nav); run('intro', intro); run('instagram', instagram); run('manifesto', manifesto); run('process', process); run('ruler', ruler); run('split', splitHeads);
 run('pricing', pricing); run('about', about);
-run('footer', footer); run('project', projectDialog); run('fit', fits); run('cursor', cursor);
+run('footer', footer); run('project', projectDialog); run('fit', fits); run('roll', rollText); run('cursor', cursor);
 })();

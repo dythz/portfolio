@@ -33,3 +33,8 @@ Para publicar no GitHub Pages: Settings > Pages > Deploy from a branch > `main` 
 - `assets/css/site.css`: cores e fontes ficam no topo, em `:root`. O fundo do site é branco (`--bg`) com o degradê verde por cima (`.aurora`, feito em `pricing()` no site.js), o texto é `--text`, e as cores de Natal ficam nos detalhes
 - `assets/js/site.js`: animações, player, carrossel, antes/depois
 - `preview/`: a página das 3 variações de cada parte
+
+## Frase grande e passos (content.js)
+- `manifesto`: a frase gigante depois do carrossel. `hot` é a parte em vermelho com o risco embaixo.
+- `process`: os 4 passos que deslizam para o lado ("How a shot gets made"). Pode mudar o nome e o texto de cada um.
+- A lente "raw plate" no portfólio usa o `beforeImg` do projeto em `beforeAfter` quando você mandar; até lá mostra a versão sem cor do quadro.

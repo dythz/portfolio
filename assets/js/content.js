@@ -27,6 +27,17 @@ window.SITE = {
     lead: 'VFX & compositing for music videos. Working remote with artists and directors in the US.'
   },
 
+  // big statement after the carousel; `hot` is drawn in red with a hand-drawn line under it
+  manifesto: { label: 'Why VFX', text: 'No crane. No explosion. No budget for it.', hot: 'Still in your video.' },
+
+  // the 4 steps that slide across in "How a shot gets made"
+  process: [
+    { name: 'Plate', text: 'You send the clip straight from the shoot.' },
+    { name: 'Track', text: 'I track the camera so every effect sticks to the shot.' },
+    { name: 'Build', text: 'Titles and elements get built and lit in 3D.' },
+    { name: 'Comp', text: 'It all gets blended into the frame until it looks shot for real.' }
+  ],
+
   ribbon: 'No VFX → With VFX • DM “VFX” on Instagram • ',
 
   /*
