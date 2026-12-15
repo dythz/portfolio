@@ -38,7 +38,7 @@ svg.logo{display:block;width:100%;height:auto;overflow:visible}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
 .H{font:400 clamp(40px,8vw,104px)/.9 var(--head);text-transform:uppercase;margin:0;letter-spacing:.005em}
 .H2{font:400 clamp(34px,6vw,72px)/.92 var(--head);text-transform:uppercase;margin:0;letter-spacing:.005em}
-.kicker{font:600 12px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--brick);margin:0 0 12px}
+.kicker{font:600 15px var(--ui);letter-spacing:-.01em;color:var(--brick);margin:0 0 12px}
 .lead{font:500 clamp(18px,2.2vw,24px)/1.3 var(--body);letter-spacing:-.04em;color:var(--soft);max-width:34ch;margin:14px 0 0}
 section{position:relative}
 .sec{padding:clamp(80px,12vw,150px) 0}
@@ -113,7 +113,7 @@ section{position:relative}
 /* giant full-width type (UGLYCASH reference): each .ln is sized to fill the row */
 .fit .ln{display:block;white-space:nowrap;line-height:.84;width:max-content}
 .H.fit{letter-spacing:-.005em}
-.metabar{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 16px;border-top:1.5px solid var(--text);padding-top:10px;margin-bottom:clamp(24px,4vw,44px);font:600 12px var(--ui);letter-spacing:.02em;text-transform:uppercase}
+.metabar{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 16px;border-top:1.5px solid var(--text);padding-top:10px;margin-bottom:clamp(24px,4vw,44px);font:600 14px var(--ui);letter-spacing:-.01em}
 @media(min-width:760px){.metabar{grid-template-columns:1fr 2fr 2fr auto}}
 .srow{display:grid;gap:18px;align-items:end;margin-top:26px}
 @media(min-width:860px){.srow{grid-template-columns:1fr auto}}
@@ -160,7 +160,7 @@ section{position:relative}
 .insta .dots{display:flex;gap:6px}
 .insta .dots i{width:7px;height:7px;border-radius:50%;background:#14201a26;transition:background .2s,transform .2s}
 .insta .dots i.on{background:var(--brick);transform:scale(1.3)}
-.post{display:flex;flex-direction:column;height:100%;background:#fff;border:1px solid #14201a1a;border-radius:16px;overflow:hidden;color:var(--text);box-shadow:0 18px 40px #14201a26;font:500 11px var(--ui);letter-spacing:0}
+.post{display:flex;flex-direction:column;height:100%;background:#fff;border-radius:16px;overflow:hidden;color:var(--text);box-shadow:0 0 0 1px #14201a0d,0 18px 40px #14201a26;font:500 11px var(--ui);letter-spacing:0}
 .post .ph{display:flex;align-items:center;gap:7px;padding:8px 9px}
 .post .av{width:22px;height:22px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;flex:none}
 .post .av .logo{width:17px;color:#000}
@@ -247,7 +247,7 @@ section{position:relative}
 .ink text{font-family:var(--head);text-transform:uppercase}
 .tiers{display:grid;gap:14px;margin-top:30px;perspective:900px}
 @media(min-width:860px){.tiers{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.tier{border-radius:24px;padding:24px 20px 20px;background:#ffffffd9;color:var(--text);border:1px solid var(--line);backdrop-filter:blur(6px);transition:transform .3s;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px #1e352433}
+.tier{border-radius:24px;padding:24px 20px 20px;background:#ffffffd9;color:var(--text);border:0;backdrop-filter:blur(6px);transition:transform .3s;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px #1e352433}
 .tier.mid{background:var(--hunter);color:var(--cream);box-shadow:0 0 0 2px var(--yellow),0 24px 60px #1e352455}
 .tier.mid ul{color:#f2e8cfcc}
 .tier h3{margin:0;font:400 26px var(--head);text-transform:uppercase;letter-spacing:.02em}
@@ -356,3 +356,9 @@ html.lock,html.lock body{overflow:hidden}
 .cur.on{transform:scale(1)}
 @media(hover:none){.cur{display:none}}
 .cta{will-change:transform}
+
+/* phone polish (Emil Kowalski mobile-native skill): no grey tap flash, no zoom on the search box, safe area under the notch */
+a,button,.card,.igc,.ba{-webkit-tap-highlight-color:transparent}
+@media(max-width:900px){.srch input{font-size:16px}}
+.nav{top:max(12px,env(safe-area-inset-top))}
+@media(hover:hover){.tier:hover{box-shadow:0 0 0 1px #14201a14,0 28px 60px #14201a2e}}

@@ -252,7 +252,7 @@ function instagram() {
   const igc = $('.igc', sec), ring = $('.ring', igc), dots = $('.dots', sec);
   igc.dataset.cur = 'Drag';
   const N = PROJECTS.length, step = 360 / N;
-  ring.innerHTML = PROJECTS.map(p => `<a href="${esc(p.post || IG.profile)}" target="_blank" rel="noopener" draggable="false" aria-label="${esc(p.title)} on Instagram"><div class="post"><div class="ph"><span class="av">${logo()}</span><b>${esc(IG.handle)}</b></div><div class="im">${poster(p)}</div><div class="pa">${ICON.heart}${ICON.com}${ICON.send}<span style="flex:1"></span>${ICON.save}</div><div class="cap"><b>${esc(IG.handle)}</b> ${esc(p.title)} · ${esc(p.services)}</div></div></a>`).join('');
+  ring.innerHTML = PROJECTS.map(p => `<a href="${esc(p.post || IG.profile)}" target="_blank" rel="noopener" draggable="false" aria-label="${esc(p.title)} on Instagram"><div class="post"><div class="ph"><span class="av">${logo()}</span><b>${esc(IG.handle)}</b></div><div class="im">${poster(p)}</div><div class="pa">${ICON.heart}${ICON.com}${ICON.send}<span style="flex:1"></span>${ICON.save}</div><div class="cap"><b>${esc(IG.handle)}</b> ${esc(p.title)}, ${esc(p.services)}</div></div></a>`).join('');
   dots.innerHTML = PROJECTS.map(() => '<i></i>').join('');
   const cards = $$('a', ring), dl = $$('i', dots);
   // rotation = scroll part (the feed turns once while the section is pinned) + your own drag / arrow offset
@@ -288,17 +288,17 @@ function instagram() {
 /* ---------- portfolio grid (newest first) ---------- */
 function grid() {
   const g = $('#grid');
-  g.innerHTML = PROJECTS.map((p, i) => `<button type="button" class="card" data-id="${esc(p.id)}" data-q="${esc((p.title + ' ' + p.artist).toLowerCase())}" aria-label="Open ${esc(p.title)}">${i ? '' : '<span class="pill yes new">New</span>'}${poster(p)}<span class="meta"><b>${esc(p.title)}</b><small>${esc([p.artist, p.services, p.year].filter(Boolean).join(' · '))}</small></span></button>`).join('');
+  g.innerHTML = PROJECTS.map((p, i) => `<button type="button" class="card" data-id="${esc(p.id)}" data-q="${esc((p.title + ' ' + p.artist).toLowerCase())}" aria-label="Open ${esc(p.title)}">${i ? '' : '<span class="pill yes new">New</span>'}${poster(p)}<span class="meta"><b>${esc(p.title)}</b><small>${esc([p.artist, p.services, p.year].filter(Boolean).join(', '))}</small></span></button>`).join('');
   const cards = $$('.card', g);
   cards.forEach((c, i) => { c.style.transitionDelay = (i % 3) * 90 + 'ms'; c.dataset.cur = 'Play'; c.onclick = () => openProject(c.dataset.id, c); });
   const cio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); cio.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   cards.forEach(c => cio.observe(c));
-  $('#count').textContent = `${PROJECTS.length} projects · newest first`;
+  $('#count').textContent = `${PROJECTS.length} projects, newest first`;
 }
 function filterGrid(q) {
   let n = 0;
   $$('#grid .card').forEach(c => { const on = !q || c.dataset.q.includes(q); c.hidden = !on; if (on) { n++; c.classList.add('in'); } });
-  $('#count').textContent = q ? `${n} of ${PROJECTS.length} projects` : `${PROJECTS.length} projects · newest first`;
+  $('#count').textContent = q ? `${n} of ${PROJECTS.length} projects` : `${PROJECTS.length} projects, newest first`;
   $('#empty').hidden = n > 0;
 }
 
