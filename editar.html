@@ -82,6 +82,11 @@ details.sec>summary small{font:500 13px Inter;text-transform:none;color:var(--so
 .blk .bt b{margin-right:auto;font-size:14px}
 .addrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .addrow .add{padding:8px 10px;font-size:13px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:#14201a0d;border-radius:99px;padding:3px}
+.seg button{border:0;background:none;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;color:var(--soft)}
+.seg button[aria-pressed="true"]{background:var(--pine);color:var(--cream)}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.thumbs img{width:64px;height:40px;object-fit:cover;border-radius:6px;background:#ddd}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--pine);color:var(--cream);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.3s;z-index:50;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .stop{max-width:560px;margin:15vh auto;padding:24px;text-align:center}
@@ -182,23 +187,30 @@ function projItem(p, i) {
       <div class="blks"><span class="bh">Mais coisas neste projeto</span>
         <em class="bhint">Aparecem na página do projeto, embaixo do texto, nesta ordem.</em>
         ${p.blocks.map((b, j) => blockItem(p, i, j)).join('')}
-        <div class="addrow"><button type="button" class="add" data-addb="compare">+ No VFX / With VFX</button><button type="button" class="add" data-addb="image">+ Imagem</button><button type="button" class="add" data-addb="video">+ Vídeo</button><button type="button" class="add" data-addb="text">+ Texto</button></div>
+        <div class="addrow"><button type="button" class="add" data-addb="compare">+ No VFX / With VFX</button><button type="button" class="add" data-addb="image">+ Imagem ou GIF</button><button type="button" class="add" data-addb="frames">+ Frames lado a lado</button><button type="button" class="add" data-addb="imgtext">+ Imagem com texto</button><button type="button" class="add" data-addb="text">+ Texto</button><button type="button" class="add" data-addb="video">+ Vídeo</button></div>
       </div>
       ${fChk('Esconder este projeto do site', `P.${i}.hidden`, p.hidden)}
       <button type="button" class="del" data-del>Apagar projeto</button>
     </div></div>`;
 }
 
-const BNAME = { compare: 'No VFX / With VFX', image: 'Imagem', video: 'Vídeo', text: 'Texto' };
+const BNAME = { compare: 'No VFX / With VFX', image: 'Imagem ou GIF', frames: 'Frames lado a lado', imgtext: 'Imagem com texto', video: 'Vídeo', text: 'Texto' };
+const fSeg = (label, k, v, opts) => `<div class="f"><span>${esc(label)}</span><div class="seg" data-seg="${esc(k)}">${opts.map(([val, txt]) => `<button type="button" data-v="${esc(val)}" aria-pressed="${String(v) === String(val)}">${txt}</button>`).join('')}</div><input type="hidden" data-k="${esc(k)}" value="${esc(v)}"></div>`;
+const isPic = v => /^blob:|\.(jpe?g|png|webp|gif|avif)$/i.test(v || '');
 function blockItem(p, i, j) {
   const b = p.blocks[j], k = `P.${i}.blocks.${j}`, base = `assets/ig/${p.id || slug(p.title) || 'projeto'}-${j + 1}`;
   const pv = v => pending[v] ? pending[v]._url : v;
   let f = '';
   if (b.type === 'compare') f = `<div class="row2">${fImg('Sem VFX', k + '.before', pv(b.before), base + '-sem-vfx', true)}${fImg('Com VFX', k + '.after', pv(b.after), base + '-com-vfx', true)}</div>
     <em class="bhint">Pode ser imagem ou link de vídeo do Dropbox. Vazio mostra um quadro provisório.</em>${fText('Legenda (opcional)', k + '.caption', b.caption)}`;
-  if (b.type === 'image') f = fImg('Imagem', k + '.src', pv(b.src), base) + fText('Legenda (opcional)', k + '.caption', b.caption);
+  if (b.type === 'image') f = fImg('Imagem ou GIF', k + '.src', pv(b.src), base) + fSeg('Tamanho', k + '.size', b.size || 'full', [['full', 'Grande'], ['medium', 'Média'], ['small', 'Pequena']]) + fText('Legenda (opcional)', k + '.caption', b.caption);
+  if (b.type === 'frames') f = `<div class="f"><span>Imagens</span><div class="thumbs">${(b.files || []).map(x => isPic(pv(x)) ? `<img src="${esc(pv(x))}" alt="">` : '').join('')}</div>
+      <button type="button" class="b2" data-pickm="${esc(k + '.files')}" data-target="${esc(base + '-frame')}">Escolher imagens</button>
+      <textarea data-k="${esc(k + '.files')}" rows="3" style="margin-top:6px;width:100%;border:1px solid #14201a2e;border-radius:10px;padding:7px 10px;font-size:13px" placeholder="Um arquivo por linha">${esc((b.files || []).join('\n'))}</textarea><em>Pode escolher várias de uma vez. GIF também funciona.</em></div>`
+    + fSeg('Por linha', k + '.cols', b.cols || 3, [[2, '2'], [3, '3'], [4, '4']]) + fText('Legenda (opcional)', k + '.caption', b.caption);
+  if (b.type === 'imgtext') f = fImg('Imagem ou GIF', k + '.src', pv(b.src), base) + fSeg('Imagem do lado', k + '.side', b.side || 'left', [['left', '◧ Esquerdo'], ['right', 'Direito ◨']]) + fText('Título (opcional)', k + '.title', b.title) + fArea('Texto', k + '.body', b.body, 'Linha em branco separa os parágrafos.', 5);
   if (b.type === 'video') f = fText('Link do vídeo (Dropbox)', k + '.src', b.src, '', 'url') + fText('Legenda (opcional)', k + '.caption', b.caption);
-  if (b.type === 'text') f = fText('Título', k + '.title', b.title) + fArea('Texto', k + '.body', b.body, 'Linha em branco separa os parágrafos.', 5);
+  if (b.type === 'text') f = fText('Título (opcional)', k + '.title', b.title) + fSeg('Alinhar', k + '.align', b.align || 'left', [['left', '⇤ Esquerda'], ['center', 'Centro'], ['right', 'Direita ⇥']]) + fArea('Texto', k + '.body', b.body, 'Linha em branco separa os parágrafos.', 5);
   return `<div class="blk" data-j="${j}"><div class="bt"><b>${BNAME[b.type]}</b><button type="button" class="mini" data-bmv="-1" aria-label="Subir">↑</button><button type="button" class="mini" data-bmv="1" aria-label="Descer">↓</button><button type="button" class="del" data-bdel>Remover</button></div>${f}</div>`;
 }
 function render() {
@@ -269,6 +281,7 @@ function readField(el) {
   const k = el.dataset.k; let v = el.type === 'checkbox' ? el.checked : el.value;
   if (k.startsWith('P.')) {
     const [, i, ...rest] = k.split('.'); const p = PROJ[+i]; const path = rest.join('.');
+    if (/\.files$/.test(path)) { set(p, path, String(v).split('\n').map(x => x.trim()).filter(Boolean)); return; }
     if (path.startsWith('versions.')) { const q = path.slice(9); if (v.trim()) p.versions[q] = v.trim(); else delete p.versions[q]; return; }
     set(p, path, typeof v === 'string' && el.tagName !== 'TEXTAREA' ? v.trim() : v);
     return;
@@ -303,7 +316,7 @@ function wire() {
     $('[data-del]', it).onclick = () => { if (!confirm(`Apagar o projeto "${PROJ[i].title || 'sem nome'}"? Para só tirar do site, use "Esconder".`)) return; PROJ.splice(i, 1); touch(); render(); };
     $('[data-more]', it).onclick = () => { const v = $('[data-vers]', it); v.hidden = !v.hidden; };
     const B = PROJ[i].blocks;
-    $$('[data-addb]', it).forEach(bt => bt.onclick = () => { const t = bt.dataset.addb; B.push(t === 'compare' ? { type: t, before: '', after: '', caption: '' } : t === 'text' ? { type: t, title: '', body: '' } : { type: t, src: '', caption: '' }); PROJ[i]._open = true; touch(); render(); });
+    $$('[data-addb]', it).forEach(bt => bt.onclick = () => { const t = bt.dataset.addb; B.push({ compare: { type: t, before: '', after: '', caption: '' }, text: { type: t, title: '', body: '', align: 'left' }, image: { type: t, src: '', size: 'full', caption: '' }, frames: { type: t, files: [], cols: 3, caption: '' }, imgtext: { type: t, src: '', side: 'left', title: '', body: '' }, video: { type: t, src: '', caption: '' } }[t]); PROJ[i]._open = true; touch(); render(); });
     $$('.blk', it).forEach(bk => {
       const j = +bk.dataset.j;
       $$('[data-bmv]', bk).forEach(bt => bt.onclick = () => { const n = j + +bt.dataset.bmv; if (n < 0 || n >= B.length) return; [B[j], B[n]] = [B[n], B[j]]; touch(); render(); });
@@ -315,6 +328,11 @@ function wire() {
   $$('[data-smv]').forEach(b => b.onclick = () => { const i = +b.dataset.smv, j = i + +b.dataset.d; const L = S.services; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; touch(); render(); });
   $$('[data-sdel]').forEach(b => b.onclick = () => { S.services.splice(+b.dataset.sdel, 1); touch(); render(); });
   $$('[data-pick]').forEach(b => b.onclick = () => pickImage(b.dataset.pick, b.dataset.target));
+  $$('[data-pickm]').forEach(b => b.onclick = () => pickImages(b.dataset.pickm, b.dataset.target));
+  $$('[data-seg]').forEach(g => $$('button', g).forEach(bt => bt.onclick = () => {
+    const h = g.parentElement.querySelector('input[type=hidden]'); h.value = bt.dataset.v; readField(h); touch();
+    $$('button', g).forEach(x => x.setAttribute('aria-pressed', x === bt));
+  }));
   $('#save').onclick = save;
   $('#conn').onclick = () => connect(true);
   $$('#pv [data-w]').forEach(b => b.onclick = () => { $$('#pv [data-w]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#pv').classList.toggle('phone', b.dataset.w === 'phone'); });
@@ -322,8 +340,23 @@ function wire() {
 }
 
 /* ---------- images: picked now, copied into the site folder on save ---------- */
+function pickImages(k, target) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = 'image/jpeg,image/png,image/webp,image/gif';
+  inp.onchange = () => {
+    const ta = $(`textarea[data-k="${CSS.escape(k)}"]`); if (!ta || !inp.files.length) return;
+    const have = ta.value.split('\n').map(x => x.trim()).filter(Boolean);
+    [...inp.files].forEach(f => {
+      const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace('jpeg', 'jpg');
+      let n = have.length + 1, path; do { path = `${target}-${n++}.${ext}`; } while (have.includes(path));
+      f._url = URL.createObjectURL(f); pending[path] = f; have.push(path);
+      const th = ta.parentElement.querySelector('.thumbs'); if (th) th.insertAdjacentHTML('beforeend', `<img src="${f._url}" alt="">`);
+    });
+    ta.value = have.join('\n'); readField(ta); touch();
+  };
+  inp.click();
+}
 function pickImage(k, target) {
-  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/webp';
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/webp,image/gif';
   inp.onchange = () => {
     const f = inp.files && inp.files[0]; if (!f) return;
     const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace('jpeg', 'jpg');
@@ -358,9 +391,11 @@ function projectsFile() {
     s += `\n[About the project]\n${body(p.story.text)}\n`;
     (p.blocks || []).forEach(b => {
       if (b.type === 'compare') s += `\n[No VFX / With VFX]\nno vfx: ${one(b.before)}\nwith vfx: ${one(b.after)}\ncaption: ${one(b.caption)}\n`;
-      else if (b.type === 'image') { if (one(b.src)) s += `\n[Image]\nfile: ${one(b.src)}\ncaption: ${one(b.caption)}\n`; }
+      else if (b.type === 'image') { if (one(b.src)) s += `\n[Image]\nfile: ${one(b.src)}\nsize: ${b.size || 'full'}\ncaption: ${one(b.caption)}\n`; }
+      else if (b.type === 'frames') { const fs = (b.files || []).map(one).filter(Boolean); if (fs.length) s += `\n[Frames]\ncols: ${b.cols || 3}\n${fs.map(x => 'file: ' + x).join('\n')}\ncaption: ${one(b.caption)}\n`; }
+      else if (b.type === 'imgtext') { if (one(b.src) || body(b.body)) s += `\n[Image + Text]\nfile: ${one(b.src)}\nside: ${b.side || 'left'}\ntitle: ${one(b.title)}\n${body(b.body)}\n`; }
       else if (b.type === 'video') { if (one(b.src)) s += `\n[Video]\nlink: ${one(b.src)}\ncaption: ${one(b.caption)}\n`; }
-      else if (b.type === 'text') { const t = one(b.title).replace(/[\[\]]/g, ''); if (t || body(b.body)) s += `\n[Text${t ? ': ' + t : ''}]\n${body(b.body)}\n`; }
+      else if (b.type === 'text') { const t = one(b.title).replace(/[\[\]]/g, ''); if (t || body(b.body)) s += `\n[Text${t ? ': ' + t : ''}]\nalign: ${b.align || 'left'}\n${body(b.body)}\n`; }
     });
     return s;
   });

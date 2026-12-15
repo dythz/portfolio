@@ -605,14 +605,17 @@ let current = null, opener = null, curPlayer = null, extraPlayers = [];
 const dropExtras = () => { extraPlayers.forEach(x => x.destroy()); extraPlayers = []; };
 /* the extra things a project can hold (meus-projetos.js / the editor): comparisons, images, videos, texts */
 function blocksHTML(p, ba) {
-  let B = (p.blocks || []).slice();
+  const B = (p.blocks || []).slice();
   if (ba && !B.some(b => b.type === 'compare')) B.unshift({ type: 'compare', before: ba.beforeImg, after: ba.afterImg });
-  return B.map((b, i) => {
+  const pic = (u, alt) => isVid(u) ? `<video src="${esc(dropbox(u))}" muted loop playsinline autoplay preload="metadata" aria-label="${esc(alt)}"></video>` : `<img src="${esc(u)}" alt="${esc(alt)}" loading="lazy">`;
+  return B.map(b => {
     const cap = b.caption ? `<p class="xcap">${esc(b.caption)}</p>` : '';
     if (b.type === 'compare') return `<div class="xb baone"><p class="kicker">No VFX → With VFX</p>${baHTML(p, { beforeImg: b.before, afterImg: b.after })}${cap}</div>`;
-    if (b.type === 'image') return `<figure class="xb ximg"><img src="${esc(b.src)}" alt="${esc(b.caption || p.title)}" loading="lazy">${b.caption ? `<figcaption class="xcap">${esc(b.caption)}</figcaption>` : ''}</figure>`;
-    if (b.type === 'video') return `<div class="xb xvid"><div class="player" data-xv="${i}"></div>${cap}</div>`;
-    if (b.type === 'text') return `<div class="xb xtxt story">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}<div class="xbody">${paras(b.body)}</div></div>`;
+    if (b.type === 'image') return `<figure class="xb ximg sz-${b.size || 'full'}">${pic(b.src, b.caption || p.title)}${b.caption ? `<figcaption class="xcap">${esc(b.caption)}</figcaption>` : ''}</figure>`;
+    if (b.type === 'frames') return `<figure class="xb xfr c${b.cols || 3}"><div class="g">${b.files.map((f, j) => pic(f, `${p.title}, frame ${j + 1}`)).join('')}</div>${b.caption ? `<figcaption class="xcap">${esc(b.caption)}</figcaption>` : ''}</figure>`;
+    if (b.type === 'imgtext') return `<div class="xb xit side-${b.side || 'left'}">${b.src ? `<figure>${pic(b.src, b.title || p.title)}</figure>` : ''}<div class="t story">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}<div class="xbody">${paras(b.body)}</div></div></div>`;
+    if (b.type === 'video') return `<div class="xb xvid"><div class="player" data-xsrc="${esc(b.src)}" data-xcap="${esc(b.caption || '')}"></div>${cap}</div>`;
+    if (b.type === 'text') return `<div class="xb xtxt story al-${b.align || 'left'}">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}<div class="xbody">${paras(b.body)}</div></div>`;
     return '';
   }).join('');
 }
@@ -636,7 +639,7 @@ function openProject(id, from) {
     <div class="nextp"><button type="button" data-id="${esc(prev.id)}">← ${esc(prev.title)}</button><button type="button" data-id="${esc(next.id)}">${esc(next.title)} →</button></div>`;
   curPlayer = player($('.player', box), p);
   $$('.ba', box).forEach(wireBA);
-  $$('[data-xv]', box).forEach(h => { const b = (p.blocks || [])[+h.dataset.xv]; if (b) extraPlayers.push(player(h, { id: p.id + '-x' + h.dataset.xv, title: b.caption || p.title, video: b.src })); });
+  $$('[data-xsrc]', box).forEach((h, j) => extraPlayers.push(player(h, { id: p.id + '-x' + j, title: h.dataset.xcap || p.title, video: h.dataset.xsrc })));
   $$('.nextp button', box).forEach(b => b.onclick = () => { openProject(b.dataset.id); dlg.scrollTop = 0; });
   dlg.hidden = false; void dlg.offsetWidth; dlg.classList.add('open');
   document.documentElement.classList.add('lock');
