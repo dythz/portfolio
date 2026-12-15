@@ -238,20 +238,58 @@ function intro() {
   requestAnimationFrame(f);
 }
 
-/* ---------- text morph: one line blurs and slides into the next ---------- */
-function textMorph(el, list, hold = 2.6) {
-  const a = $('.a', el), b = $('.b', el); let i = 0, mt = 0, cd = hold;
-  const mk = x => esc(x).replace(/\*([^*]+)\*/g, '<em class="gw">$1</em>');
-  a.innerHTML = mk(list[0]); b.innerHTML = mk(list[1 % list.length]); b.style.opacity = 0;
-  if (RM || list.length < 2) return;
+/* ---------- rising ink: each letter fills with ink from the bottom; the ink sloshes away from the pointer, then rises back ---------- */
+function textMorph(el, list, hold = 2.8) {
+  const L = [$('.a', el), $('.b', el)];
+  L.forEach(l => l.setAttribute('aria-hidden', 'true'));
+  const build = (layer, text) => {
+    layer.innerHTML = text.split(/(\*[^*]+\*)/).filter(Boolean).map(seg => {
+      const g = seg[0] === '*'; const t = g ? seg.slice(1, -1) : seg;
+      return t.split(/(\s+)/).map(w => !w ? '' : /^\s+$/.test(w) ? ' ' : `<span class="w${g ? ' g' : ''}">${[...w].map(ch => `<span class="c" data-c="${esc(ch)}">${esc(ch)}</span>`).join('')}</span>`).join('');
+    }).join('');
+    layer._c = $$('.c', layer).map(c => ({ el: c, f: 0, tf: 0, y: 0, at: 0, x: -1e4, cy: -1e4 }));
+  };
+  // gradient words: one gradient across the whole word, each letter shows its own slice
+  const paintWords = layer => $$('.w.g', layer).forEach(w => { const ww = w.offsetWidth || 1; $$('.c', w).forEach(c => { c.style.setProperty('--bs', ww + 'px'); c.style.setProperty('--bp', -c.offsetLeft + 'px'); }); });
+  const measure = () => { const r = el.getBoundingClientRect(); L.forEach(ly => (ly._c || []).forEach(o => { const b = o.el.getBoundingClientRect(); o.x = b.left - r.left + b.width / 2; o.cy = b.top - r.top + b.height / 2; })); };
+  const refresh = () => { L.forEach(paintWords); measure(); };
+  let front = 0, i = 0, cd = hold, phase = 'hold', pt = null, now = 0, fo = 1;
+  build(L[0], list[0]); build(L[1], list[1 % list.length]); L[1].style.opacity = 0;
+  el.setAttribute('aria-label', list[0].replace(/\*/g, ''));
+  requestAnimationFrame(refresh); onResize(el, refresh); if (document.fonts) document.fonts.ready.then(refresh);
+  if (RM) { L[0]._c.forEach(o => o.el.style.setProperty('--f', '100%')); return; }
+  const rise = (cs, delay, step) => cs.forEach((o, k) => { o.at = now + delay + k * step; o.tf = 100; });
+  const drain = (cs, step) => cs.forEach((o, k) => { o.at = now + k * step; o.tf = 0; });
+  rise(L[0]._c, .2, .035);
+  el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); pt = [e.clientX - r.left, e.clientY - r.top]; }, { passive: true });
+  el.addEventListener('pointerleave', () => { pt = null; });
+  addEventListener('scroll', () => { pt = null; }, { passive: true });
   watch(el);
   loop(el, (t, dt) => {
-    if (cd > 0) { cd -= dt; return; }
-    mt += dt / 1.1; const p = Math.min(mt, 1), g = 1 - p;
-    const e = p * p * (3 - 2 * p);
-    b.style.filter = `blur(${((1 - e) * 12).toFixed(1)}px)`; b.style.opacity = e.toFixed(3); b.style.transform = `translateY(${((1 - e) * 18).toFixed(1)}px)`;
-    a.style.filter = `blur(${(e * 12).toFixed(1)}px)`; a.style.opacity = (1 - e).toFixed(3); a.style.transform = `translateY(${(-e * 18).toFixed(1)}px)`;
-    if (mt >= 1) { i = (i + 1) % list.length; a.innerHTML = mk(list[i]); b.innerHTML = mk(list[(i + 1) % list.length]); a.style.filter = ''; a.style.opacity = 1; a.style.transform = ''; b.style.opacity = 0; mt = 0; cd = hold; }
+    now += dt;
+    const fr = L[front], bk = L[1 - front];
+    if (list.length > 1) {
+      if (phase === 'hold') {
+        cd -= dt;
+        if (cd <= 0) { phase = 'swap'; i = (i + 1) % list.length; drain(fr._c, .012); bk.style.opacity = 1; rise(bk._c, .3, .03); cd = .3 + bk._c.length * .03 + .9; fo = 1; el.setAttribute('aria-label', list[i].replace(/\*/g, '')); }
+      } else {
+        cd -= dt; fo = Math.max(0, fo - dt * 1.6); fr.style.opacity = fo.toFixed(3);
+        if (cd <= 0) { front = 1 - front; const nb = L[1 - front]; build(nb, list[(i + 1) % list.length]); nb.style.opacity = 0; paintWords(nb); measure(); phase = 'hold'; cd = hold; }
+      }
+    }
+    const R2 = Math.max(90, el.offsetHeight * .45);
+    L.forEach((ly, li) => (ly._c || []).forEach((o, k) => {
+      let tf = now >= o.at ? o.tf : (o.tf === 100 ? 0 : o.f), ty = 0;
+      if (pt && li === front && phase === 'hold') {
+        const d = Math.hypot(pt[0] - o.x, pt[1] - o.cy);
+        if (d < R2) { const p = 1 - d / R2, e = p * p * (3 - 2 * p); tf = Math.min(tf, 100 - e * 62); ty = -e * .14; }
+      }
+      o.f += (tf - o.f) * Math.min(1, dt * (tf > o.f ? 4.2 : 9));
+      o.y += (ty - o.y) * Math.min(1, dt * 10);
+      const wob = o.f > 2 && o.f < 98 ? Math.sin(t * 3.1 + k * .9) * 9 : 0;
+      o.el.style.setProperty('--f', o.f.toFixed(1) + '%'); o.el.style.setProperty('--a', wob.toFixed(1) + 'deg');
+      o.el.style.transform = Math.abs(o.y) > .001 ? `translateY(${o.y.toFixed(3)}em)` : '';
+    }));
   });
 }
 
@@ -746,6 +784,7 @@ function manifesto() {
   const m = S.manifesto; const sec = $('#manifesto'); if (!m || !sec) return;
   const h = $('.mtx', sec);
   h.innerHTML = words(m.text, 'mw') + ` <span class="hot">${words(m.hot, 'mw')}<svg class="sq" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20 C 40 4, 62 28, 96 15 S 152 3, 186 18 S 252 29, 296 9"/></svg></span>`;
+  h.setAttribute('aria-label', `${m.text} ${m.hot}`);
   const ws = $$('.mw', h), sq = $('.sq path', h);
   let L = 400; try { L = sq.getTotalLength(); } catch (e) { }
   sq.style.strokeDasharray = L; sq.style.strokeDashoffset = L;
@@ -796,9 +835,21 @@ function xray() {
   });
 }
 
+/* ---------- the work: label, giant title and cards rise up out of a blur as you scroll down ---------- */
+function workReveal() {
+  const sec = $('#portfolio'); if (!sec) return;
+  const top = $('.top', sec), ln = $('#port-title .ln');
+  if (ln && !ln.querySelector('.rc')) ln.innerHTML = [...ln.textContent].map((ch, i) => ch === ' ' ? ' ' : `<span class="rc" style="--i:${i}">${esc(ch)}</span>`).join('');
+  if (top) [...top.children].forEach((c, i) => { c.classList.add('rv'); c.style.setProperty('--i', i); });
+  $$('#grid .card').forEach((c, i) => { c.style.transitionDelay = `${(i % 3) * 110 + Math.floor((i % 6) / 3) * 60}ms`; });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('up'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+  [top, $('#port-title')].forEach(el => el && io.observe(el));
+  if (typeof fitAll === 'function') fitAll();
+}
+
 /* ---------- start ---------- */
 const run = (name, fn) => { try { fn(); } catch (e) { console.error('[' + name + ']', e); } };
-run('boot', boot); run('grid', grid); run('index', indexView); run('clock', clock); run('services', services); run('sidx', sectionIndex);run('xray', xray); run('nav', nav); run('intro', intro); run('instagram', instagram); run('manifesto', manifesto); run('ruler', ruler); run('split', splitHeads);
+run('boot', boot); run('grid', grid); run('workReveal', workReveal); run('index', indexView); run('clock', clock); run('services', services); run('sidx', sectionIndex);run('nav', nav); run('intro', intro); run('instagram', instagram); run('manifesto', manifesto); run('ruler', ruler); run('split', splitHeads);
 run('pricing', pricing); run('about', about);
 run('footer', footer); run('project', projectDialog); run('fit', fits); run('roll', rollText); run('cursor', cursor);
 })();

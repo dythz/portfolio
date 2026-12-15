@@ -141,7 +141,7 @@ section{position:relative}
 .insta canvas.cw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
 .insta .head{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;text-align:center}
 .tm{display:grid;font-size:clamp(38px,6.2vw,92px);line-height:.88;filter:url(#goo);max-width:14ch}
-.tm span{grid-area:1/1;align-self:center}
+.tm>span{grid-area:1/1;align-self:center}
 .insta .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px}
 .igprof{display:flex;align-items:center;gap:10px;text-decoration:none;text-align:left;margin-right:6px}
 .igprof .av{width:46px;height:46px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--brick)}
@@ -625,7 +625,7 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .vw button{font:600 13px var(--body);letter-spacing:-.005em;text-transform:none}
 /* headline over the carousel: clean Inter Tight, no gooey edges */
 .tm{filter:none;font:700 clamp(40px,6.4vw,96px)/.98 var(--ui);text-transform:none;letter-spacing:-.055em;max-width:15ch}
-.tm span{will-change:transform,filter,opacity}
+.tm>span{will-change:opacity}
 /* carousel is no longer driven by scroll, so the section is a normal height */
 .insta{height:auto}
 .insta .pin{position:relative;height:auto;min-height:min(100svh,920px)}
@@ -718,3 +718,21 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .post.igp .pc b{font-weight:600}
 .post.igp .cap{display:none}
 @media(prefers-reduced-motion:reduce){.igc .ring>a.fr .post.igp .pa svg:first-child{animation:none}}
+
+/* ===== round 12: rising ink headline (no cut-off letters, no colour jump) ===== */
+.tm>span{display:block}
+.tm .w{display:inline-block;white-space:nowrap}
+.tm .c{display:inline-block;position:relative;--f:0%;--a:0deg;color:#14201a17;-webkit-text-fill-color:#14201a17;will-change:transform}
+.tm .c::after{content:attr(data-c);position:absolute;left:-.12em;top:-.12em;padding:.12em;color:var(--text);-webkit-text-fill-color:var(--text);-webkit-mask:linear-gradient(var(--a),#000 var(--f),#0000 calc(var(--f) + .6%));mask:linear-gradient(var(--a),#000 var(--f),#0000 calc(var(--f) + .6%));pointer-events:none}
+.tm .w.g .c::after{background:linear-gradient(100deg,var(--hunter) 0%,var(--sage) 38%,#7fae4f 55%,var(--brick) 100%) no-repeat;background-size:var(--bs,100%) 100%;background-position:var(--bp,0) 0;background-origin:content-box;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+/* manifesto red line: a block (not a table) so copying keeps the spaces between words */
+.mtx .hot{display:block;width:fit-content;max-width:100%}
+
+/* ===== round 13: the work rises up out of a blur ===== */
+#portfolio .top .rv{opacity:0;translate:0 26px;filter:blur(10px);transition:opacity .8s ease calc(var(--i) * 90ms),translate 1s cubic-bezier(.16,1,.3,1) calc(var(--i) * 90ms),filter .9s ease calc(var(--i) * 90ms)}
+#portfolio .top.up .rv{opacity:1;translate:0 0;filter:blur(0)}
+#port-title .rc{display:inline-block;opacity:0;translate:0 .35em;filter:blur(16px);transition:opacity .9s ease calc(var(--i) * 55ms + .1s),translate 1.2s cubic-bezier(.16,1,.3,1) calc(var(--i) * 55ms + .1s),filter 1s ease calc(var(--i) * 55ms + .1s)}
+#port-title.up .rc{opacity:1;translate:0 0;filter:blur(0)}
+.card{transform:translateY(70px) scale(.96);filter:blur(14px);transition:transform 1.1s cubic-bezier(.16,1,.3,1),opacity .9s ease,filter 1s ease}
+.card.in{transform:none;filter:blur(0)}
+@media(prefers-reduced-motion:reduce){#portfolio .top .rv,#port-title .rc,.card{opacity:1;translate:none;transform:none;filter:none;transition:none}}
