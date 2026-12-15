@@ -76,9 +76,9 @@ window.SITE = {
       story: { brief: '', did: '', result: '' } },
     { id: 'why-sneeze', title: 'Why Sneeze', artist: 'Baccendz Bo', year: '', services: '3D title', poster: { material: 'chrome', scene: 'bw' }, thumb: 'assets/ig/why-sneeze.jpg', video: 'https://www.dropbox.com/scl/fi/3ykhxppbgxqy1zhu2un9u/Baccendz-Bo-Why-Sneeze_Edited.mp4?rlkey=1df5x6otmchxid1f58oayex2j&dl=0', before: '', post: 'https://www.instagram.com/p/Db_mPjNiWuU/',
       story: { brief: '', did: '', result: '' } },
-    { id: 'barricaded', title: 'Barricaded', artist: '', year: '', services: '3D title', poster: { material: 'chrome', scene: 'night' }, video: 'https://www.dropbox.com/scl/fi/ucmfv6rz2fpxylh12rtzp/BARRICADED_EDITED.mp4?rlkey=7fm0bo6vq206xj4rv1twf117a&dl=0', before: '', post: '',
+    { id: 'barricaded', title: 'Barricaded', artist: '', year: '', services: '3D title', poster: { material: 'chrome', scene: 'night' }, thumb: 'assets/ig/barricaded.jpg', video: 'https://www.dropbox.com/scl/fi/ucmfv6rz2fpxylh12rtzp/BARRICADED_EDITED.mp4?rlkey=7fm0bo6vq206xj4rv1twf117a&dl=0', before: '', post: '',
       story: { brief: '', did: '', result: '' } },
-    { id: 'bodies', title: 'Bodies', artist: '', year: '', services: '3D title', poster: { material: 'copper', scene: 'street' }, video: 'https://www.dropbox.com/scl/fi/0atynq1hav6jblzg9r47n/Bodies-choppfrm15th.mp4?rlkey=e0dwoapndiq59cxl8673vps22&dl=0', before: '', post: '',
+    { id: 'bodies', title: 'Bodies', artist: '', year: '', services: '3D title', poster: { material: 'copper', scene: 'street' }, thumb: 'assets/ig/bodies.jpg', video: 'https://www.dropbox.com/scl/fi/0atynq1hav6jblzg9r47n/Bodies-choppfrm15th.mp4?rlkey=e0dwoapndiq59cxl8673vps22&dl=0', before: '', post: '',
       story: { brief: '', did: '', result: '' } }
   ],
 
