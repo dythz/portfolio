@@ -249,10 +249,8 @@ function textMorph(el, list, hold = 2.8) {
     }).join('');
     layer._c = $$('.c', layer).map(c => ({ el: c, f: 0, tf: 0, y: 0, at: 0, x: -1e4, cy: -1e4 }));
   };
-  // gradient words: one gradient across the whole word, each letter shows its own slice
-  const paintWords = layer => $$('.w.g', layer).forEach(w => { const ww = w.offsetWidth || 1; $$('.c', w).forEach(c => { c.style.setProperty('--bs', ww + 'px'); c.style.setProperty('--bp', -(c.offsetLeft - w.offsetLeft) + 'px'); }); });
   const measure = () => { const r = el.getBoundingClientRect(); L.forEach(ly => (ly._c || []).forEach(o => { const b = o.el.getBoundingClientRect(); o.x = b.left - r.left + b.width / 2; o.cy = b.top - r.top + b.height / 2; })); };
-  const refresh = () => { L.forEach(paintWords); measure(); };
+  const refresh = measure;
   let front = 0, i = 0, cd = hold, phase = 'hold', pt = null, now = 0, fo = 1;
   build(L[0], list[0]); build(L[1], list[1 % list.length]); L[1].style.opacity = 0;
   el.setAttribute('aria-label', list[0].replace(/\*/g, ''));
@@ -274,7 +272,7 @@ function textMorph(el, list, hold = 2.8) {
         if (cd <= 0) { phase = 'swap'; i = (i + 1) % list.length; drain(fr._c, .012); bk.style.opacity = 0; rise(bk._c, .3, .03); cd = .3 + bk._c.length * .03 + .9; fo = 1; el.setAttribute('aria-label', list[i].replace(/\*/g, '')); }
       } else {
         cd -= dt; fo = Math.max(0, fo - dt * 1.6); fr.style.opacity = fo.toFixed(3); bk.style.opacity = (1 - fo).toFixed(3); // cross-fade, so the two lines never stack
-        if (cd <= 0) { front = 1 - front; const nb = L[1 - front]; build(nb, list[(i + 1) % list.length]); nb.style.opacity = 0; paintWords(nb); measure(); phase = 'hold'; cd = hold; }
+        if (cd <= 0) { front = 1 - front; const nb = L[1 - front]; build(nb, list[(i + 1) % list.length]); nb.style.opacity = 0; measure(); phase = 'hold'; cd = hold; }
       }
     }
     const R2 = Math.max(90, el.offsetHeight * .45);

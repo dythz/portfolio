@@ -666,9 +666,6 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 
 /* ===== round 10: gradient words, nicer opening, tidier manifesto ===== */
 @property --gx{syntax:'<percentage>';inherits:false;initial-value:0%}
-.tm .gw{font-style:normal;background:linear-gradient(100deg,var(--hunter) 0%,var(--sage) 30%,#7fae4f 45%,var(--brick) 75%,var(--hunter) 100%);background-size:220% 100%;background-position:var(--gx) 50%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:gw 7s ease-in-out infinite alternate;padding-bottom:.06em}
-@keyframes gw{to{--gx:100%}}
-@media(prefers-reduced-motion:reduce){.tm .gw{animation:none}}
 
 @property --rv{syntax:'<length-percentage>';inherits:false;initial-value:0%}
 .boot{background:#fff radial-gradient(circle at 50% 46%,#F4F7F0 0,#fff 60%);--rv:0%;-webkit-mask:radial-gradient(circle at 50% 50%,transparent var(--rv),#000 calc(var(--rv) + .5px));mask:radial-gradient(circle at 50% 50%,transparent var(--rv),#000 calc(var(--rv) + .5px));transition:--rv 1.15s cubic-bezier(.76,0,.24,1) .12s}
@@ -724,7 +721,6 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .tm .w{display:inline-block;white-space:nowrap}
 .tm .c{display:inline-block;position:relative;--f:0%;--a:0deg;color:#14201a17;-webkit-text-fill-color:#14201a17;will-change:transform}
 .tm .c::after{content:attr(data-c);position:absolute;left:-.12em;top:-.12em;padding:.12em;color:var(--text);-webkit-text-fill-color:var(--text);-webkit-mask:linear-gradient(var(--a),#000 var(--f),#0000 calc(var(--f) + .6%));mask:linear-gradient(var(--a),#000 var(--f),#0000 calc(var(--f) + .6%));pointer-events:none}
-.tm .w.g .c::after{background:linear-gradient(100deg,var(--hunter) 0%,var(--sage) 38%,#7fae4f 55%,var(--brick) 100%) no-repeat;background-size:var(--bs,100%) 100%;background-position:var(--bp,0) 0;background-origin:content-box;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 /* manifesto red line: a block (not a table) so copying keeps the spaces between words */
 .mtx .hot{display:block;width:fit-content;max-width:100%}
 
