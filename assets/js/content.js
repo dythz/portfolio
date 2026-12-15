@@ -47,7 +47,8 @@ window.SITE = {
     poster:  { material, scene } draws a stand-in frame until `thumb` has a real image.
              material: chrome | copper | wood | stone | blue | glitch
              scene:    warm | bw | street | night | day
-    video:   Dropbox link of the final clip (With VFX)
+    video:   Dropbox link of the final clip (With VFX). For a quality menu, give versions instead:
+             video: { '4K': link, '1080p': link, '720p': link }  (phones start on the lightest >= 720p)
     before:  Dropbox link of the same clip without VFX (optional: turns on the No VFX / With VFX button)
     post:    link of the Instagram post
   */

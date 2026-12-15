@@ -479,10 +479,18 @@ function drawClip(ctx, w, h, t, p, vfx) {
 }
 const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
+/* p.video is one Dropbox link, or several versions of the same clip keyed by quality:
+   { '4K': link, '1080p': link, '720p': link }. Phones start on the lightest version >= 720p. */
+const srcs = x => !x ? {} : typeof x === 'string' ? { '': x } : Object.fromEntries(Object.entries(x).filter(([, u]) => u));
+const qh = q => { const m = /(\d+)\s*([pk])/i.exec(q || ''); if (!m) return 0; const n = +m[1]; return m[2].toLowerCase() === 'k' ? ({ 8: 4320, 4: 2160, 2: 1440 }[n] || n * 540) : n; };
+const hname = h => h >= 2160 ? '4K' : h >= 1440 ? '1440p' : h >= 1080 ? '1080p' : h >= 720 ? '720p' : h ? h + 'p' : '';
 function player(host, p) {
-  const real = !!p.video, hasBefore = !!p.before || !real;
+  const SRC = srcs(p.video), QS = Object.keys(SRC).sort((a, b) => qh(b) - qh(a));
+  const small = matchMedia('(max-width:900px)').matches || !!(navigator.connection && navigator.connection.saveData);
+  let q = !QS.length ? '' : small ? (QS.filter(k => qh(k) >= 720).pop() || QS[QS.length - 1]) : QS[0];
+  const real = QS.length > 0, hasBefore = !!p.before || !real;
   host.innerHTML = `<div class="pl idle" tabindex="0" role="region" aria-label="${esc(p.title)} video player">
-    ${real ? `<video class="af" src="${esc(dropbox(p.video))}" playsinline preload="metadata"${p.thumb ? ` poster="${esc(p.thumb)}"` : ''}></video>${p.before ? `<video class="bf" src="${esc(dropbox(p.before))}" playsinline muted preload="metadata"></video>` : ''}` : '<canvas aria-hidden="true"></canvas>'}
+    ${real ? `<video class="af" src="${esc(dropbox(SRC[q]))}" playsinline preload="metadata"${p.thumb ? ` poster="${esc(p.thumb)}"` : ''}></video>${p.before ? `<video class="bf" src="${esc(dropbox(p.before))}" playsinline muted preload="metadata"></video>` : ''}` : '<canvas aria-hidden="true"></canvas>'}
     <div class="vf"><i></i><i></i><i></i><i></i></div>
     ${real ? '' : `<span class="note">${tag('Stand-in clip until the Dropbox video is set')}</span>`}
     <button type="button" class="big" aria-label="Play">${ICON.play}</button>
@@ -490,11 +498,36 @@ function player(host, p) {
       <div class="trk" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0"><b></b></div>
       <span class="time">0:00</span>
       ${hasBefore ? '<button type="button" class="vfxt" aria-pressed="true" title="Show the shot without and with VFX">With VFX</button>' : ''}
+      ${real ? `<div class="qual"><button type="button" class="q" aria-haspopup="menu" aria-expanded="false" aria-label="Video quality">${esc(q || 'HD')}</button><div class="qm" role="menu" hidden></div></div>` : ''}
       <button type="button" class="snd" aria-label="Mute">${ICON.snd}</button><button type="button" class="fs" aria-label="Full screen">${ICON.fs}</button></div>
     <div class="endscr"><button type="button" class="again">↺ Watch again</button><div class="prof"><div class="top2"><span class="bigav">${logo()}</span><div><b>${esc(IG.handle)}</b><small>${esc(IG.bio)}</small></div></div><p>Want this in your video?</p><div class="row"><a href="${esc(IG.dm)}" target="_blank" rel="noopener" data-msg="Hi! I saw ${esc(p.title)} on your site and I want VFX for my music video.">Send a DM</a><a href="${esc(IG.profile)}" target="_blank" rel="noopener">Follow</a></div></div></div>
   </div>`;
   const pl = $('.pl', host), trk = $('.trk', pl), bar = $('b', trk), time = $('.time', pl), pp = $('.pp', pl), vt = $('.vfxt', pl), end = $('.endscr', pl);
   const v = $('video.af', pl), bv = $('video.bf', pl), cv = $('canvas', pl), ctx = cv && cv.getContext('2d');
+  /* the box takes the video's own shape (16:9, 4:3, vertical...), never taller than the screen allows */
+  const fit = (w, h) => { if (!w || !h) return; host.style.aspectRatio = `${w} / ${h}`; host.style.width = `min(100%, calc(var(--plh, 72vh) * ${(w / h).toFixed(4)}))`; host.style.marginInline = 'auto'; };
+  const qb = $('.q', pl), qm = $('.qm', pl);
+  const qlabel = () => q || hname(v.videoHeight) || 'HD';
+  const qmenu = () => {
+    const list = QS.length > 1 ? QS : [QS[0]];
+    qm.innerHTML = list.map(k => `<button type="button" role="menuitemradio" aria-checked="${k === q}" data-q="${esc(k)}"><span>${esc(k || qlabel())}</span>${k === q ? '<i aria-hidden="true">✓</i>' : ''}</button>`).join('') + (QS.length > 1 ? '' : '<small>One version for now</small>');
+  };
+  const qopen = on => { if (!qm) return; qm.hidden = !on; qb.setAttribute('aria-expanded', on); if (on) { qmenu(); const b = $('[aria-checked="true"]', qm); if (b) b.focus(); } };
+  const setQ = k => {
+    if (k === q || !(k in SRC)) { qopen(false); return; }
+    const t = v.currentTime, was = !v.paused; q = k; qopen(false);
+    v.src = dropbox(SRC[k]);
+    v.addEventListener('loadedmetadata', () => { try { v.currentTime = t; } catch (e) { } if (was) { const r = v.play(); if (r && r.catch) r.catch(() => {}); } }, { once: true });
+    qb.textContent = qlabel();
+  };
+  if (v) {
+    v.addEventListener('loadedmetadata', () => { fit(v.videoWidth, v.videoHeight); qb.textContent = qlabel(); });
+    if (v.readyState >= 1) { fit(v.videoWidth, v.videoHeight); qb.textContent = qlabel(); }
+    qb.onclick = e => { e.stopPropagation(); qopen(qm.hidden); };
+    qm.addEventListener('click', e => { const b = e.target.closest('[data-q]'); e.stopPropagation(); if (b) setQ(b.dataset.q); });
+    qm.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); qopen(false); qb.focus(); } });
+    pl.addEventListener('click', e => { if (!e.target.closest('.qual')) qopen(false); });
+  }
   let ft = 0, fplaying = false, vfx = true, idle = 0, ended = false, alive = true;
   const FD = 12;
   const dur = () => real ? (v.duration || 0) : FD;

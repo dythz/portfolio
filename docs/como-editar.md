@@ -5,7 +5,7 @@ Tudo que muda no site fica em um arquivo só: `assets/js/content.js`.
 ## Projeto novo
 1. Copie um bloco de `projects` e cole **no topo da lista**. O primeiro da lista é sempre o mais recente e ganha o selo New.
 2. Preencha `title`, `artist`, `year`, `services`.
-3. `video`: cole o link de compartilhamento do Dropbox do clipe final (o site troca `?dl=0` por `?raw=1` sozinho).
+3. `video`: cole o link de compartilhamento do Dropbox do clipe final (o site troca `?dl=0` por `?raw=1` sozinho). Para o menu de qualidade, suba versões do mesmo clipe e escreva `video: { '4K': 'link', '1080p': 'link', '720p': 'link' }`. No celular o player começa na versão mais leve a partir de 720p.
 4. `before` (opcional): link do mesmo clipe sem VFX. Liga o botão No VFX / With VFX no player.
 5. `thumb`: link de uma imagem de capa. Sem ela, o site desenha uma capa provisória.
 6. `post`: link do post no Instagram.
