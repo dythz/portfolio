@@ -1075,17 +1075,6 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .plswitch{display:block;margin:10px auto 0;border:0;background:none;font:600 13px var(--ui);color:var(--soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px}
 .plswitch:hover{color:var(--text)}
 
-/* manifesto type play: giant condensed rows mixed with the italic serif */
-.mtx.mt2{max-width:100%;width:fit-content;margin:0 auto;display:flex;flex-direction:column;font-size:min(21vw,34vh,330px);line-height:.8;letter-spacing:-.01em;text-wrap:initial;user-select:none;-webkit-user-select:none;cursor:default}
-.mt2 .row{display:flex;align-items:baseline;gap:.16em;white-space:nowrap}
-.mt2 .r1{padding-left:.03em;margin-bottom:.02em}
-.mt2 .r2{justify-content:flex-start}
-.mt2 .r3{justify-content:flex-end}
-.mt2 .r4{justify-content:flex-start}
-.mt2 .s{font:400 italic .4em/1 var(--serif);text-transform:none;letter-spacing:-.025em;color:var(--brick)}
-.mt2 .k{color:var(--brick)}
-.mt2 .rc{display:inline-block;will-change:transform;transform-origin:50% 100%}
-@media(max-width:560px){.mtx.mt2{font-size:27vw}.mt2 .s{font-size:.42em}}
 
 .proj .side .share{cursor:pointer;color:var(--text);justify-content:space-between}
 .proj .side .share i::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1'/%3E%3C/svg%3E") center/contain no-repeat;background:currentColor}

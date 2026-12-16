@@ -1141,21 +1141,16 @@ function splitHeads() {
 function manifesto() {
   const m = S.manifesto; const sec = $('#manifesto'); if (!m || !sec) return;
   const h = $('.mtx', sec);
-  /* type play: the line is laid out in rows that mix the giant condensed face with the italic serif.
-     Each row is a list of [style, text]: a = giant condensed, k = giant in red, s = small italic serif */
-  const T = String(m.text || '').trim();
-  const rows = /^if you can picture it, i can build it\.?$/i.test(T)
-    ? [[['s', 'If you can']], [['a', 'Picture']], [['a', 'it,'], ['s', 'I can']], [['a', 'Build'], ['k', 'it.']]]
-    : [[['a', T]]];
-  const chars = t => [...t].map(ch => ch === ' ' ? ' ' : `<span class="rc">${esc(ch)}</span>`).join('');
-  h.classList.add('mt2');
-  h.innerHTML = rows.map((r, i) => `<span class="row r${i + 1}">${r.map(([k, t]) => `<span class="${k}">${t.split(' ').map(w => `<span class="mw">${chars(w)}</span>`).join(' ')}</span>`).join('')}</span>`).join('');
-  h.setAttribute('aria-label', T);
-  $$('.row', h).forEach(r => r.setAttribute('aria-hidden', 'true'));
-  const ws = $$('.mw', h);
+  h.innerHTML = words(m.text, 'mw') + ` <span class="hot">${words(m.hot, 'mw')}<svg class="sq" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20 C 40 4, 62 28, 96 15 S 152 3, 186 18 S 252 29, 296 9"/></svg></span>`;
+  h.setAttribute('aria-label', `${m.text} ${m.hot}`);
+  const ws = $$('.mw', h), sq = $('.sq path', h);
+  let L = 400; try { L = sq.getTotalLength(); } catch (e) { }
+  sq.style.strokeDasharray = L; sq.style.strokeDashoffset = L;
   const upd = () => {
     const H = innerHeight;
-    ws.forEach(w => { const top = w.getBoundingClientRect().top; const p = RM ? 1 : clamp((H * 1.02 - top) / (H * .34), 0, 1); w.style.opacity = (.1 + .9 * p).toFixed(3); w.style.filter = p > .99 ? 'none' : `blur(${((1 - p) * 10).toFixed(1)}px)`; w.style.transform = `translateY(${((1 - p) * 26).toFixed(1)}px)`; });
+    ws.forEach(w => { const top = w.getBoundingClientRect().top; const p = RM ? 1 : clamp((H * .92 - top) / (H * .42), 0, 1); w.style.opacity = (.1 + .9 * p).toFixed(3); w.style.filter = p > .99 ? 'none' : `blur(${((1 - p) * 10).toFixed(1)}px)`; w.style.transform = `translateY(${((1 - p) * 26).toFixed(1)}px)`; });
+    const ht = $('.hot', h).getBoundingClientRect().top, hp = RM ? 1 : clamp((H * .7 - ht) / (H * .3), 0, 1);
+    sq.style.strokeDashoffset = (L * (1 - hp)).toFixed(1);
   };
   addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true }); addEventListener('resize', upd); upd();
   // halftone dots behind the words; they swell under the pointer
