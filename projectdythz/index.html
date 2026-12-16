@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel · DYTHZ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/assets/dythz-logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pine:#1E3524;--hunter:#386641;--sage:#6A994E;--yellow:#A7C957;--cream:#F2E8CF;--brick:#BC4749;--text:#14201A;--soft:#5b665f;--line:#14201a1f;--bg:#f4f5f1;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.5 Inter,system-ui,sans-serif;color:var(--text);background:var(--bg);min-height:100vh}
+button,input,textarea,select{font:inherit;color:inherit}
+.H{font:800 30px/1 'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;margin:0}
+.b{border:0;border-radius:99px;padding:10px 18px;font-weight:600;font-size:14px;cursor:pointer;background:#14201a0d;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit}
+.b:hover{background:#14201a17}
+.b.go{background:var(--pine);color:var(--cream)}
+.b.go:hover{background:#2a4a33}
+.b.red{background:#bc474914;color:var(--brick)}
+.b[disabled]{opacity:.45;cursor:default}
+.ic{width:36px;height:36px;padding:0;justify-content:center;font-size:16px}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 45%,#5b9658 0,#386641 38%,#1E3524 100%)}
+.login form{width:min(380px,100%);background:#fff;border-radius:26px;padding:30px 26px 26px;box-shadow:0 30px 80px #0006;text-align:center}
+.login img{width:150px;filter:brightness(0) saturate(100%) invert(16%) sepia(18%) saturate(1000%) hue-rotate(90deg);margin:4px auto 14px;display:block}
+.login p{color:var(--soft);margin:6px 0 18px;font-size:14px}
+.login input{width:100%;border:1px solid #14201a2e;border-radius:14px;padding:13px 14px;font-size:16px;text-align:center;letter-spacing:.08em;background:#fafaf7}
+.login input:focus{outline:2px solid var(--sage);outline-offset:1px}
+.login .b{width:100%;justify-content:center;margin-top:12px;padding:13px}
+.login .err{color:var(--brick);font-size:13px;min-height:20px;margin:10px 0 0}
+
+/* app */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--pine);color:var(--cream)}
+.top .H{font-size:26px;margin-right:auto}
+.top .b{background:#f2e8cf1f;color:var(--cream)}
+.top .b:hover{background:#f2e8cf33}
+.top .b.go{background:var(--yellow);color:var(--pine)}
+.top .st{font-size:13px;opacity:.85}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 120px;display:grid;gap:20px;grid-template-columns:1fr}
+@media(min-width:960px){.wrap{grid-template-columns:340px 1fr;align-items:start}}
+.list{display:flex;flex-direction:column;gap:8px}
+@media(min-width:960px){.list{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;padding-right:4px}}
+.li{display:flex;align-items:center;gap:10px;padding:8px;border-radius:16px;background:var(--card);border:1px solid var(--line);cursor:pointer;text-align:left;width:100%}
+.li:hover{border-color:#14201a40}
+.li.on{border-color:var(--pine);box-shadow:0 0 0 2px var(--pine) inset}
+.li .th{width:62px;height:46px;border-radius:10px;background:#ddd center/cover;flex:none}
+.li b{display:block;font-size:14px;line-height:1.2}
+.li small{color:var(--soft);font-size:12px}
+.li .tag{margin-left:auto;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:99px;background:#bc474918;color:var(--brick);flex:none}
+.li .tag.ok{background:#6a994e1f;color:var(--hunter)}
+.add{justify-content:center;border:1.5px dashed #14201a33;background:none;border-radius:16px;padding:12px}
+
+.ed{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px}
+.ed .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.ed .hd .H{margin-right:auto;font-size:34px}
+.sec{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.sec>h3{margin:0 0 12px;font:700 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--hunter)}
+.f{display:block;margin:0 0 12px}
+.f>span{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.f>em{display:block;font-style:normal;font-size:12px;color:var(--soft);margin-top:4px}
+.f input[type=text],.f input[type=url],.f textarea{width:100%;border:1px solid #14201a2e;border-radius:12px;padding:10px 12px;background:#fbfbf8}
+.f textarea{min-height:120px;resize:vertical;line-height:1.55}
+.f textarea.code{font:13px/1.5 ui-monospace,Consolas,monospace;min-height:160px}
+.f input:focus,.f textarea:focus{outline:2px solid var(--sage);outline-offset:1px;border-color:transparent}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+@media(max-width:600px){.g2,.g3{grid-template-columns:1fr}}
+.sw{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;cursor:pointer;user-select:none}
+.sw input{appearance:none;width:44px;height:26px;border-radius:99px;background:#14201a26;position:relative;cursor:pointer;transition:background .2s;margin:0}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px #0003}
+.sw input:checked{background:var(--hunter)}
+.sw input:checked::after{transform:translateX(18px)}
+
+/* work formats */
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.grp{margin:0 0 12px}
+.grp>small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
+.chip{border:1px solid #14201a2e;background:#fff;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.chip:hover{border-color:var(--pine)}
+.chip[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:#fff}
+.chip.cu{border-style:dashed}
+.sel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:36px;padding:6px;border-radius:14px;background:#f4f5f1;margin-bottom:12px}
+.sel .chip{background:var(--pine);color:#fff;border-color:var(--pine);cursor:grab}
+.sel .chip i{font-style:normal;opacity:.7;margin-left:6px}
+.sel .none{font-size:13px;color:var(--soft);padding:0 6px}
+.cust{display:flex;gap:6px;margin-top:4px}
+.cust input{flex:1;border:1px solid #14201a2e;border-radius:99px;padding:7px 14px;background:#fff}
+
+.cover{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.cover .pv{width:220px;aspect-ratio:4/3;border-radius:14px;background:#e7e9e3 center/cover;border:1px solid var(--line);flex:none;display:grid;place-items:center;color:var(--soft);font-size:13px}
+.cover .side{flex:1;min-width:220px}
+.drop{display:inline-flex;align-items:center;gap:8px}
+.drop input{display:none}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:12px 18px;display:flex;align-items:center;gap:12px;transform:translateY(110%);transition:transform .3s}
+.bar.on{transform:none}
+.bar p{margin:0 auto 0 0;font-size:14px;font-weight:600}
+.toast{position:fixed;left:50%;top:76px;transform:translate(-50%,-20px);opacity:0;background:var(--pine);color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;font-weight:600;transition:opacity .3s,transform .3s;z-index:40;pointer-events:none;max-width:calc(100% - 30px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.bad{background:var(--brick)}
+.hint{font-size:13px;color:var(--soft);background:#f4f5f1;border-radius:12px;padding:10px 12px;margin:0 0 12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<section class="login" id="login">
+  <form autocomplete="on">
+    <img src="/assets/dythz-logo.svg" alt="DYTHZ">
+    <h1 class="H">Painel de projetos</h1>
+    <p>Digite a senha para editar os projetos do site.</p>
+    <input type="text" name="username" value="dythz" autocomplete="username" hidden>
+    <input type="password" id="pw" autocomplete="current-password" placeholder="Senha" aria-label="Senha" required>
+    <button class="b go" type="submit">Entrar</button>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <h1 class="H">DYTHZ · Projetos</h1>
+    <span class="st" id="st"></span>
+    <a class="b" href="/" target="_blank" rel="noopener">Ver site ↗</a>
+    <button class="b" id="out" type="button">Sair</button>
+  </header>
+  <main class="wrap">
+    <nav class="list" id="list" aria-label="Projetos"></nav>
+    <section class="ed" id="ed"></section>
+  </main>
+  <div class="bar" id="bar"><p id="barTxt">Você tem mudanças não salvas</p><button class="b" id="undo" type="button">Descartar</button><button class="b go" id="save" type="button">Salvar e publicar</button></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---------- the kinds of work a music video can get ---------- */
+const FORMATS = [
+  ['VFX & composição', ['VFX', 'Compositing', 'Tracking', 'Rotoscoping', 'Clean-up', 'Screen Replacement', 'Sky Replacement', 'Set Extension', 'Green Screen', 'Face Replacement']],
+  ['3D', ['3D', '3D Titles', 'CGI', '3D Objects', '3D Characters', 'Simulation']],
+  ['Efeitos', ['Fire & Smoke', 'Explosions', 'Muzzle Flash', 'Lightning', 'Particles', 'Glitch', 'Datamosh', 'Weather', 'Blood & Gore', 'Cloning']],
+  ['Motion & texto', ['Motion Graphics', 'Typography', 'Lyrics', 'Logo Animation', 'Transitions', 'Speed Ramps']],
+  ['Pós & IA', ['Color Grading', 'Editing', 'AI', 'AI Compositing', 'Upscaling', 'Beauty Retouch']]
+];
+const ALL = FORMATS.flatMap(g => g[1]);
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const slug = t => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// backticks end the projects text and ${ would be read as code: keep both out of what gets saved
+const clean = s => String(s ?? '').replace(/\r/g, '').replace(/`/g, "'").replace(/\$\{/g, '$ {');
+const one = s => clean(s).replace(/\n+/g, ' ').trim();
+
+let PW = '', SHA = '', HEAD = '', TAIL = '', P = [], SAVED = '', cur = 0, UPL = {};
+
+/* ---------- read / write meus-projetos.js ---------- */
+const ABOUT = /^(about the project|sobre o projeto|texto do projeto|story)$/i;
+function parse(txt) {
+  txt = txt.replace(/\r/g, '');
+  const a = txt.indexOf('window.PROJETOS'), s = txt.indexOf('`', a), e = txt.lastIndexOf('`');
+  HEAD = txt.slice(0, s + 1); TAIL = txt.slice(e);
+  const body = txt.slice(s + 1, e);
+  return body.split(/^===/m).slice(1).map(blk => {
+    const lines = blk.split('\n'), id = lines.shift().trim();
+    const p = { id, title: '', artist: '', year: '', work: [], v: '', v4: '', v1080: '', v720: '', nofx: '', cover: '', post: '', show: true, about: '', extra: '', other: [] };
+    let i = 0;
+    for (; i < lines.length; i++) {
+      const l = lines[i]; if (/^\s*\[[^\]]+\]\s*$/.test(l)) break;
+      const m = /^\s*([^:]+?)\s*:\s*(.*)$/.exec(l); if (!m) continue;
+      const k = m[1].trim().toLowerCase(), v = m[2].trim();
+      if (k === 'title' || k === 'título' || k === 'titulo') p.title = v;
+      else if (k === 'artist' || k === 'artista') p.artist = v;
+      else if (k === 'year' || k === 'ano') p.year = v;
+      else if (k === 'type' || k === 'tipo' || k === 'services') p.work = v.split(/\s*[·,|]\s*/).map(x => x.trim()).filter(Boolean);
+      else if (k === 'video' || k === 'vídeo') p.v = v;
+      else if (/^v[ií]deo\s+4k$/.test(k) || /^v[ií]deo\s+original$/.test(k)) p.v4 = v;
+      else if (/^v[ií]deo\s+1080p?$/.test(k)) p.v1080 = v;
+      else if (/^v[ií]deo\s+720p?$/.test(k)) p.v720 = v;
+      else if (k === 'no vfx' || k === 'sem vfx' || k === 'before') p.nofx = v;
+      else if (k === 'cover' || k === 'capa' || k === 'thumb') p.cover = v;
+      else if (k === 'post') p.post = v;
+      else if (k === 'show' || k === 'mostrar') p.show = !/^(no|n[aã]o|off|false)$/i.test(v);
+      else p.other.push(l);
+    }
+    // sections: pull out [About the project], keep every other block exactly as written
+    const rest = lines.slice(i), keep = []; let inAbout = false;
+    rest.forEach(l => {
+      const h = /^\s*\[([^\]]+)\]\s*$/.exec(l);
+      if (h) { inAbout = ABOUT.test(h[1].trim()); if (inAbout) return; }
+      if (inAbout) p.about += l + '\n'; else keep.push(l);
+    });
+    p.about = p.about.trim(); p.extra = keep.join('\n').trim();
+    if (!p.v4 && p.v && (p.v1080 || p.v720)) { p.v4 = p.v; p.v = ''; }
+    if (!p.v4 && p.v) { p.v4 = p.v; p.v = ''; }
+    return p;
+  });
+}
+function serialize() {
+  const out = P.map(p => {
+    const L = [`=== ${slug(p.id) || slug(p.title) || 'projeto'}`, `title: ${one(p.title)}`, `artist: ${one(p.artist)}`, `year: ${one(p.year)}`, `type: ${p.work.map(one).filter(Boolean).join(' · ')}`];
+    const v4 = one(p.v4), v1 = one(p.v1080), v7 = one(p.v720);
+    if (v1 || v7) { if (v4) L.push(`video 4K: ${v4}`); if (v1) L.push(`video 1080p: ${v1}`); if (v7) L.push(`video 720p: ${v7}`); }
+    else L.push(`video: ${v4}`);
+    L.push(`no vfx: ${one(p.nofx)}`, `cover: ${one(p.cover)}`, `post: ${one(p.post)}`);
+    if (!p.show) L.push('show: no');
+    p.other.forEach(o => L.push(clean(o)));
+    let s = L.join('\n') + '\n';
+    if (clean(p.about).trim()) s += `\n[About the project]\n${clean(p.about).trim()}\n`;
+    if (clean(p.extra).trim()) s += `\n${clean(p.extra).trim()}\n`;
+    return s;
+  }).join('\n\n');
+  return HEAD + '\n' + out + '\n' + TAIL;
+}
+
+/* ---------- server ---------- */
+async function api(body) {
+  const r = await fetch('/api/projects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: PW, ...body }) });
+  let j = {}; try { j = await r.json(); } catch (e) { }
+  if (!r.ok) throw new Error(j.error || 'Erro ' + r.status);
+  return j;
+}
+function toast(t, bad) { const e = $('#toast'); e.textContent = t; e.classList.toggle('bad', !!bad); e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), bad ? 5200 : 3000); }
+
+$('#login form').addEventListener('submit', async e => {
+  e.preventDefault(); PW = $('#pw').value; const btn = $('#login .b'); btn.disabled = true; $('#err').textContent = '';
+  try {
+    const j = await api({ action: 'load' });
+    try { sessionStorage.setItem('dythz-pw', PW); } catch (er) { }
+    start(j);
+  } catch (er) { $('#err').textContent = er.message; } finally { btn.disabled = false; }
+});
+$('#out').onclick = () => { try { sessionStorage.removeItem('dythz-pw'); } catch (e) { } location.reload(); };
+(async () => { let s = ''; try { s = sessionStorage.getItem('dythz-pw') || ''; } catch (e) { } if (!s) return; PW = s; try { start(await api({ action: 'load' })); } catch (e) { } })();
+
+function start(j) {
+  SHA = j.sha; P = parse(j.text); SAVED = serialize(); UPL = {};
+  $('#login').hidden = true; $('#app').hidden = false;
+  cur = Math.min(cur, P.length - 1); renderList(); renderEd(); dirty();
+}
+
+/* ---------- list ---------- */
+const thumb = p => UPL[p.cover] ? UPL[p.cover].url : (p.cover ? (/^https?:/.test(p.cover) ? p.cover : '/' + p.cover.replace(/^\/+/, '')) : '');
+const hasVid = p => !!(one(p.v4) || one(p.v1080) || one(p.v720));
+function renderList() {
+  $('#list').innerHTML = P.map((p, i) => {
+    const on = p.show && hasVid(p), t = thumb(p);
+    return `<button type="button" class="li${i === cur ? ' on' : ''}" data-i="${i}"><span class="th" style="${t ? `background-image:url('${esc(t)}')` : ''}"></span><span><b>${esc(p.title || 'Sem título')}</b><small>${esc(p.artist || '—')}</small></span><span class="tag${on ? ' ok' : ''}">${on ? 'No site' : !hasVid(p) ? 'Sem vídeo' : 'Escondido'}</span></button>`;
+  }).join('') + `<button type="button" class="b add" id="new">+ Novo projeto</button>`;
+  $$('.li', $('#list')).forEach(b => b.onclick = () => { cur = +b.dataset.i; renderList(); renderEd(); if (innerWidth < 960) $('#ed').scrollIntoView({ behavior: 'smooth' }); });
+  $('#new').onclick = () => {
+    let n = 1, id = 'novo-projeto'; while (P.some(p => p.id === id)) id = 'novo-projeto-' + (++n);
+    P.unshift({ id, title: '', artist: '', year: String(new Date().getFullYear()), work: ['VFX'], v: '', v4: '', v1080: '', v720: '', nofx: '', cover: '', post: '', show: true, about: '', extra: '', other: [], fresh: true });
+    cur = 0; renderList(); renderEd(); dirty(); $('#f-title')?.focus();
+  };
+}
+
+/* ---------- editor ---------- */
+function field(k, label, hint, type = 'text') {
+  const p = P[cur];
+  return `<label class="f"><span>${label}</span>${type === 'area' ? `<textarea data-k="${k}" id="f-${k}">${esc(p[k])}</textarea>` : `<input type="${type}" data-k="${k}" id="f-${k}" value="${esc(p[k])}">`}${hint ? `<em>${hint}</em>` : ''}</label>`;
+}
+function renderEd() {
+  const p = P[cur], ed = $('#ed');
+  if (!p) { ed.innerHTML = '<p>Nenhum projeto. Clique em “+ Novo projeto”.</p>'; return; }
+  const t = thumb(p);
+  ed.innerHTML = `
+    <div class="hd"><h2 class="H">${esc(p.title || 'Novo projeto')}</h2>
+      <button class="b ic" type="button" id="up" title="Subir na ordem" ${cur === 0 ? 'disabled' : ''}>↑</button>
+      <button class="b ic" type="button" id="down" title="Descer na ordem" ${cur === P.length - 1 ? 'disabled' : ''}>↓</button>
+      ${p.fresh ? '' : `<a class="b" href="/p/${esc(p.id)}" target="_blank" rel="noopener">Abrir ↗</a>`}
+      <button class="b red" type="button" id="del">Apagar</button></div>
+    <label class="sw"><input type="checkbox" id="show" ${p.show ? 'checked' : ''}> Mostrar no site</label>
+    ${hasVid(p) ? '' : '<p class="hint" style="margin-top:10px">Sem link de vídeo o projeto não aparece no site.</p>'}
+
+    <div class="sec"><h3>Informações</h3>
+      ${field('title', 'Nome do projeto')}
+      <div class="g3">${field('artist', 'Artista')}${field('year', 'Ano')}</div>
+      ${field('post', 'Link do post no Instagram', '', 'url')}
+    </div>
+
+    <div class="sec"><h3>Work: o que você fez no clipe</h3>
+      <div class="sel" id="sel">${p.work.length ? p.work.map((w, i) => `<button type="button" class="chip" data-rm="${i}" title="Tirar">${esc(w)}<i>×</i></button>`).join('') : '<span class="none">Nada escolhido ainda. Clique nos formatos abaixo.</span>'}</div>
+      ${FORMATS.map(([g, list]) => `<div class="grp"><small>${g}</small><div class="chips">${list.map(w => `<button type="button" class="chip" data-w="${esc(w)}" aria-pressed="${p.work.some(x => x.toLowerCase() === w.toLowerCase())}">${esc(w)}</button>`).join('')}</div></div>`).join('')}
+      ${p.work.filter(w => !ALL.some(a => a.toLowerCase() === w.toLowerCase())).length ? `<div class="grp"><small>Seus</small><div class="chips">${p.work.filter(w => !ALL.some(a => a.toLowerCase() === w.toLowerCase())).map(w => `<button type="button" class="chip cu" data-w="${esc(w)}" aria-pressed="true">${esc(w)}</button>`).join('')}</div></div>` : ''}
+      <div class="cust"><input type="text" id="custom" placeholder="Outro formato (ex.: Hologram)"><button class="b" type="button" id="addw">Adicionar</button></div>
+      <em style="display:block;font-style:normal;font-size:12px;color:var(--soft);margin-top:8px">A ordem aqui é a ordem no site. Arraste as etiquetas escolhidas para mudar.</em>
+    </div>
+
+    <div class="sec"><h3>Vídeo</h3>
+      <p class="hint">Cole os links de compartilhamento do Dropbox. O 1080p e o 720p são opcionais: com eles o player escolhe a qualidade sozinho (Auto).</p>
+      ${field('v4', 'Vídeo principal (4K / original)', '', 'url')}
+      <div class="g2">${field('v1080', 'Versão 1080p', '', 'url')}${field('v720', 'Versão 720p', '', 'url')}</div>
+      ${field('nofx', 'Vídeo sem VFX (opcional)', 'Liga o botão “No VFX” no player.', 'url')}
+    </div>
+
+    <div class="sec"><h3>Capa</h3>
+      <div class="cover"><div class="pv" id="cpv" style="${t ? `background-image:url('${esc(t)}')` : ''}">${t ? '' : 'Sem capa'}</div>
+        <div class="side"><label class="b drop">Enviar imagem<input type="file" accept="image/*" id="cfile"></label>
+        <label class="f" style="margin-top:12px"><span>Ou caminho / link da imagem</span><input type="text" data-k="cover" id="f-cover" value="${esc(p.cover)}"><em>Essa capa também aparece quando você manda o link do projeto no WhatsApp.</em></label></div></div>
+    </div>
+
+    <div class="sec"><h3>Sobre o projeto</h3>
+      ${field('about', 'Texto', 'Pode escrever vários parágrafos: deixe uma linha em branco entre eles.', 'area')}
+    </div>
+
+    <div class="sec"><h3>Endereço</h3>
+      ${field('id', 'Nome no link', `O link fica dythzfx.vercel.app/p/<b>${esc(slug(p.id))}</b>. Só letras minúsculas, números e hífen.`)}
+    </div>
+
+    <details class="sec"><summary style="cursor:pointer;font-weight:600">Avançado: blocos de imagens e antes/depois</summary>
+      <p class="hint" style="margin-top:12px">Os blocos [No VFX / With VFX], [Image], [Frames]… do arquivo de projetos. Edite com cuidado.</p>
+      <label class="f"><textarea class="code" data-k="extra" spellcheck="false">${esc(p.extra)}</textarea></label>
+    </details>`;
+
+  $$('[data-k]', ed).forEach(el => el.addEventListener('input', () => {
+    const k = el.dataset.k; p[k] = el.value;
+    if (k === 'title') { $('.hd .H', ed).textContent = el.value || 'Novo projeto'; if (p.fresh) { p.id = slug(el.value) || p.id; const fi = $('#f-id'); if (fi) fi.value = p.id; } }
+    if (k === 'cover') { const tt = thumb(p); $('#cpv').style.backgroundImage = tt ? `url('${tt}')` : ''; }
+    if (['title', 'artist', 'cover', 'v4', 'v1080', 'v720'].includes(k)) renderList();
+    dirty();
+  }));
+  $('#show').onchange = e => { p.show = e.target.checked; renderList(); dirty(); };
+  $('#up').onclick = () => move(-1); $('#down').onclick = () => move(1);
+  $('#del').onclick = () => { if (!confirm(`Apagar “${p.title || 'este projeto'}”? Ele sai do site quando você salvar.`)) return; P.splice(cur, 1); cur = Math.max(0, cur - 1); renderList(); renderEd(); dirty(); };
+  $$('[data-w]', ed).forEach(b => b.onclick = () => { const w = b.dataset.w, i = p.work.findIndex(x => x.toLowerCase() === w.toLowerCase()); if (i > -1) p.work.splice(i, 1); else p.work.push(w); keepScroll(); });
+  $$('[data-rm]', ed).forEach(b => b.onclick = () => { p.work.splice(+b.dataset.rm, 1); keepScroll(); });
+  const addW = () => { const v = one($('#custom').value).replace(/[·|,]/g, ' ').trim(); if (v && !p.work.some(x => x.toLowerCase() === v.toLowerCase())) p.work.push(v); $('#custom').value = ''; keepScroll(); };
+  $('#addw').onclick = addW; $('#custom').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addW(); } };
+  dragChips($('#sel'), p);
+  $('#cfile').onchange = e => { const f = e.target.files[0]; if (f) upload(f, p); };
+}
+function keepScroll() { const y = scrollY; renderEd(); scrollTo(0, y); dirty(); }
+function move(d) { const j = cur + d; if (j < 0 || j >= P.length) return; [P[cur], P[j]] = [P[j], P[cur]]; cur = j; renderList(); renderEd(); dirty(); }
+function dragChips(box, p) {
+  let from = null;
+  $$('[data-rm]', box).forEach(c => {
+    c.draggable = true;
+    c.ondragstart = () => { from = +c.dataset.rm; };
+    c.ondragover = e => e.preventDefault();
+    c.ondrop = e => { e.preventDefault(); const to = +c.dataset.rm; if (from === null || from === to) return; const [w] = p.work.splice(from, 1); p.work.splice(to, 0, w); keepScroll(); };
+  });
+}
+
+/* cover upload: shrink to max 1600px JPEG in the browser, keep it until "Salvar" */
+function upload(file, p) {
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const data = c.toDataURL('image/jpeg', .86);
+    const path = `assets/uploads/${slug(p.id || p.title) || 'capa'}-${Date.now().toString(36)}.jpg`;
+    UPL[path] = { url: data, data: data.split(',')[1] };
+    p.cover = path; renderList(); keepScroll(); URL.revokeObjectURL(url);
+  };
+  img.onerror = () => toast('Não consegui ler essa imagem.', true);
+  img.src = url;
+}
+
+/* ---------- save ---------- */
+function dirty() {
+  const d = serialize() !== SAVED;
+  $('#bar').classList.toggle('on', d);
+  $('#st').textContent = d ? 'Mudanças não salvas' : 'Tudo salvo';
+}
+$('#undo').onclick = () => { if (!confirm('Descartar as mudanças que não foram salvas?')) return; P = parse(SAVED); UPL = {}; cur = Math.min(cur, P.length - 1); renderList(); renderEd(); dirty(); };
+$('#save').onclick = async () => {
+  const ids = P.map(p => slug(p.id) || slug(p.title));
+  const dup = ids.find((x, i) => ids.indexOf(x) !== i);
+  if (dup) return toast(`Dois projetos com o mesmo nome no link: “${dup}”. Mude um deles.`, true);
+  if (P.some(p => !one(p.title))) return toast('Tem projeto sem nome. Preencha o nome antes de salvar.', true);
+  const text = serialize(), btn = $('#save'); btn.disabled = true; btn.textContent = 'Salvando…';
+  try {
+    const used = Object.keys(UPL).filter(k => P.some(p => p.cover === k));
+    const j = await api({ action: 'save', text, sha: SHA, uploads: used.map(k => ({ path: k, data: UPL[k].data })), note: P[cur] && P[cur].title });
+    SHA = j.sha; P.forEach(p => delete p.fresh); SAVED = serialize(); dirty(); renderEd();
+    toast('Salvo! O site atualiza em cerca de 1 minuto.');
+  } catch (e) { toast(e.message, true); }
+  finally { btn.disabled = false; btn.textContent = 'Salvar e publicar'; }
+};
+addEventListener('beforeunload', e => { if (!$('#app').hidden && serialize() !== SAVED) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+</body>
+</html>
