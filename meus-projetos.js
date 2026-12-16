@@ -214,7 +214,6 @@ caption: For the fire scene I used Kling 4.0, but the result looked off. So I co
 === barricaded
 title: Barricaded
 artist: lilkev
-show: no
 year: 2026
 type: IA · MOTION · COMPOSITING
 video: https://www.dropbox.com/scl/fi/ucmfv6rz2fpxylh12rtzp/BARRICADED_EDITED.mp4?rlkey=7fm0bo6vq206xj4rv1twf117a&dl=0
