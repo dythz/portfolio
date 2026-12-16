@@ -900,6 +900,7 @@ function wireBlocks(box, dlg) {
     }));
   });
 }
+const PRETTY = location.hostname === 'dythzfx.vercel.app';
 function openProject(id, from) {
   const p = byId(id); if (!p) return;
   const dlg = $('#proj'), box = $('.box', dlg);
@@ -935,7 +936,10 @@ function openProject(id, from) {
   dlg.hidden = false; void dlg.offsetWidth; dlg.classList.add('open');
   document.documentElement.classList.add('lock');
   dlg.scrollTop = 0;
-  if (location.hash !== '#' + p.id) history.replaceState(null, '', '#' + p.id);
+  // on the live site the address bar shows /p/<id>: that page carries the project's cover for link previews
+  // (WhatsApp and Instagram ignore everything after #, so /#id would always preview the home page)
+  const want = PRETTY ? '/p/' + p.id : '#' + p.id;
+  if ((PRETTY ? location.pathname : location.hash) !== want) history.replaceState(null, '', want);
   // not inside the editor's preview: it reloads and reopens this project while the owner types, and would pull the keyboard out of the editor's field
   if (!EMBED) setTimeout(() => $('.x', dlg).focus({ preventScroll: true }), 50);
 }
@@ -945,7 +949,7 @@ function closeProject() {
   if (curPlayer) { curPlayer.destroy(); curPlayer = null; }
   dropExtras();
   current = null;
-  history.replaceState(null, '', location.pathname + location.search);
+  history.replaceState(null, '', (PRETTY ? '/' : location.pathname) + location.search);
   setTimeout(() => { dlg.hidden = true; }, RM ? 0 : 350);
   if (opener && opener.focus) opener.focus({ preventScroll: true });
 }
