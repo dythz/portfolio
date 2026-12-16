@@ -1086,3 +1086,7 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .mt2 .k{color:var(--brick)}
 .mt2 .rc{display:inline-block;will-change:transform;transform-origin:50% 100%}
 @media(max-width:560px){.mtx.mt2{font-size:27vw}.mt2 .s{font-size:.42em}}
+
+.proj .side .share{cursor:pointer;color:var(--text);justify-content:space-between}
+.proj .side .share i::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1'/%3E%3C/svg%3E") center/contain no-repeat;background:currentColor}
+.proj .side .share.ok{border-color:#386641;color:#386641}

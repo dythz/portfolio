@@ -917,7 +917,8 @@ function openProject(id, from) {
       <aside class="side"><dl class="credits">${[['Artist', p.artist], ['Year', p.year]].filter(x => x[1]).map(x => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}${p.services ? `<div><dt>Work</dt><dd class="chips">${String(p.services).split(/\s*[·,|]\s*/).filter(Boolean).map(w => `<span>${esc(w)}</span>`).join('')}</dd></div>` : ''}</dl>
       <p class="ask">Want something like this in your video?</p>
       <a class="cta red" href="${esc(IG.dm)}" target="_blank" rel="noopener" data-msg="Hi Dythz! I saw ${esc(p.title)} on your site and I want VFX like this for my music video."><span>DM me on Instagram</span><i>↗</i></a>
-      ${p.post ? `<a class="ghost" href="${esc(p.post)}" target="_blank" rel="noopener">See the post <i>↗</i></a>` : `<a class="ghost" href="${esc(IG.profile)}" target="_blank" rel="noopener">See it on Instagram <i>↗</i></a>`}</aside></div>
+      ${p.post ? `<a class="ghost" href="${esc(p.post)}" target="_blank" rel="noopener">See the post <i>↗</i></a>` : `<a class="ghost" href="${esc(IG.profile)}" target="_blank" rel="noopener">See it on Instagram <i>↗</i></a>`}
+      <button type="button" class="ghost share" data-link="https://dythzfx.vercel.app/p/${esc(p.id)}"><span>Share this project</span><i aria-hidden="true"></i></button></aside></div>
     <div class="xblocks">${blocksHTML(p, ba)}</div>
     <section class="more" aria-label="More projects"><div class="mhead"><p class="kicker">More work</p><h3 class="H3">Keep watching</h3></div>
       <div class="mgrid">${more.map(q => `<button type="button" class="mcard" data-id="${esc(q.id)}" aria-label="Open ${esc(q.title)}">${poster(q)}<span class="mplay" aria-hidden="true">▶</span><span class="mmeta"><b>${esc(q.title)}</b><small>${esc([q.artist, q.services].filter(Boolean).join(' · '))}</small></span></button>`).join('')}</div></section>`;
@@ -925,6 +926,11 @@ function openProject(id, from) {
   $$('.ba', box).forEach(wireBA);
   wireBlocks(box, dlg);
   $$('[data-xsrc]', box).forEach((h, j) => extraPlayers.push(player(h, { id: p.id + '-x' + j, title: h.dataset.xcap || p.title, video: h.dataset.xsrc })));
+  $$('.share', box).forEach(b => b.onclick = async () => {
+    const url = b.dataset.link, lab = $('span', b);
+    if (navigator.share && matchMedia('(hover:none)').matches) { try { await navigator.share({ title: p.title + ' · DYTHZ', url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    copyText(url); lab.textContent = 'Link copied ✓'; b.classList.add('ok'); setTimeout(() => { lab.textContent = 'Share this project'; b.classList.remove('ok'); }, 2200);
+  });
   $$('.mcard', box).forEach(b => b.onclick = () => { openProject(b.dataset.id); dlg.scrollTop = 0; });
   dlg.hidden = false; void dlg.offsetWidth; dlg.classList.add('open');
   document.documentElement.classList.add('lock');
@@ -1149,7 +1155,7 @@ function manifesto() {
   const ws = $$('.mw', h);
   const upd = () => {
     const H = innerHeight;
-    ws.forEach(w => { const top = w.getBoundingClientRect().top; const p = RM ? 1 : clamp((H * .92 - top) / (H * .42), 0, 1); w.style.opacity = (.1 + .9 * p).toFixed(3); w.style.filter = p > .99 ? 'none' : `blur(${((1 - p) * 10).toFixed(1)}px)`; w.style.transform = `translateY(${((1 - p) * 26).toFixed(1)}px)`; });
+    ws.forEach(w => { const top = w.getBoundingClientRect().top; const p = RM ? 1 : clamp((H * 1.02 - top) / (H * .34), 0, 1); w.style.opacity = (.1 + .9 * p).toFixed(3); w.style.filter = p > .99 ? 'none' : `blur(${((1 - p) * 10).toFixed(1)}px)`; w.style.transform = `translateY(${((1 - p) * 26).toFixed(1)}px)`; });
   };
   addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true }); addEventListener('resize', upd); upd();
   // halftone dots behind the words; they swell under the pointer
