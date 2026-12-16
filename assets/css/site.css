@@ -1076,13 +1076,13 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .plswitch:hover{color:var(--text)}
 
 /* manifesto type play: giant condensed rows mixed with the italic serif */
-.mtx.mt2{max-width:none;width:min(100%,1120px);display:flex;flex-direction:column;font-size:clamp(70px,14.5vw,220px);line-height:.8;letter-spacing:-.01em;text-wrap:initial;user-select:none;-webkit-user-select:none;cursor:default}
+.mtx.mt2{max-width:100%;width:fit-content;margin:0 auto;display:flex;flex-direction:column;font-size:min(21vw,34vh,330px);line-height:.8;letter-spacing:-.01em;text-wrap:initial;user-select:none;-webkit-user-select:none;cursor:default}
 .mt2 .row{display:flex;align-items:baseline;gap:.16em;white-space:nowrap}
-.mt2 .r1{padding-left:.04em;margin-bottom:.06em}
+.mt2 .r1{padding-left:.03em;margin-bottom:.02em}
 .mt2 .r2{justify-content:flex-start}
 .mt2 .r3{justify-content:flex-end}
-.mt2 .r4{justify-content:center}
+.mt2 .r4{justify-content:flex-start}
 .mt2 .s{font:400 italic .4em/1 var(--serif);text-transform:none;letter-spacing:-.025em;color:var(--brick)}
 .mt2 .k{color:var(--brick)}
 .mt2 .rc{display:inline-block;will-change:transform;transform-origin:50% 100%}
-@media(max-width:560px){.mtx.mt2{font-size:clamp(56px,19vw,120px)}.mt2 .s{font-size:.46em}}
+@media(max-width:560px){.mtx.mt2{font-size:27vw}.mt2 .s{font-size:.42em}}
