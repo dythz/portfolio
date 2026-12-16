@@ -65,6 +65,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .f>em{display:block;font-style:normal;font-size:12px;color:var(--soft);margin-top:4px}
 .f input[type=text],.f input[type=url],.f textarea{width:100%;border:1px solid #14201a2e;border-radius:12px;padding:10px 12px;background:#fbfbf8}
 .f textarea{min-height:120px;resize:vertical;line-height:1.55}
+.f textarea.cap{min-height:66px}
 .f textarea.code{font:13px/1.5 ui-monospace,Consolas,monospace;min-height:160px}
 .f input:focus,.f textarea:focus{outline:2px solid var(--sage);outline-offset:1px;border-color:transparent}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -105,6 +106,23 @@ button,input,textarea,select{font:inherit;color:inherit}
 .toast.bad{background:var(--brick)}
 .hint{font-size:13px;color:var(--soft);background:#f4f5f1;border-radius:12px;padding:10px 12px;margin:0 0 12px}
 [hidden]{display:none!important}
+.b.sm{padding:6px 12px;font-size:13px}
+.f select{width:100%;border:1px solid #14201a2e;border-radius:12px;padding:10px 12px;background:#fbfbf8}
+.blk{border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 12px;background:#fbfbf8}
+.blk .bh{display:flex;align-items:center;gap:6px;margin:0 0 12px}
+.blk .bh b{margin-right:auto;font-size:14px}
+.blk .bh .ic{width:30px;height:30px;font-size:14px}
+.pk{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
+.pkv{width:120px;aspect-ratio:4/3;border-radius:12px;background:#e7e9e3 center/cover;border:1px solid var(--line);flex:none;display:grid;place-items:center;font-size:12px;color:var(--soft);text-align:center}
+.pkv.busy{animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.5}}
+.pkr{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.pkr small{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--hunter)}
+.pkr input[type=file]{display:none}
+.pkr .pth{width:100%;border:1px solid #14201a2e;border-radius:10px;padding:7px 10px;font-size:13px;background:#fff}
+.frs{display:grid;gap:4px}
+.addb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.addb small{font-size:13px;font-weight:600;color:var(--soft);margin-right:4px}
 </style>
 </head>
 <body>
@@ -158,6 +176,56 @@ let PW = '', SHA = '', HEAD = '', TAIL = '', P = [], SAVED = '', cur = 0, UPL = 
 
 /* ---------- read / write meus-projetos.js ---------- */
 const ABOUT = /^(about the project|sobre o projeto|texto do projeto|story)$/i;
+const BTYPE = { 'no vfx / with vfx': 'compare', 'no vfx/with vfx': 'compare', compare: 'compare', 'comparação': 'compare', comparacao: 'compare', 'antes e depois': 'compare', 'before / after': 'compare', 'before/after': 'compare',
+  image: 'image', imagem: 'image', foto: 'image', gif: 'image', 'image or gif': 'image', 'imagem ou gif': 'image', video: 'video', 'vídeo': 'video',
+  frames: 'frames', quadros: 'frames', 'image + text': 'imgtext', 'imagem + texto': 'imgtext', 'image and text': 'imgtext', 'imagem com texto': 'imgtext' };
+const BKEY = { 'no vfx': 'before', 'sem vfx': 'before', before: 'before', antes: 'before', 'with vfx': 'after', 'com vfx': 'after', after: 'after', depois: 'after',
+  file: 'src', arquivo: 'src', src: 'src', image: 'src', imagem: 'src', link: 'src', video: 'src', 'vídeo': 'src', caption: 'caption', legenda: 'caption',
+  size: 'size', tamanho: 'size', cols: 'cols', columns: 'cols', colunas: 'cols', side: 'side', lado: 'side', align: 'align', alinhamento: 'align',
+  title: 'title', 'título': 'title', titulo: 'title', arrow: 'arrow', seta: 'arrow', flecha: 'arrow' };
+const newBlock = type => ({ type, before: '', after: '', src: '', caption: '', size: 'full', cols: '3', side: 'left', align: 'center', title: '', body: '', files: [], arrows: [], other: [], name: '' });
+/* the blocks under a project: antes/depois, imagem, vídeo, quadros, imagem + texto, texto.
+   Any section the panel doesn't know ([The brief]…) is kept exactly as written. */
+function parseBlocks(lines) {
+  const out = []; let b = null;
+  lines.forEach(l => {
+    const h = /^\s*\[([^\]]+)\]\s*$/.exec(l);
+    if (h) {
+      const name = h[1].trim(), low = name.toLowerCase().replace(/\s+/g, ' ');
+      const tx = /^(text|texto)\s*(?::\s*(.*))?$/i.exec(name);
+      if (tx) { b = newBlock('text'); b.title = (tx[2] || '').trim(); }
+      else if (BTYPE[low]) b = newBlock(BTYPE[low]);
+      else { b = newBlock('raw'); b.name = name; }
+      out.push(b); return;
+    }
+    if (!b) { if (l.trim()) { b = newBlock('raw'); b.name = ''; out.push(b); b.body += l + '\n'; } return; }
+    if (b.type === 'raw') { b.body += l + '\n'; return; }
+    const m = /^\s*([^:]+?)\s*:\s*(.*)$/.exec(l), k = m && BKEY[m[1].trim().toLowerCase()], v = m ? m[2].trim() : '';
+    if (b.type === 'text' || b.type === 'imgtext') {
+      const ok = b.type === 'text' ? k === 'align' : ['src', 'side', 'title'].includes(k);
+      if (ok && !b.body.trim()) { b[k] = v; return; }
+      b.body += l + '\n'; return;
+    }
+    if (k === 'arrow') { b.arrows.push(v); return; }
+    if (k === 'src' && b.type === 'frames') { if (v) b.files.push(v); return; }
+    if (k) { b[k] = v; return; }
+    if (l.trim()) b.other.push(l);
+  });
+  out.forEach(b => { b.body = b.body.replace(/\s+$/, '').replace(/^\n+/, ''); });
+  return out.filter(b => b.type !== 'raw' || b.name || b.body.trim());
+}
+function blockText(b) {
+  const L = [], put = (k, v) => { v = one(v); if (v) L.push(`${k}: ${v}`); };
+  if (b.type === 'raw') return (b.name ? `[${clean(b.name)}]\n` : '') + clean(b.body).trim();
+  if (b.type === 'compare') { L.push('[No VFX / With VFX]'); L.push(`no vfx: ${one(b.before)}`, `with vfx: ${one(b.after)}`); put('caption', b.caption); b.arrows.forEach(a => put('arrow', a)); }
+  if (b.type === 'image') { L.push('[Image]'); L.push(`file: ${one(b.src)}`); put('size', b.size); put('caption', b.caption); b.arrows.forEach(a => put('arrow', a)); }
+  if (b.type === 'video') { L.push('[Video]'); L.push(`link: ${one(b.src)}`); put('caption', b.caption); }
+  if (b.type === 'frames') { L.push('[Frames]'); b.files.filter(f => one(f)).forEach(f => put('file', f)); put('cols', b.cols); put('caption', b.caption); }
+  if (b.type === 'imgtext') { L.push('[Image + Text]'); L.push(`file: ${one(b.src)}`); put('side', b.side); put('title', b.title); if (clean(b.body).trim()) L.push(clean(b.body).trim()); }
+  if (b.type === 'text') { L.push(one(b.title) ? `[Text: ${one(b.title)}]` : '[Text]'); put('align', b.align); if (clean(b.body).trim()) L.push(clean(b.body).trim()); }
+  b.other.forEach(o => L.push(clean(o)));
+  return L.join('\n');
+}
 function parse(txt) {
   txt = txt.replace(/\r/g, '');
   const a = txt.indexOf('window.PROJETOS'), s = txt.indexOf('`', a), e = txt.lastIndexOf('`');
@@ -165,7 +233,7 @@ function parse(txt) {
   const body = txt.slice(s + 1, e);
   return body.split(/^===/m).slice(1).map(blk => {
     const lines = blk.split('\n'), id = lines.shift().trim();
-    const p = { id, title: '', artist: '', year: '', work: [], v: '', v4: '', v1080: '', v720: '', nofx: '', cover: '', post: '', show: true, about: '', extra: '', other: [] };
+    const p = { id, title: '', artist: '', year: '', work: [], v: '', v4: '', v1080: '', v720: '', nofx: '', cover: '', post: '', show: true, about: '', blocks: [], other: [] };
     let i = 0;
     for (; i < lines.length; i++) {
       const l = lines[i]; if (/^\s*\[[^\]]+\]\s*$/.test(l)) break;
@@ -192,7 +260,7 @@ function parse(txt) {
       if (h) { inAbout = ABOUT.test(h[1].trim()); if (inAbout) return; }
       if (inAbout) p.about += l + '\n'; else keep.push(l);
     });
-    p.about = p.about.trim(); p.extra = keep.join('\n').trim();
+    p.about = p.about.trim(); p.blocks = parseBlocks(keep);
     if (!p.v4 && p.v && (p.v1080 || p.v720)) { p.v4 = p.v; p.v = ''; }
     if (!p.v4 && p.v) { p.v4 = p.v; p.v = ''; }
     return p;
@@ -209,7 +277,7 @@ function serialize() {
     p.other.forEach(o => L.push(clean(o)));
     let s = L.join('\n') + '\n';
     if (clean(p.about).trim()) s += `\n[About the project]\n${clean(p.about).trim()}\n`;
-    if (clean(p.extra).trim()) s += `\n${clean(p.extra).trim()}\n`;
+    (p.blocks || []).forEach(b => { const t = blockText(b).trim(); if (t) s += `\n${t}\n`; });
     return s;
   }).join('\n\n');
   return HEAD + '\n' + out + '\n' + TAIL;
@@ -252,7 +320,7 @@ function renderList() {
   $$('.li', $('#list')).forEach(b => b.onclick = () => { cur = +b.dataset.i; renderList(); renderEd(); if (innerWidth < 960) $('#ed').scrollIntoView({ behavior: 'smooth' }); });
   $('#new').onclick = () => {
     let n = 1, id = 'novo-projeto'; while (P.some(p => p.id === id)) id = 'novo-projeto-' + (++n);
-    P.unshift({ id, title: '', artist: '', year: String(new Date().getFullYear()), work: ['VFX'], v: '', v4: '', v1080: '', v720: '', nofx: '', cover: '', post: '', show: true, about: '', extra: '', other: [], fresh: true });
+    P.unshift({ id, title: '', artist: '', year: String(new Date().getFullYear()), work: ['VFX'], v: '', v4: '', v1080: '', v720: '', nofx: '', cover: '', post: '', show: true, about: '', blocks: [], other: [], fresh: true });
     cur = 0; renderList(); renderEd(); dirty(); $('#f-title')?.focus();
   };
 }
@@ -310,10 +378,17 @@ function renderEd() {
       ${field('id', 'Nome no link', `O link fica dythzfx.vercel.app/p/<b>${esc(slug(p.id))}</b>. Só letras minúsculas, números e hífen.`)}
     </div>
 
-    <details class="sec"><summary style="cursor:pointer;font-weight:600">Avançado: blocos de imagens e antes/depois</summary>
-      <p class="hint" style="margin-top:12px">Os blocos [No VFX / With VFX], [Image], [Frames]… do arquivo de projetos. Edite com cuidado.</p>
-      <label class="f"><textarea class="code" data-k="extra" spellcheck="false">${esc(p.extra)}</textarea></label>
-    </details>`;
+    <div class="sec"><h3>Imagens do projeto</h3>
+      <p class="hint">Aparecem embaixo do vídeo, na ordem daqui. Imagens grandes são reduzidas sozinhas; GIF vai do jeito que está (até 3 MB).</p>
+      <div id="blocks">${(p.blocks || []).map((bk, j) => blockUI(bk, j, p.blocks.length)).join('') || '<p class="none" style="color:var(--soft);font-size:14px;margin:0 0 12px">Nenhuma imagem ainda.</p>'}</div>
+      <div class="addb"><small>Adicionar:</small>
+        <button class="b" type="button" data-addb="compare">◐ Antes / depois</button>
+        <button class="b" type="button" data-addb="image">▣ Imagem ou GIF</button>
+        <button class="b" type="button" data-addb="frames">▦ Vários quadros</button>
+        <button class="b" type="button" data-addb="imgtext">▤ Imagem + texto</button>
+        <button class="b" type="button" data-addb="video">▶ Vídeo</button>
+        <button class="b" type="button" data-addb="text">¶ Texto</button></div>
+    </div>`;
 
   $$('[data-k]', ed).forEach(el => el.addEventListener('input', () => {
     const k = el.dataset.k; p[k] = el.value;
@@ -330,7 +405,47 @@ function renderEd() {
   const addW = () => { const v = one($('#custom').value).replace(/[·|,]/g, ' ').trim(); if (v && !p.work.some(x => x.toLowerCase() === v.toLowerCase())) p.work.push(v); $('#custom').value = ''; keepScroll(); };
   $('#addw').onclick = addW; $('#custom').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addW(); } };
   dragChips($('#sel'), p);
+  wireBlocks(ed, p);
   $('#cfile').onchange = e => { const f = e.target.files[0]; if (f) upload(f, p); };
+}
+const BNAME = { compare: 'Antes / depois', image: 'Imagem ou GIF', frames: 'Vários quadros', imgtext: 'Imagem + texto', video: 'Vídeo', text: 'Texto', raw: 'Seção' };
+const src = v => UPL[v] ? UPL[v].url : (v ? (/^https?:/.test(v) ? v : '/' + String(v).replace(/^\/+/, '')) : '');
+function pick(j, key, label, i) {
+  const bk = P[cur].blocks[j], v = i === undefined ? bk[key] : bk.files[i], u = src(v), busy = UPL[v] && UPL[v].busy;
+  const isImg = u && !/\.(mp4|mov|webm)(\?|$)/i.test(u) && !/dropbox\.com/.test(u);
+  return `<div class="pk"><div class="pkv${busy ? ' busy' : ''}" style="${isImg ? `background-image:url('${esc(u)}')` : ''}">${busy ? 'Enviando…' : isImg ? '' : u ? 'Link' : 'Sem imagem'}</div>
+    <div class="pkr"><small>${label}</small><label class="b sm">Enviar<input type="file" accept="image/*" data-up="${j}|${key}|${i ?? ''}"></label>
+    <input type="text" class="pth" data-bk="${j}|${key}|${i ?? ''}" value="${esc(v)}" placeholder="ou cole o caminho / link">${i !== undefined ? `<button type="button" class="b sm red" data-rmf="${j}|${i}">Tirar</button>` : ''}</div></div>`;
+}
+const txt = (j, key, label, area) => { const bk = P[cur].blocks[j]; return `<label class="f"><span>${label}</span>${area ? `<textarea data-bk="${j}|${key}|"${area === 'cap' ? ' class="cap"' : ''}>${esc(bk[key])}</textarea>` : `<input type="text" data-bk="${j}|${key}|" value="${esc(bk[key])}">`}</label>`; };
+const opt = (j, key, label, list) => { const bk = P[cur].blocks[j]; return `<label class="f"><span>${label}</span><select data-bk="${j}|${key}|">${list.map(([v, t]) => `<option value="${v}"${(bk[key] || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`; };
+function blockUI(bk, j, n) {
+  let body = '';
+  if (bk.type === 'compare') body = `<div class="g2">${pick(j, 'before', 'Sem VFX')}${pick(j, 'after', 'Com VFX')}</div>${txt(j, 'caption', 'Legenda', 'cap')}${bk.arrows.length ? `<p class="hint">${bk.arrows.length} seta(s) marcada(s) nesta imagem: elas continuam.</p>` : ''}`;
+  if (bk.type === 'image') body = `${pick(j, 'src', 'Imagem ou GIF')}<div class="g2">${opt(j, 'size', 'Tamanho', [['full', 'Grande'], ['medium', 'Média'], ['small', 'Pequena']])}<span></span></div>${txt(j, 'caption', 'Legenda', 'cap')}`;
+  if (bk.type === 'video') body = `${txt(j, 'src', 'Link do vídeo (Dropbox)')}${txt(j, 'caption', 'Legenda', 'cap')}`;
+  if (bk.type === 'frames') body = `<div class="frs">${bk.files.map((f, i) => pick(j, 'files', 'Quadro ' + (i + 1), i)).join('')}</div><button class="b sm" type="button" data-addf="${j}">+ Quadro</button><div class="g2" style="margin-top:12px">${opt(j, 'cols', 'Colunas', [['2', '2'], ['3', '3'], ['4', '4']])}<span></span></div>${txt(j, 'caption', 'Legenda', 'cap')}`;
+  if (bk.type === 'imgtext') body = `${pick(j, 'src', 'Imagem')}<div class="g2">${opt(j, 'side', 'Imagem do lado', [['left', 'Esquerdo'], ['right', 'Direito']])}${txt(j, 'title', 'Título')}</div>${txt(j, 'body', 'Texto', true)}`;
+  if (bk.type === 'text') body = `<div class="g2">${txt(j, 'title', 'Título')}${opt(j, 'align', 'Alinhamento', [['left', 'Esquerda'], ['center', 'Centro'], ['right', 'Direita']])}</div>${txt(j, 'body', 'Texto', true)}`;
+  if (bk.type === 'raw') body = `${txt(j, 'name', 'Nome da seção')}${txt(j, 'body', 'Conteúdo', true)}`;
+  return `<div class="blk"><div class="bh"><b>${BNAME[bk.type]}</b><button class="b ic" type="button" data-mb="${j}|-1" ${j === 0 ? 'disabled' : ''}>↑</button><button class="b ic" type="button" data-mb="${j}|1" ${j === n - 1 ? 'disabled' : ''}>↓</button><button class="b ic red" type="button" data-db="${j}" title="Apagar bloco">×</button></div>${body}</div>`;
+}
+function wireBlocks(ed, p) {
+  $$('[data-bk]', ed).forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+    const [j, k, i] = el.dataset.bk.split('|'), bk = p.blocks[+j];
+    if (i !== '') bk.files[+i] = el.value; else bk[k] = el.value;
+    if (el.classList.contains('pth')) { const pv = el.closest('.pk').querySelector('.pkv'), u = src(el.value); pv.style.backgroundImage = u ? `url('${u}')` : ''; }
+    dirty();
+  }));
+  $$('[data-addb]', ed).forEach(b => b.onclick = () => { const bk = newBlock(b.dataset.addb); if (bk.type === 'frames') bk.files = ['', '', '']; p.blocks.push(bk); keepScroll(); });
+  $$('[data-db]', ed).forEach(b => b.onclick = () => { if (!confirm('Apagar este bloco?')) return; p.blocks.splice(+b.dataset.db, 1); keepScroll(); });
+  $$('[data-mb]', ed).forEach(b => b.onclick = () => { const [j, d] = b.dataset.mb.split('|').map(Number), k = j + d; [p.blocks[j], p.blocks[k]] = [p.blocks[k], p.blocks[j]]; keepScroll(); });
+  $$('[data-addf]', ed).forEach(b => b.onclick = () => { p.blocks[+b.dataset.addf].files.push(''); keepScroll(); });
+  $$('[data-rmf]', ed).forEach(b => b.onclick = () => { const [j, i] = b.dataset.rmf.split('|').map(Number); p.blocks[j].files.splice(i, 1); keepScroll(); });
+  $$('[data-up]', ed).forEach(inp => inp.onchange = () => {
+    const f = inp.files[0]; if (!f) return; const [j, k, i] = inp.dataset.up.split('|');
+    prepImage(f, `${slug(p.id || p.title) || 'projeto'}-${k === 'before' ? 'antes' : k === 'after' ? 'depois' : 'img'}`, path => { const bk = p.blocks[+j]; if (i !== '') bk.files[+i] = path; else bk[k] = path; });
+  });
 }
 function keepScroll() { const y = scrollY; renderEd(); scrollTo(0, y); dirty(); }
 function move(d) { const j = cur + d; if (j < 0 || j >= P.length) return; [P[cur], P[j]] = [P[j], P[cur]]; cur = j; renderList(); renderEd(); dirty(); }
@@ -344,21 +459,31 @@ function dragChips(box, p) {
   });
 }
 
-/* cover upload: shrink to max 1600px JPEG in the browser, keep it until "Salvar" */
-function upload(file, p) {
+/* images: photos are shrunk to max 1800px JPEG in the browser, GIFs go as they are.
+   Each one is sent to GitHub right away (one request per image, so the save stays small). */
+function prepImage(file, base, set) {
+  const gif = /gif/i.test(file.type), ext = gif ? 'gif' : 'jpg';
+  const path = `assets/uploads/${base}-${Date.now().toString(36)}.${ext}`;
+  const done = (data, url) => {
+    UPL[path] = { url, busy: true }; set(path); renderList(); keepScroll();
+    api({ action: 'blob', data }).then(j => { UPL[path].sha = j.blobSha; UPL[path].busy = false; keepScroll(); })
+      .catch(e => { delete UPL[path]; toast('Não consegui enviar a imagem: ' + e.message, true); keepScroll(); });
+  };
+  if (gif) {
+    if (file.size > 3.2e6) return toast('Esse GIF tem mais de 3 MB. Diminua ele ou mande como vídeo pelo Dropbox.', true);
+    const r = new FileReader(); r.onload = () => done(String(r.result).split(',')[1], URL.createObjectURL(file)); r.readAsDataURL(file); return;
+  }
   const img = new Image(), url = URL.createObjectURL(file);
   img.onload = () => {
-    const s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    const sc = Math.min(1, 1800 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    const data = c.toDataURL('image/jpeg', .86);
-    const path = `assets/uploads/${slug(p.id || p.title) || 'capa'}-${Date.now().toString(36)}.jpg`;
-    UPL[path] = { url: data, data: data.split(',')[1] };
-    p.cover = path; renderList(); keepScroll(); URL.revokeObjectURL(url);
+    const d = c.toDataURL('image/jpeg', .86); URL.revokeObjectURL(url); done(d.split(',')[1], d);
   };
   img.onerror = () => toast('Não consegui ler essa imagem.', true);
   img.src = url;
 }
+function upload(file, p) { prepImage(file, `${slug(p.id || p.title) || 'capa'}-capa`, path => { p.cover = path; }); }
 
 /* ---------- save ---------- */
 function dirty() {
@@ -374,8 +499,9 @@ $('#save').onclick = async () => {
   if (P.some(p => !one(p.title))) return toast('Tem projeto sem nome. Preencha o nome antes de salvar.', true);
   const text = serialize(), btn = $('#save'); btn.disabled = true; btn.textContent = 'Salvando…';
   try {
-    const used = Object.keys(UPL).filter(k => P.some(p => p.cover === k));
-    const j = await api({ action: 'save', text, sha: SHA, uploads: used.map(k => ({ path: k, data: UPL[k].data })), note: P[cur] && P[cur].title });
+    if (Object.values(UPL).some(u => u.busy)) { toast('Espere as imagens terminarem de enviar.', true); return; }
+    const used = Object.keys(UPL).filter(k => text.includes(k) && UPL[k].sha);
+    const j = await api({ action: 'save', text, sha: SHA, uploads: used.map(k => ({ path: k, sha: UPL[k].sha })), note: P[cur] && P[cur].title });
     SHA = j.sha; P.forEach(p => delete p.fresh); SAVED = serialize(); dirty(); renderEd();
     toast('Salvo! O site atualiza em cerca de 1 minuto.');
   } catch (e) { toast(e.message, true); }

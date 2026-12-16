@@ -87,14 +87,20 @@ module.exports = async (req, res) => {
       const f = await gh(`/contents/${FILE}?ref=${BRANCH}`);
       return res.json({ ok: true, text: Buffer.from(f.content, 'base64').toString('utf8'), sha: f.sha });
     }
+    // one image at a time: stored on GitHub now, attached to the commit when the panel saves
+    if (b.action === 'blob') {
+      if (typeof b.data !== 'string' || !b.data || b.data.length > 4.4e6 || !/^[A-Za-z0-9+/=\s]+$/.test(b.data.slice(0, 200))) return res.status(400).json({ error: 'Imagem grande demais ou inválida.' });
+      const blob = await gh('/git/blobs', { method: 'POST', body: { content: b.data, encoding: 'base64' } });
+      return res.json({ ok: true, blobSha: blob.sha });
+    }
     if (b.action !== 'save') return res.status(400).json({ error: 'Ação desconhecida.' });
 
     const text = String(b.text || '');
     if (text.length > 400000 || !/window\.PROJETOS\s*=\s*`/.test(text)) return res.status(400).json({ error: 'Arquivo de projetos inválido.' });
     const ups = Array.isArray(b.uploads) ? b.uploads : [];
-    if (ups.length > 12) return res.status(400).json({ error: 'Muitas imagens de uma vez (máx. 12).' });
+    if (ups.length > 60) return res.status(400).json({ error: 'Muitas imagens de uma vez.' });
     for (const u of ups) {
-      if (!/^assets\/uploads\/[a-z0-9][a-z0-9-]{0,80}\.(jpg|png|gif|webp)$/.test(u.path || '') || typeof u.data !== 'string' || u.data.length > 4.2e6) return res.status(400).json({ error: 'Imagem inválida: ' + (u.path || '?') });
+      if (!/^assets\/uploads\/[a-z0-9][a-z0-9-]{0,80}\.(jpg|png|gif|webp)$/.test(u.path || '') || !/^[0-9a-f]{40}$/.test(u.sha || '')) return res.status(400).json({ error: 'Imagem inválida: ' + (u.path || '?') });
     }
 
     // someone (or another tab) saved since this one loaded: don't overwrite it blindly
@@ -104,10 +110,7 @@ module.exports = async (req, res) => {
     const ref = await gh(`/git/ref/heads/${BRANCH}`);
     const head = await gh(`/git/commits/${ref.object.sha}`);
     const tree = [{ path: FILE, mode: '100644', type: 'blob', content: text.replace(/\r\n/g, '\n') }];
-    for (const u of ups) {
-      const blob = await gh('/git/blobs', { method: 'POST', body: { content: u.data, encoding: 'base64' } });
-      tree.push({ path: u.path, mode: '100644', type: 'blob', sha: blob.sha });
-    }
+    for (const u of ups) tree.push({ path: u.path, mode: '100644', type: 'blob', sha: u.sha });
     for (const p of projects(text)) tree.push({ path: `p/${p.id}/index.html`, mode: '100644', type: 'blob', content: sharePage(p) });
     const t = await gh('/git/trees', { method: 'POST', body: { base_tree: head.tree.sha, tree } });
     const c = await gh('/git/commits', { method: 'POST', body: { message: `Painel: projetos atualizados${b.note ? ' (' + String(b.note).slice(0, 60) + ')' : ''}`, tree: t.sha, parents: [head.sha] } });
