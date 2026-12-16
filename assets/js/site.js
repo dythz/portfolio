@@ -1135,16 +1135,21 @@ function splitHeads() {
 function manifesto() {
   const m = S.manifesto; const sec = $('#manifesto'); if (!m || !sec) return;
   const h = $('.mtx', sec);
-  h.innerHTML = words(m.text, 'mw') + ` <span class="hot">${words(m.hot, 'mw')}<svg class="sq" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20 C 40 4, 62 28, 96 15 S 152 3, 186 18 S 252 29, 296 9"/></svg></span>`;
-  h.setAttribute('aria-label', `${m.text} ${m.hot}`);
-  const ws = $$('.mw', h), sq = $('.sq path', h);
-  let L = 400; try { L = sq.getTotalLength(); } catch (e) { }
-  sq.style.strokeDasharray = L; sq.style.strokeDashoffset = L;
+  /* type play: the line is laid out in rows that mix the giant condensed face with the italic serif.
+     Each row is a list of [style, text]: a = giant condensed, k = giant in red, s = small italic serif */
+  const T = String(m.text || '').trim();
+  const rows = /^if you can picture it, i can build it\.?$/i.test(T)
+    ? [[['s', 'If you can']], [['a', 'Picture']], [['a', 'it,'], ['s', 'I can']], [['a', 'Build'], ['k', 'it.']]]
+    : [[['a', T]]];
+  const chars = t => [...t].map(ch => ch === ' ' ? ' ' : `<span class="rc">${esc(ch)}</span>`).join('');
+  h.classList.add('mt2');
+  h.innerHTML = rows.map((r, i) => `<span class="row r${i + 1}">${r.map(([k, t]) => `<span class="${k}">${t.split(' ').map(w => `<span class="mw">${chars(w)}</span>`).join(' ')}</span>`).join('')}</span>`).join('');
+  h.setAttribute('aria-label', T);
+  $$('.row', h).forEach(r => r.setAttribute('aria-hidden', 'true'));
+  const ws = $$('.mw', h);
   const upd = () => {
     const H = innerHeight;
     ws.forEach(w => { const top = w.getBoundingClientRect().top; const p = RM ? 1 : clamp((H * .92 - top) / (H * .42), 0, 1); w.style.opacity = (.1 + .9 * p).toFixed(3); w.style.filter = p > .99 ? 'none' : `blur(${((1 - p) * 10).toFixed(1)}px)`; w.style.transform = `translateY(${((1 - p) * 26).toFixed(1)}px)`; });
-    const ht = $('.hot', h).getBoundingClientRect().top, hp = RM ? 1 : clamp((H * .7 - ht) / (H * .3), 0, 1);
-    sq.style.strokeDashoffset = (L * (1 - hp)).toFixed(1);
   };
   addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true }); addEventListener('resize', upd); upd();
   // halftone dots behind the words; they swell under the pointer
@@ -1198,6 +1203,70 @@ function workReveal() {
   if (typeof fitAll === 'function') fitAll();
 }
 
+/* ---------- "The work": rising ink. Letters near the cursor lift off the page with a 3D extrusion and a soft shadow;
+   a wave runs through them once they appear, and a click makes the nearest letters pop ---------- */
+function risingInk() {
+  if (RM) return;
+  const t1 = $('#port-title'), t2 = $('#manifesto .mtx');
+  if (t1) inkOn(t1, h => h.classList.contains('up'));
+  if (t2) inkOn(t2, h => { const r = h.getBoundingClientRect(); return r.top < innerHeight * .45; });
+}
+function inkOn(h, ready) {
+  const L = $$('.rc', h); if (!L.length) return;
+  const n = L.length, cur = new Float32Array(n), pop = new Float32Array(n);
+  const ex = L.map(l => { const c = getComputedStyle(l).color; return /\(\s*(\d+)/.exec(c) && +/\(\s*(\d+)/.exec(c)[1] > 120 ? ['#8e3436', '#4a1617'] : ['#2f5a40', '#0e1712']; });
+  let mx = null, my = null, wave = -1, raf = 0, near = false;
+  const cx = () => L.map(l => { const r = l.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: Math.max(r.width, r.height * .38), hh: r.height }; });
+  let C = cx();
+  const paint = i => {
+    const v = Math.min(cur[i] + pop[i], 1.6), el = L[i];
+    if (v < .004) { el.style.transform = ''; el.style.textShadow = ''; return; }
+    const d = v * .075, steps = 7, sh = [];
+    for (let k = 1; k <= steps; k++) sh.push(`0 ${(d * k / steps).toFixed(4)}em 0 ${ex[i][0]}`);
+    sh.push(`0 ${(d + .01).toFixed(4)}em 0 ${ex[i][1]}`, `0 ${(d * 2.6).toFixed(3)}em ${(d * 3.2).toFixed(3)}em rgba(14,23,18,${(.32 * Math.min(v, 1)).toFixed(3)})`);
+    el.style.transform = `translateY(${(-d).toFixed(4)}em) scale(${(1 + pop[i] * .06).toFixed(4)})`;
+    el.style.textShadow = sh.join(',');
+  };
+  const tick = () => {
+    raf = 0; let busy = false;
+    const now = performance.now();
+    let wx = null;
+    if (wave >= 0) { const k = (now - wave) / 1900; if (k > 1) wave = -1; else { const xs = C.map(c => c.x), a = Math.min(...xs) - 200, b = Math.max(...xs) + 200; wx = a + (b - a) * k; busy = true; } }
+    for (let i = 0; i < n; i++) {
+      const sx = C[i].w * 1.15, sy = C[i].hh * .75;
+      let tg = 0;
+      if (near && mx !== null) tg = Math.exp(-(((mx - C[i].x) / sx) ** 2) - (((my - C[i].y) / sy) ** 2));
+      if (wx !== null) tg = Math.max(tg, .9 * Math.exp(-(((wx - C[i].x) / sx) ** 2)));
+      cur[i] += (tg - cur[i]) * .14;
+      pop[i] *= .9;
+      if (Math.abs(tg - cur[i]) > .002 || pop[i] > .003 || cur[i] > .004) busy = true;
+      paint(i);
+    }
+    if (busy || near) raf = requestAnimationFrame(tick);
+  };
+  const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  const zone = () => { const r = h.getBoundingClientRect(), m = Math.min(r.height * .3, 160); return { l: r.left - 40, r: r.right + 40, t: r.top - m, b: r.bottom + m }; };
+  addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    const z = zone(), was = near;
+    near = e.clientX > z.l && e.clientX < z.r && e.clientY > z.t && e.clientY < z.b;
+    if (near) { mx = e.clientX; my = e.clientY; if (!was) C = cx(); }
+    if (near || was) go();
+  }, { passive: true });
+  h.addEventListener('pointerdown', e => {
+    C = cx();
+    L.forEach((l, i) => { const f = Math.exp(-(((e.clientX - C[i].x) / (C[i].w * .9)) ** 2) - (((e.clientY - C[i].y) / (C[i].hh * .8)) ** 2)); pop[i] = Math.min(pop[i] + f * 1.1, 1.4); });
+    go();
+  });
+  addEventListener('resize', () => { C = cx(); }, { passive: true });
+  // intro wave once it is on screen
+  let done = false;
+  const start = () => { if (done || !ready(h)) return; done = true; setTimeout(() => { C = cx(); wave = performance.now(); go(); }, 1200); };
+  addEventListener('scroll', () => { if (near) { near = false; go(); } start(); }, { passive: true });
+  new MutationObserver(start).observe(h, { attributes: true, attributeFilter: ['class'] });
+  start();
+}
+
 /* reveal each element once its top comes above `line` (share of the viewport height).
    Anything already scrolled past counts too, so a jump (nav link, #hash, fast fling)
    that skips over an element never leaves it hidden. */
@@ -1215,7 +1284,7 @@ function revealOnPass(els, cls, line) {
 
 /* ---------- start ---------- */
 const run = (name, fn) => { try { fn(); } catch (e) { console.error('[' + name + ']', e); } };
-run('boot', boot); run('grid', grid); run('workReveal', workReveal); run('index', indexView); run('clock', clock); run('services', services); run('sidx', sectionIndex);run('nav', nav); run('intro', intro); run('instagram', instagram); run('manifesto', manifesto); run('ruler', ruler); run('split', splitHeads);
+run('boot', boot); run('grid', grid); run('workReveal', workReveal); run('risingInk', risingInk); run('index', indexView); run('clock', clock); run('services', services); run('sidx', sectionIndex);run('nav', nav); run('intro', intro); run('instagram', instagram); run('manifesto', manifesto); run('ruler', ruler); run('split', splitHeads);
 run('pricing', pricing); run('about', about);
 run('footer', footer); run('project', projectDialog); run('fit', fits); run('roll', rollText); run('cursor', cursor);
 
