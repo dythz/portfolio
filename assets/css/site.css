@@ -295,8 +295,21 @@ section{position:relative}
 @media(min-width:860px){.proj .info{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
 .proj .side{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .proj .side .credits{font:500 14px var(--ui);color:var(--soft);display:grid;gap:4px}
-.proj .nextp{display:flex;justify-content:space-between;gap:10px;margin-top:40px;border-top:1px solid var(--line);padding-top:20px}
-.proj .nextp button{border:0;background:none;font:extra-condensed 800 clamp(20px,3vw,30px) var(--head);text-transform:uppercase;padding:6px 0}
+.proj .more{margin-top:48px;border-top:1px solid var(--line);padding-top:28px}
+.proj .more .mhead{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.proj .more .mhead .kicker{margin:0}
+.proj .more h3{margin:0;font:extra-condensed 800 clamp(26px,3.4vw,40px)/1 var(--head);text-transform:uppercase}
+.proj .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.proj .mcard{position:relative;aspect-ratio:4/3;border-radius:var(--r);overflow:hidden;border:0;padding:0;background:#0c0c0c;color:#fff;box-shadow:0 14px 34px #14201a1f;display:block;width:100%;text-align:left;cursor:pointer}
+.proj .mcard .pst{transition:transform .7s var(--ease)}
+.proj .mcard:hover .pst,.proj .mcard:focus-visible .pst{transform:scale(1.07)}
+.proj .mcard .mmeta{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 13px;z-index:3;background:linear-gradient(transparent,#000c)}
+.proj .mcard .mmeta b{display:block;font:extra-condensed 800 clamp(20px,2.2vw,28px)/1 var(--head);text-transform:uppercase;letter-spacing:.01em}
+.proj .mcard .mmeta small{font:500 12px var(--ui);color:#fffc}
+.proj .mcard .mplay{position:absolute;top:50%;left:50%;z-index:3;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;display:grid;place-items:center;padding-left:3px;font-size:17px;background:#fff2;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #fff5;opacity:0;transform:scale(.8);transition:opacity .3s,transform .4s var(--ease)}
+.proj .mcard:hover .mplay,.proj .mcard:focus-visible .mplay{opacity:1;transform:none}
+@media(hover:none){.proj .mcard .mplay{opacity:1;transform:none}}
+@media(max-width:760px){.proj .mgrid{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 6px;scroll-padding:0 16px;scrollbar-width:none}.proj .mgrid::-webkit-scrollbar{display:none}.proj .mcard{scroll-snap-align:start}}
 .proj .baone{margin-top:34px}
 html.lock,html.lock body{overflow:hidden}
 

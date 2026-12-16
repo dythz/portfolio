@@ -907,7 +907,7 @@ function openProject(id, from) {
   dropExtras();
   if (!current) opener = from || document.activeElement;
   current = p;
-  const i = PROJECTS.indexOf(p), prev = PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length], next = PROJECTS[(i + 1) % PROJECTS.length];
+  const i = PROJECTS.indexOf(p), more = [1, 2, 3].map(k => PROJECTS[(i + k) % PROJECTS.length]).filter((q, k, a) => q !== p && a.indexOf(q) === k);
   const s = p.story || {}, ba = S.beforeAfter.find(b => b.project === p.id);
   box.innerHTML = `
     <div class="ptitle"><div><p class="kicker">${i === 0 ? 'Newest project' : 'Project'}</p><h2 class="H2" id="proj-title">${esc(p.title)}</h2></div>
@@ -919,12 +919,13 @@ function openProject(id, from) {
       <a class="cta red" href="${esc(IG.dm)}" target="_blank" rel="noopener" data-msg="Hi Dythz! I saw ${esc(p.title)} on your site and I want VFX like this for my music video."><span>DM me on Instagram</span><i>↗</i></a>
       ${p.post ? `<a class="ghost" href="${esc(p.post)}" target="_blank" rel="noopener">See the post <i>↗</i></a>` : `<a class="ghost" href="${esc(IG.profile)}" target="_blank" rel="noopener">See it on Instagram <i>↗</i></a>`}</aside></div>
     <div class="xblocks">${blocksHTML(p, ba)}</div>
-    <div class="nextp"><button type="button" data-id="${esc(prev.id)}">← ${esc(prev.title)}</button><button type="button" data-id="${esc(next.id)}">${esc(next.title)} →</button></div>`;
+    <section class="more" aria-label="More projects"><div class="mhead"><p class="kicker">More work</p><h3 class="H3">Keep watching</h3></div>
+      <div class="mgrid">${more.map(q => `<button type="button" class="mcard" data-id="${esc(q.id)}" aria-label="Open ${esc(q.title)}">${poster(q)}<span class="mplay" aria-hidden="true">▶</span><span class="mmeta"><b>${esc(q.title)}</b><small>${esc([q.artist, q.services].filter(Boolean).join(' · '))}</small></span></button>`).join('')}</div></section>`;
   curPlayer = player($('.player', box), p);
   $$('.ba', box).forEach(wireBA);
   wireBlocks(box, dlg);
   $$('[data-xsrc]', box).forEach((h, j) => extraPlayers.push(player(h, { id: p.id + '-x' + j, title: h.dataset.xcap || p.title, video: h.dataset.xsrc })));
-  $$('.nextp button', box).forEach(b => b.onclick = () => { openProject(b.dataset.id); dlg.scrollTop = 0; });
+  $$('.mcard', box).forEach(b => b.onclick = () => { openProject(b.dataset.id); dlg.scrollTop = 0; });
   dlg.hidden = false; void dlg.offsetWidth; dlg.classList.add('open');
   document.documentElement.classList.add('lock');
   dlg.scrollTop = 0;
