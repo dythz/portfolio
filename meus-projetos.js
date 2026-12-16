@@ -41,7 +41,9 @@ title: Memorized
 artist: BabyRu78 x Topoppgen
 year: 2026
 type: VFX · COMPOSITING
-video: https://www.dropbox.com/scl/fi/h96ot4e2nmhc61ltdfydi/BabyRu78-X-Topoppgen-Memorized-Render-_V1.mp4?rlkey=nl8aigo5ooq5rbugib7vhk5kg&dl=0
+video 4K: https://www.dropbox.com/scl/fi/h96ot4e2nmhc61ltdfydi/BabyRu78-X-Topoppgen-Memorized-Render-_V1.mp4?rlkey=nl8aigo5ooq5rbugib7vhk5kg&dl=0
+video 1080p: https://www.dropbox.com/scl/fi/m8chuprjmhqiaybo60zjq/memorized-1080p.mp4?rlkey=x0fkmn82320xrvv778urpem18&dl=0
+video 720p: https://www.dropbox.com/scl/fi/2bk15nqnrlggt3v7o5wbx/memorized-720p.mp4?rlkey=sojopgnfdoyoiw87rlra4z4bv&dl=0
 no vfx: 
 cover: assets/ig/memorized.jpg
 post: https://www.instagram.com/p/DgyCKC9FV15/
@@ -89,7 +91,9 @@ title: No Hook
 artist: Lil Timm
 year: 2026
 type: VFX · COMPOSITING
-video: https://www.dropbox.com/scl/fi/3fga7y04ljxczcdfw142q/Lil-Timm-No-Hook_Half_prob4.mp4?rlkey=b4lajktkkyk9z7fftardua49t&dl=0
+video 4K: https://www.dropbox.com/scl/fi/3fga7y04ljxczcdfw142q/Lil-Timm-No-Hook_Half_prob4.mp4?rlkey=b4lajktkkyk9z7fftardua49t&dl=0
+video 1080p: https://www.dropbox.com/scl/fi/j9tpc9yiwiia1u8mmlkz9/no-hook-1080p.mp4?rlkey=i77mum233j0fv6dvybyavf96s&dl=0
+video 720p: https://www.dropbox.com/scl/fi/iq5w49v79p8zbmg94uc0m/no-hook-720p.mp4?rlkey=r1fucew5ce8uikvqg5tkegkx4&dl=0
 no vfx: 
 cover: assets/ig/no-hook.jpg
 post: https://www.instagram.com/p/Df-iUO6Gieh/
@@ -113,7 +117,9 @@ title: HighHoe
 artist: nomoreleann
 year: 2026
 type: VFX ·  3D
-video: https://www.dropbox.com/scl/fi/4b747fzozccl4a8vuou36/NML_final_v2.mp4?rlkey=0i9pav6hyjfk090y6o3g2pkvk&dl=0
+video 4K: https://www.dropbox.com/scl/fi/4b747fzozccl4a8vuou36/NML_final_v2.mp4?rlkey=0i9pav6hyjfk090y6o3g2pkvk&dl=0
+video 1080p: https://www.dropbox.com/scl/fi/c93gqlzw4o4azgar33qe9/highhoe-1080p.mp4?rlkey=m2yf5s715of09rt0l1e4f3dxo&dl=0
+video 720p: https://www.dropbox.com/scl/fi/kz7oq0oen4l4qtjsxtdzh/highhoe-720p.mp4?rlkey=tgodl5hresfrkrffi7e15roi9&dl=0
 no vfx: 
 cover: assets/ig/highhoe.jpg
 post: https://www.instagram.com/p/DekkMXTCVZx/
@@ -137,7 +143,9 @@ title: Ducking Investigation
 artist: Baccendz Bo x Darichest
 year: 2026
 type: VFX · COMPOSITING
-video: https://www.dropbox.com/scl/fi/bxqehcmix1y795arvdgwq/Ducking-Ivestigation_Edited.mp4?rlkey=fjifqel68ok7o55dat67nsg6w&dl=0
+video 4K: https://www.dropbox.com/scl/fi/bxqehcmix1y795arvdgwq/Ducking-Ivestigation_Edited.mp4?rlkey=fjifqel68ok7o55dat67nsg6w&dl=0
+video 1080p: https://www.dropbox.com/scl/fi/6kykwgzm6b8tkslh4ffe3/ducking-investigation-1080p.mp4?rlkey=9k2qjmq51f0izlqy0u3vlljnc&dl=0
+video 720p: https://www.dropbox.com/scl/fi/busp4vnmqowgwid2go89p/ducking-investigation-720p.mp4?rlkey=k8bfz4ool8u4k1x9va9u1zvs8&dl=0
 no vfx: 
 cover: assets/ig/ducking-investigation.jpg
 post: https://www.instagram.com/p/DeP27SAiWk8/
@@ -156,7 +164,9 @@ title: Top Dog
 artist: IamUnTay
 year: 2026
 type: VFX · COMPOSITING · IA
-video: https://www.dropbox.com/scl/fi/xwlcwa7lu4oq8umhf9jea/IamUnTay-Top-Dog_edited_2.mp4?rlkey=t19nanfaex8ruxyxj1xhoaw68&dl=0
+video 4K: https://www.dropbox.com/scl/fi/xwlcwa7lu4oq8umhf9jea/IamUnTay-Top-Dog_edited_2.mp4?rlkey=t19nanfaex8ruxyxj1xhoaw68&dl=0
+video 1080p: https://www.dropbox.com/scl/fi/d6hkmm9rrzmjwg8yqo04i/top-dog-1080p.mp4?rlkey=p5lb4s3vlt2iobizl7i72psf2&dl=0
+video 720p: https://www.dropbox.com/scl/fi/a1gtppvaj3zcjsa0m7am8/top-dog-720p.mp4?rlkey=gf90yheyf2yqmn1cgj06g21gp&dl=0
 no vfx: 
 cover: assets/ig/top-dog.jpg
 post: https://www.instagram.com/p/DcmSjSICQ_e/
@@ -175,7 +185,9 @@ title: Why Sneeze
 artist: Baccendz Bo
 year: 2026
 type: VFX · COMPOSITING · 3D
-video: https://www.dropbox.com/scl/fi/3ykhxppbgxqy1zhu2un9u/Baccendz-Bo-Why-Sneeze_Edited.mp4?rlkey=1df5x6otmchxid1f58oayex2j&dl=0
+video 4K: https://www.dropbox.com/scl/fi/3ykhxppbgxqy1zhu2un9u/Baccendz-Bo-Why-Sneeze_Edited.mp4?rlkey=1df5x6otmchxid1f58oayex2j&dl=0
+video 1080p: https://www.dropbox.com/scl/fi/40136rlrlbnstxhbyzgyc/why-sneeze-1080p.mp4?rlkey=ekcgfob550754zcuoqxkf4nd6&dl=0
+video 720p: https://www.dropbox.com/scl/fi/x29nmnvvgfbp58rxekcd0/why-sneeze-720p.mp4?rlkey=yt9jz4q2yl7rm23b04y626iva&dl=0
 no vfx: 
 cover: assets/ig/why-sneeze.jpg
 post: https://www.instagram.com/p/Db_mPjNiWuU/
@@ -219,7 +231,9 @@ title: Bodies
 artist: Choppfrm15th
 year: 2026
 type: IA · VFX · COMPOSITING
-video: https://www.dropbox.com/scl/fi/0atynq1hav6jblzg9r47n/Bodies-choppfrm15th.mp4?rlkey=e0dwoapndiq59cxl8673vps22&dl=0
+video 4K: https://www.dropbox.com/scl/fi/0atynq1hav6jblzg9r47n/Bodies-choppfrm15th.mp4?rlkey=e0dwoapndiq59cxl8673vps22&dl=0
+video 1080p: https://www.dropbox.com/scl/fi/vewyh5kw5jjarh0jxywh1/bodies-1080p.mp4?rlkey=4pj5oso6ye3f92dx5dvbn0y97&dl=0
+video 720p: https://www.dropbox.com/scl/fi/fo2pko1lfext59916cpzk/bodies-720p.mp4?rlkey=k3p82uq6gz9ncs2zne6r95cfz&dl=0
 no vfx: 
 cover: assets/ig/bodies.jpg
 post: 
