@@ -17,8 +17,8 @@ window.SITE = {
     footer: 'Dythz, VFX and compositing for music videos'
   },
 
-  // Turn this to false before going live: it hides the yellow "placeholder" marks.
-  showPlaceholderTags: true,
+  // false on the live site: hides the yellow "placeholder" marks (set true only while editing).
+  showPlaceholderTags: false,
 
   // Dropbox's own player (all its qualities) opens over the project when this has your app key.
   // Empty: only the site's own player. Make the key at dropbox.com/developers (Chooser / Embedder domains).
@@ -102,9 +102,9 @@ window.SITE = {
     Until they arrive, the stand-in frames are used.
   */
   beforeAfter: [
-    { project: 'memorized', beforeImg: '', afterImg: '' },
-    { project: 'no-hook', beforeImg: '', afterImg: '' },
-    { project: 'dennis-rodman', beforeImg: '', afterImg: '' }
+    { project: 'memorized', beforeImg: 'assets/projects/memorized/ba1-before.jpg', afterImg: 'assets/projects/memorized/ba1-after.jpg' },
+    { project: 'no-hook', beforeImg: 'assets/projects/no-hook/ba1-before.jpg', afterImg: 'assets/projects/no-hook/ba1-after.jpg' },
+    { project: 'why-sneeze', beforeImg: 'assets/projects/why-sneeze/ba1-before.jpg', afterImg: 'assets/projects/why-sneeze/ba1-after.jpg' }
   ],
 
   /* Pricing: VFX for music videos only. Prices in USD; '' shows "$ —". Names are examples. */
@@ -142,6 +142,7 @@ window.SITE = {
     title: 'Eduardo Chaves',
     facts: ['19 years old', 'São Paulo, Brazil', '3 years in VFX', '200+ projects', 'Brazil · US · China', 'Delivered in 1–4 days'],
     skills: ['3D', 'Compositing', 'VFX', 'Motion'],
+    workedWith: ['BabyRu78', 'Topoppgen', 'Lil Timm', 'nomoreleann', 'IamUnTay', 'Baccendz Bo', 'Darichest', 'Choppfrm15th', 'lilkev', '1jbvisual', 'Bearish', 'frogeyevisuals', 'isonxtdoor', 'onlyupproductions'],
     text: [
       "I'm a VFX artist from São Paulo, working with artists and directors in Brazil, the US and China. In 3 years I've worked on more than 200 projects, adding the shots their budgets couldn't film. I work across 3D, compositing, VFX and motion, mostly in After Effects and Blender.",
       "Lately I've brought Higgsfield into my workflow, so I can move faster without cutting corners.",
