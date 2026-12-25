@@ -1130,3 +1130,7 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 @keyframes swing{0%,100%{rotate:-6deg}50%{rotate:6deg}}
 @media(max-width:600px){.gar.on-nav{left:12px;right:12px}.gar i{scale:.82}[data-era=newyear] .insta .pin{padding-top:calc(var(--navh) + 60px)}[data-era=newyear]{scroll-padding-top:118px}}
 @media(prefers-reduced-motion:reduce){.gar i{animation:none}}
+
+/* the work comes right after the opening: a short intro, and the section rises while the card fades (no empty screen) */
+.intro{height:160vh;height:160svh}
+#portfolio{margin-top:-80vh;margin-top:-80svh}

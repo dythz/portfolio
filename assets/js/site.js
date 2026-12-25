@@ -224,6 +224,7 @@ function intro() {
   pixels(green);
   snow(green, innerWidth < 600 ? 60 : 110, true);
   const hud = $('.hud', sec), tcEl = $('.tc', sec); $('.bl', hud).textContent = S.hero.lead || '';
+  const work = $('#portfolio');
   const t0 = performance.now();
   const lg = document.createElement('div'); lg.className = 'lg3d'; lg.setAttribute('aria-hidden', 'true');
   // white logo on green; a pine copy fades in on top as it flies into the light nav
@@ -244,6 +245,8 @@ function intro() {
     nav.style.setProperty('--nk', nk.toFixed(3)); nav.style.pointerEvents = nk > .5 ? '' : 'none';
     green.style.opacity = clamp(1 - k * 1.25, 0, 1);
     hint.style.opacity = clamp(1 - k * 4, 0, 1);
+    // the work fades in as the card fades out; until then it can't cover the card's buttons
+    if (work) { const wo = clamp((k - .4) / .35, 0, 1); work.style.opacity = wo < 1 ? wo.toFixed(3) : ''; work.style.pointerEvents = wo > .5 ? '' : 'none'; }
     const ho = clamp(1 - k * 2.2, 0, 1); hud.style.opacity = ho; hud.style.visibility = ho < .02 ? 'hidden' : '';
     if (!RM && ho > 0) { const fr = Math.floor((now - t0) / 1000 * 24); const p2 = n => String(n).padStart(2, '0'); tcEl.textContent = `${p2(Math.floor(fr / 86400))}:${p2(Math.floor(fr / 1440) % 60)}:${p2(Math.floor(fr / 24) % 60)}:${p2(fr % 24)}`; }
     const en = BOOT.open === null ? 0 : clamp((now - BOOT.open - 250) / 1000, 0, 1), ee = 1 - Math.pow(1 - en, 3);
@@ -542,7 +545,7 @@ function about() {
   pin.insertAdjacentHTML('beforeend', T.map(t => `<div class="tile2" role="img" aria-label="${esc(t.name)}"><i style="background:${tileBg(t)}">${tileImg(t)}</i><span>${esc(t.name)}</span></div>`).join(''));
   const A = S.about;
   $('.photo', me).innerHTML = A.photo ? `<img src="${esc(A.photo)}" alt="${esc(A.title)}" loading="lazy">` : `<span>${tag('Your photo') || 'Dythz'}</span>`;
-  $('.txt', me).innerHTML = (A.kicker ? `<p class="kicker">${esc(A.kicker)}</p>` : '') + `<h2 class="H2" id="me-title">${esc(A.title)}</h2>` + (A.facts && A.facts.length ? `<ul class="facts">${A.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '') + (A.skills && A.skills.length ? `<ul class="skills">${A.skills.map(k => `<li>${esc(k)}</li>`).join('')}</ul>` : '') + A.text.map(p => p ? `<p>${esc(p)}</p>` : '').join('') + (A.workedWith && A.workedWith.length ? `<div class="worked"><b>Worked with</b><ul>${A.workedWith.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : '') + (n ? `<ul class="tlist">${T.map(t => `<li><i style="background:${tileBg(t)}">${tileImg(t)}</i><b>${esc(t.name)}</b>${t.short || t.why ? `<span>${esc(t.short || t.why)}</span>` : ''}</li>`).join('')}</ul>` : '') + (A.cta ? `<div class="mecta">${igLink(A.cta, "Hi Dythz! I'd like to talk about VFX for my music video.")}</div>` : '');
+  $('.txt', me).innerHTML = (A.kicker ? `<p class="kicker">${esc(A.kicker)}</p>` : '') + `<h2 class="H2" id="me-title">${esc(A.title)}</h2>` + (A.facts && A.facts.length ? `<ul class="facts">${A.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '') + (A.skills && A.skills.length ? `<ul class="skills">${A.skills.map(k => `<li>${esc(k)}</li>`).join('')}</ul>` : '') + A.text.map(p => p ? `<p>${esc(p)}</p>` : '').join('') + (A.workedWith && A.workedWith.length ? `<div class="worked"><b>Worked with</b><ul>${A.workedWith.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : '') + (A.cta ? `<div class="mecta">${igLink(A.cta, "Hi Dythz! I'd like to talk about VFX for my music video.")}</div>` : '');
 
   // text that swaps with a blur: the old line blurs out upward, the new one blurs in from below
   const swapper = el => { let cur = null, val = null; return v => { if (v === val) return; val = v; if (cur) { const o = cur; o.classList.add('out'); setTimeout(() => o.remove(), 700); } if (!v) { cur = null; return; } const s2 = document.createElement('span'); s2.className = 'sw in'; s2.textContent = v; el.appendChild(s2); s2.offsetWidth; requestAnimationFrame(() => s2.classList.remove('in')); cur = s2; }; };
@@ -1126,7 +1129,7 @@ function services() {
 /* ---------- section index: a small pill that says where you are, counted like frames (metic.studio idea) ---------- */
 function sectionIndex() {
   if (!matchMedia('(min-width:900px)').matches) return;
-  const secs = [['instagram', 'Instagram'], ['portfolio', 'The work'], ['services', 'Services'], ['pricing', 'Pricing'], ['about', 'About'], ['contact', 'Contact']]
+  const secs = [['portfolio', 'The work'], ['instagram', 'Instagram'], ['services', 'Services'], ['pricing', 'Pricing'], ['about', 'About'], ['contact', 'Contact']]
     .map(([id, name]) => [document.getElementById(id), name]).filter(x => x[0]);
   if (!secs.length) return;
   const el = document.createElement('div'); el.className = 'sidx'; el.setAttribute('aria-hidden', 'true'); document.body.append(el);
