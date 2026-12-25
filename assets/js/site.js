@@ -1390,6 +1390,41 @@ function garland(cls) {
   return `<div class="gar ${cls}" aria-hidden="true"><svg class="str" viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="${d}"/></svg>${hung}</div>`;
 }
 
+/* ---------- New Year: a tiny LED sign in the nav, next to the tabs, with the greeting running dot by dot ---------- */
+function ledSign() {
+  const tabs = $('.nav .tabs'); if (!tabs) return;
+  // 5x7 dot letters, one number per row (bits, left to right)
+  const F = {
+    A: [14, 17, 17, 31, 17, 17, 17], E: [31, 16, 16, 30, 16, 16, 31], H: [17, 17, 17, 31, 17, 17, 17], N: [17, 25, 21, 19, 17, 17, 17], P: [30, 17, 17, 30, 16, 16, 16],
+    R: [30, 17, 17, 30, 20, 18, 17], W: [17, 17, 17, 21, 21, 27, 17], Y: [17, 17, 10, 4, 4, 4, 4], '*': [0, 4, 21, 14, 21, 4, 0], ' ': [0, 0, 0, 0, 0, 0, 0],
+    0: [14, 17, 19, 21, 25, 17, 14], 1: [4, 12, 4, 4, 4, 4, 14], 2: [14, 17, 1, 6, 8, 16, 31], 3: [30, 1, 1, 14, 1, 1, 30], 4: [2, 6, 10, 18, 31, 2, 2], 5: [31, 16, 30, 1, 1, 17, 14],
+    6: [6, 8, 16, 30, 17, 17, 14], 7: [31, 1, 2, 4, 8, 8, 8], 8: [14, 17, 17, 14, 17, 17, 14], 9: [14, 17, 17, 15, 1, 2, 12]
+  };
+  const now = new Date(), year = String(now.getFullYear() + (now.getMonth() === 0 ? 0 : 1));
+  const cols = (t, hot) => [...t].flatMap(ch => { const g = F[ch] || F[' '], w = ch === ' ' ? 3 : 6; return Array.from({ length: w }, (_, x) => ({ b: g.map(r => x < 5 && (r >> (4 - x)) & 1), hot: hot || ch === '*' })); });
+  const T = RM ? cols(year, true).slice(0, -1) : [...cols('HAPPY NEW YEAR '), ...cols(year, true), ...cols(' * ')];
+  const box = document.createElement('span'); box.className = 'led'; box.setAttribute('role', 'img'); box.setAttribute('aria-label', `Happy New Year ${year}`);
+  const c = document.createElement('canvas'); box.append(c); tabs.after(box);
+  const ctx = c.getContext('2d'); if (!ctx) return;
+  const ROWS = 9; let n = 0, g = 2, last = -1;
+  const draw = off => {
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (let x = 0; x < n; x++) {
+      const i = x + off, col = RM ? T[i] : T[((i % T.length) + T.length) % T.length];
+      for (let y = 0; y < ROWS; y++) {
+        const on = col && y > 0 && y < 8 && col.b[y - 1], X = (x + .5) * g, Y = (y + .5) * g;
+        if (on) { ctx.fillStyle = col.hot ? '#FFF1C944' : '#FFB02E44'; ctx.beginPath(); ctx.arc(X, Y, g * .78, 0, 7); ctx.fill(); }
+        ctx.fillStyle = on ? (col.hot ? '#FFF6DC' : '#FFB93F') : '#ffffff17'; ctx.beginPath(); ctx.arc(X, Y, g * .4, 0, 7); ctx.fill();
+      }
+    }
+  };
+  const start = () => RM ? -Math.floor((n - T.length) / 2) : 0;
+  onResize(box, () => { const d = Math.min(devicePixelRatio || 1, 3), h = box.clientHeight, w = box.clientWidth; if (!w) return; c.width = w * d; c.height = h * d; g = c.height / ROWS; n = Math.floor(c.width / g); last = -1; draw(start()); });
+  if (RM) return;
+  watch(box);
+  loop(box, t => { const o = Math.floor(t * 17); if (o !== last) { last = o; draw(o); } });
+}
+
 /* ---------- the era's decorations: string lights, light snow (or confetti) over the page, holiday line ---------- */
 function xmas() {
   const COLS = NY ? ['#E3B95B', '#FFF1C9', '#F0CE83', '#C8922E', '#AEBBFF'] : ['#BC4749', '#F2C14E', '#A7C957', '#F2E8CF', '#4FA3D9'];
@@ -1428,5 +1463,5 @@ function xmas() {
   };
   requestAnimationFrame(f);
 }
-run('xmas', xmas); if (NY) run('countdown', countdown);
+run('xmas', xmas); if (NY) { run('countdown', countdown); run('led', ledSign); }
 })();
