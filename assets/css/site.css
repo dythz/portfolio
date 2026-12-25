@@ -1128,9 +1128,9 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .gar i svg{display:block;position:relative;width:24px;height:24px;filter:drop-shadow(0 3px 4px #141b4233)}
 .gar .yr b{display:grid;place-items:center;position:relative;width:26px;height:32px;margin-left:-1px;border-radius:7px;background:var(--gold);color:#141B42;font:extra-condensed 900 27px/1 var(--head);letter-spacing:0;box-shadow:inset 0 0 0 1px #fff8,0 4px 10px #141b4233}
 @keyframes swing{0%,100%{rotate:-6deg}50%{rotate:6deg}}
-@media(max-width:600px){.gar.on-nav{left:12px;right:12px}.gar i{scale:.82}[data-era=newyear] .insta .pin{padding-top:calc(var(--navh) + 60px)}[data-era=newyear]{scroll-padding-top:118px}}
+@media(max-width:600px){.gar.on-nav{left:12px;right:12px}.gar i{scale:.82}[data-era=newyear] .insta .pin{padding-top:calc(var(--navh) + 60px);min-height:min(calc(100svh + 30px),950px)}[data-era=newyear]{scroll-padding-top:118px}}
 @media(prefers-reduced-motion:reduce){.gar i{animation:none}}
 
-/* the work comes right after the opening: a short intro, and the section rises while the card fades (no empty screen) */
+/* the Instagram carousel comes right after the opening: a short intro, and the carousel rises while the card fades (no empty screen) */
 .intro{height:160vh;height:160svh}
-#portfolio{margin-top:-80vh;margin-top:-80svh}
+#instagram{margin-top:-95vh;margin-top:-95svh}

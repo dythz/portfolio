@@ -145,7 +145,7 @@ window.SITE = {
     title: 'Eduardo Chaves',
     facts: ['19 years old', 'São Paulo, Brazil', '3 years in VFX', '200+ projects', 'Brazil · US · China', 'Delivered in 1–4 days'],
     skills: ['3D', 'Compositing', 'VFX', 'Motion'],
-    workedWith: ['BabyRu78', 'Topoppgen', 'Lil Timm', 'nomoreleann', 'IamUnTay', 'Baccendz Bo', 'Darichest', 'Choppfrm15th', 'lilkev', '1jbvisual', 'Bearish', 'frogeyevisuals', 'isonxtdoor', 'onlyupproductions'],
+    workedWith: [],
     text: [
       "I'm a VFX artist from São Paulo, working with artists and directors in Brazil, the US and China. In 3 years I've worked on more than 200 projects, adding the shots their budgets couldn't film. I work across 3D, compositing, VFX and motion, mostly in After Effects and Blender.",
       "Lately I've brought Higgsfield into my workflow, so I can move faster without cutting corners.",
