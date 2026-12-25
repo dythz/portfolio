@@ -5,6 +5,9 @@
   The `projects` list further down only lends stand-in covers; the site reads meus-projetos.js.
 */
 window.SITE = {
+  // the site's theme: 'newyear' or 'christmas'
+  era: 'newyear',
+
   // fixed texts around the page (the editor lists them all)
   texts: {
     navWork: 'Portfolio', navPricing: 'Pricing', navAbout: 'About',

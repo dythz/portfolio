@@ -6,6 +6,13 @@ const LOCALHOST = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname), 
 if (LOCALHOST && EMBED) { try { const L = JSON.parse(localStorage.getItem('dythz-live') || 'null'); if (L && L.site && typeof L.projetos === 'string') { window.SITE = L.site; window.PROJETOS = L.projetos; } } catch (e) { } }
 if (LOCALHOST && !EMBED) addEventListener('storage', e => { if (e.key === 'dythz-saved') location.reload(); });
 const S = window.SITE;
+/* the site's era: 'newyear' or 'christmas' (SITE.era in content.js). Colors are in site.css, under [data-era] */
+const NY = S.era === 'newyear';
+document.documentElement.dataset.era = NY ? 'newyear' : 'christmas';
+if (NY) { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = '#10163A'; }
+const GOLD = ['#F6DC96', '#E3B95B', '#C8922E', '#FFF6DC', '#AEBBFF'];
+// one piece of falling confetti: a small paper that turns as it falls
+const paper = (ctx, x, y, r, turn, spin, col, a) => { ctx.save(); ctx.translate(x, y); ctx.rotate(spin); ctx.scale(1, Math.cos(turn)); ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(-r, -r * 1.7, r * 2, r * 3.4); ctx.restore(); };
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BOOT = { open: null }; // time the opening shutter split; null while the counter runs
 const $ = (s, r = document) => r.querySelector(s);
@@ -110,6 +117,7 @@ function snow(host, n = 80, white = false) {
     const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h);
     for (const f of fl) {
       if (!RM) { f.y += f.v * dt * (f.r / 1.5); if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } }
+      if (NY) { paper(ctx, f.x * w + Math.sin(t * .6 + f.p) * 16, f.y * h, .8 + f.r * .75, t * (1 + f.r * .5) + f.p, f.p + t * .3, GOLD[Math.floor(f.p * 9) % 5], .8); continue; }
       ctx.fillStyle = white ? `rgba(255,255,255,${.55 + f.r / 5})` : f.c ? `rgba(188,71,73,${.2 + f.r / 6})` : `rgba(106,153,78,${.22 + f.r / 6})`;
       ctx.beginPath(); ctx.arc(f.x * w + Math.sin(t * .6 + f.p) * 12, f.y * h, f.r, 0, 7); ctx.fill();
     }
@@ -205,7 +213,7 @@ function ribbon() {
   const r = $('.ribbon'), id = nid('wave');
   const txt = esc(S.ribbon.toUpperCase());
   // tall viewBox so the wave peaks never cut the letters; long path + many repeats so there is no gap on the right
-  r.innerHTML = `<svg viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid slice" aria-label="${esc(S.ribbon)}"><defs><path id="${id}" d="M-500 150 C-300 80 -100 220 100 150 S500 80 700 150 S1100 220 1300 150 S1700 80 1900 150"/></defs><use href="#${id}" fill="none" stroke="#38664133" stroke-width="1"/><text dy="14"><textPath href="#${id}" class="tpx">${txt.repeat(8)}</textPath></text></svg>`;
+  r.innerHTML = `<svg viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid slice" aria-label="${esc(S.ribbon)}"><defs><path id="${id}" d="M-500 150 C-300 80 -100 220 100 150 S500 80 700 150 S1100 220 1300 150 S1700 80 1900 150"/></defs><use href="#${id}" fill="none" stroke="${NY ? '#24306E33' : '#38664133'}" stroke-width="1"/><text dy="14"><textPath href="#${id}" class="tpx">${txt.repeat(8)}</textPath></text></svg>`;
   const tp = $('.tpx', r); let L = 0;
   watch(r);
   loop(r, t => { if (!L) { try { L = $('text', r).getComputedTextLength() / 8; } catch (e) { L = 900; } } if (!RM) tp.setAttribute('startOffset', -((t * 60) % (L || 900))); });
@@ -221,7 +229,7 @@ function intro() {
   // white logo on green; a pine copy fades in on top as it flies into the light nav
   // back to front: opacity/blur during the opening flatten the 3D, and then layers paint in source order
   let layers = '';
-  for (let i = 12; i >= 1; i--) layers += `<div class="lay ex" style="transform:translateZ(${-i * 2.4}px);color:${i > 9 ? '#1E3524' : i > 4 ? '#386641' : '#A7C957'}">${logo()}</div>`;
+  for (let i = 12; i >= 1; i--) layers += `<div class="lay ex" style="transform:translateZ(${-i * 2.4}px);color:${NY ? (i > 9 ? '#5E3F0C' : i > 4 ? '#A8741D' : '#F0C869') : i > 9 ? '#1E3524' : i > 4 ? '#386641' : '#A7C957'}">${logo()}</div>`;
   layers += `<div class="lay" style="color:#fff">${logo()}</div><div class="lay ink" style="color:var(--pine);opacity:0;transform:translateZ(.5px)">${logo()}</div>`;
   lg.innerHTML = layers; document.body.append(lg);
   const ink = $('.ink', lg), ex = $$('.ex', lg);
@@ -500,12 +508,12 @@ document.addEventListener('click', e => {
 function pricing() {
   const sec = $('#pricing'), P = S.pricing;
   if (!sec) return;
-  const pos = [[-10, -20], [40, 10], [0, 40], [50, -30]], cols = ['#6A994E99', '#A7C957aa', '#38664166', '#e9dfc4'];
+  const pos = [[-10, -20], [40, 10], [0, 40], [50, -30]], cols = NY ? ['#8E9BE899', '#F0CE83aa', '#24306E44', '#F3E6C8'] : ['#6A994E99', '#A7C957aa', '#38664166', '#e9dfc4'];
   $('.aurora').innerHTML = cols.map((c, i) => `<i style="left:${pos[i][0]}%;top:${pos[i][1]}%;background:radial-gradient(circle,${c} 0,transparent 65%)"></i>`).join('');
   // rising ink, word by word
   const ink = $('.ink', sec), LINE = 'Book your shot', fid = nid('f'), mid = nid('m'), size = 190, H = 200, y = 172;
   const t = fill => `<text x="0" y="${y}" font-size="${size}" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="${fill}">${esc(LINE.toUpperCase())}</text>`;
-  ink.innerHTML = `<svg viewBox="0 0 1000 ${H}" role="img" aria-label="${LINE}"><defs><filter id="${fid}" x="-20%" y="-50%" width="140%" height="200%"><feTurbulence type="fractalNoise" baseFrequency=".015 .06" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="40"/></filter></defs><mask id="${mid}"><rect class="lvl" x="-60" y="${y + 40}" width="1120" height="${H + 300}" fill="#fff" filter="url(#${fid})"/></mask>${t('#1e35241f')}<g mask="url(#${mid})">${t('#386641')}</g></svg>`;
+  ink.innerHTML = `<svg viewBox="0 0 1000 ${H}" role="img" aria-label="${LINE}"><defs><filter id="${fid}" x="-20%" y="-50%" width="140%" height="200%"><feTurbulence type="fractalNoise" baseFrequency=".015 .06" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="40"/></filter></defs><mask id="${mid}"><rect class="lvl" x="-60" y="${y + 40}" width="1120" height="${H + 300}" fill="#fff" filter="url(#${fid})"/></mask>${t('#1e35241f')}<g mask="url(#${mid})">${t(NY ? '#24306E' : '#386641')}</g></svg>`;
   const lvl = $('.lvl', ink);
   if (RM) lvl.setAttribute('y', y - size - 70);
   watch(ink, () => tween(2200, p => lvl.setAttribute('y', lerp(y + 40, y - size - 70, eio(p)))));
@@ -978,12 +986,78 @@ function footer() {
 }
 
 
+/* ---------- New Year: pixel fireworks behind the logo. A click on the card launches one; midnight launches many ---------- */
+function fireworks(host) {
+  const COL = [['#FFF6DC', '#F6DC96', '#E3B95B'], ['#FFFFFF', '#F0CE83', '#C8922E'], ['#FFFFFF', '#AEBBFF', '#6F82E8'], ['#FFF6DC', '#F3B7A0', '#D9775F']];
+  let shots = [], next = 0, last = 0, W = 1, H = 1;
+  // x, y: where it opens (0 to 1); up: seconds climbing
+  const launch = (x, y, size = 1, up = .8) => { if (shots.length < 14) shots.push({ x, y, size, up, t0: last, c: COL[Math.floor(Math.random() * COL.length)], n: 22 + Math.floor(Math.random() * 10), a: Math.random() * 6, s: Array.from({ length: 34 }, () => .55 + Math.random() * .5) }); };
+  host.parentNode.addEventListener('click', e => { if (e.target.closest('a,button')) return; const b = host.getBoundingClientRect(); launch((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height, 1, .35); });
+  addEventListener('newyear', () => { for (let i = 0; i < 12; i++) setTimeout(() => launch(.1 + Math.random() * .8, .12 + Math.random() * .5, 1.2), i * 320); });
+  return (ctx, w, h, t, cs) => {
+    W = w; H = h; last = t;
+    if (BOOT.open !== null && t > next) {
+      // mostly in the sky and at the sides, so the logo stays clear
+      const side = Math.random() < .5, x = side ? .06 + Math.random() * .24 : .7 + Math.random() * .24;
+      launch(W < 600 ? .15 + Math.random() * .7 : x, W < 600 ? .17 + Math.random() * .14 : .16 + Math.random() * .36, .75 + Math.random() * .45);
+      next = t + (W < 600 ? 1.3 : .95) + Math.random() * .9;
+    }
+    const dot = (x, y, col, a) => { if (a <= .02) return; ctx.globalAlpha = Math.min(1, a); ctx.fillStyle = col; ctx.fillRect(Math.floor(x / cs) * cs + .5, Math.floor(y / cs) * cs + .5, cs - 1, cs - 1); };
+    shots = shots.filter(s => t - s.t0 < s.up + 2.3);
+    for (const s of shots) {
+      const age = t - s.t0, X = s.x * w, Y = s.y * h;
+      if (age < s.up) {
+        const k = 1 - Math.pow(1 - age / s.up, 2), y = lerp(h, Y, k);
+        for (let i = 0; i < 6; i++) dot(X, y + i * cs, s.c[Math.min(2, i >> 1)], .9 - i * .15);
+        continue;
+      }
+      const b = age - s.up, R = Math.min(w * (w < 600 ? .46 : .34), h * .27) * s.size;
+      if (b < .14) { const g = ctx.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, '#FFF6DC'); g.addColorStop(1, '#FFF6DC00'); ctx.globalAlpha = .4 * (1 - b / .14); ctx.fillStyle = g; ctx.fillRect(X - R, Y - R, R * 2, R * 2); }
+      for (let i = 0; i < s.n; i++) {
+        const an = s.a + i / s.n * Math.PI * 2, sp = s.s[i];
+        for (let k = 0; k < 6; k++) {
+          const q = b - k * .055; if (q < 0) break;
+          const d = R * sp * (1 - Math.exp(-3.1 * q)), fall = 26 * q * q;
+          const tw = b > 1.1 ? .55 + .45 * Math.sin(t * 26 + i * 2.3) : 1;
+          dot(X + Math.cos(an) * d, Y + Math.sin(an) * d + fall, s.c[Math.min(2, k >> 1)], (1 - k * .16) * clamp(1 - (b - .7) / 1.5, 0, 1) * tw);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  };
+}
+
+/* ---------- New Year: countdown on the visitor's own clock. In January it just says Happy New Year ---------- */
+function countdown() {
+  const p2 = n => String(n).padStart(2, '0');
+  const now = new Date(), jan = now.getMonth() === 0, year = now.getFullYear() + (jan ? 0 : 1), goal = new Date(year, 0, 1).getTime();
+  const chip = document.createElement('span'); chip.className = 'nyc'; $('.hud .tl').append(chip);
+  const big = document.createElement('div'); big.className = 'nybig'; const lg = $('.foot .logo'); lg.parentNode.insertBefore(big, lg);
+  const done = () => {
+    chip.innerHTML = `<b>HAPPY ${year}</b>`; big.innerHTML = `<p>Happy New Year</p><strong>${year}</strong>`;
+  };
+  if (jan) return done();
+  const U = ['days', 'hours', 'min', 'sec'];
+  chip.innerHTML = `${year} IN <b></b>`;
+  big.innerHTML = `<p>${year} starts in</p><div class="nyr" role="timer" aria-live="off">${U.map(u => `<span><b></b><small>${u}</small></span>`).join('')}</div>`;
+  const cb = $('b', chip), bs = $$('.nyr b', big);
+  const tick = () => {
+    const l = Math.ceil((goal - Date.now()) / 1000);
+    if (l <= 0) { done(); dispatchEvent(new Event('newyear')); return; }
+    const v = [Math.floor(l / 86400), Math.floor(l / 3600) % 24, Math.floor(l / 60) % 60, l % 60].map(p2);
+    cb.textContent = `${v[0]}D ${v[1]}:${v[2]}:${v[3]}`; bs.forEach((b, i) => { b.textContent = v[i]; });
+    setTimeout(tick, 1000 - Date.now() % 1000 + 5);
+  };
+  tick();
+}
+
 /* ---------- hero card: pixel field (craft.wild.as idea), denser at the edges, brighter under the pointer ---------- */
 function pixels(host) {
   const s = canvasIn(host, 'px'); if (!s.ctx) return;
   let mx = -1e4, my = -1e4;
   addEventListener('pointermove', e => { const r = s.c.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; }, { passive: true });
-  const pal = ['#2b4a33', '#386641', '#6A994E', '#A7C957', '#F2E8CF', '#BC4749'];
+  const pal = NY ? ['#1B2454', '#27337A', '#4152A8', '#C8922E', '#E3B95B', '#F6DC96'] : ['#2b4a33', '#386641', '#6A994E', '#A7C957', '#F2E8CF', '#BC4749'];
+  const sky = NY && !RM ? fireworks(host) : null;
   watch(host);
   loop(host, t => {
     const { ctx, w, h } = s; ctx.clearRect(0, 0, w, h);
@@ -1002,6 +1076,7 @@ function pixels(host) {
         ctx.fillRect(ii * cs + 1, jj * cs + 1, cs - 2, cs - 2);
       }
     }
+    if (sky) sky(ctx, w, h, t, w < 600 ? 7.5 : 10);
   });
 }
 
@@ -1166,7 +1241,7 @@ function manifesto() {
   loop(sec, t => {
     const { ctx, w, h: hh } = s; ctx.clearRect(0, 0, w, hh);
     const g = w < 600 ? 11 : 15, T = RM ? 0 : t;
-    ctx.fillStyle = '#6A994E';
+    ctx.fillStyle = NY ? '#C8922E' : '#6A994E';
     for (let y = g / 2; y < hh; y += g) for (let x = g / 2; x < w; x += g) {
       // a soft figure on the right, like a halftone print of a performer
       const fx = (x - w * .74) / (w * .2), fy = (y - hh * .42) / (hh * .3);
@@ -1219,7 +1294,7 @@ function risingInk() {
 function inkOn(h, ready) {
   const L = $$('.rc', h); if (!L.length) return;
   const n = L.length, cur = new Float32Array(n), pop = new Float32Array(n);
-  const ex = L.map(l => { const c = getComputedStyle(l).color; return /\(\s*(\d+)/.exec(c) && +/\(\s*(\d+)/.exec(c)[1] > 120 ? ['#8e3436', '#4a1617'] : ['#2f5a40', '#0e1712']; });
+  const ex = L.map(l => { const c = getComputedStyle(l).color; return /\(\s*(\d+)/.exec(c) && +/\(\s*(\d+)/.exec(c)[1] > 120 ? (NY ? ['#C8922E', '#5E3F0C'] : ['#8e3436', '#4a1617']) : NY ? ['#C8922E', '#5E3F0C'] : ['#2f5a40', '#0e1712']; });
   let mx = null, my = null, wave = -1, raf = 0, near = false;
   const cx = () => L.map(l => { const r = l.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: Math.max(r.width, r.height * .38), hh: r.height }; });
   let C = cx();
@@ -1293,10 +1368,29 @@ run('boot', boot); run('grid', grid); run('workReveal', workReveal); run('rising
 run('pricing', pricing); run('about', about);
 run('footer', footer); run('project', projectDialog); run('fit', fits); run('roll', rollText); run('cursor', cursor);
 
-/* ---------- christmas: string lights, light snow over the page, candy-cane ring, holiday line ---------- */
+/* ---------- New Year garland: 2027 in the middle, with glasses, clocks near midnight, mirror balls and stars swinging from the string ---------- */
+function garland(cls) {
+  const ART = {
+    glass: '<path d="M7.6 2h8.8l-.9 9.2a3.5 3.5 0 0 1-7 0z" fill="#FFF6DC" stroke="#8F5F12"/><path d="M8 6.2h8l-.5 5a3.5 3.5 0 0 1-7 0z" fill="#E3B95B"/><path d="M12 14.8V21M8.6 21.6h6.8" stroke="#8F5F12" fill="none"/><circle cx="10.8" cy="9.6" r=".7" fill="#fff"/><circle cx="13" cy="8" r=".7" fill="#fff"/><circle cx="12.4" cy="11.4" r=".6" fill="#fff"/>',
+    clock: '<circle cx="12" cy="12" r="9.4" fill="#FFF6DC" stroke="#C8922E" stroke-width="2.4"/><path d="M12 12V5.4M12 12L9.5 7.4" stroke="#141B42" stroke-width="1.9" fill="none"/><circle cx="12" cy="12" r="1.3" fill="#141B42"/>',
+    ball: '<circle cx="12" cy="12" r="9.6" fill="#AEBBFF" stroke="#5666B8"/><path d="M3.2 8.4h17.6M2.4 12h19.2M3.2 15.6h17.6M12 2.4v19.2M12 2.4c-6 5-6 14.200 0 19.200M12 2.400c6 5 6 14.200 0 19.200" stroke="#5666B8" stroke-width=".8" fill="none"/><path d="M7.600 8.400h2.500V12H7.200zM13.800 12h2.800l-.5 3.600h-2.500z" fill="#fff"/>',
+    star: '<path d="M12 1.800l2.900 6.500 7 .7-5.300 4.700 1.600 6.900L12 17l-6.200 3.600 1.600-6.900L2.100 9l7-.7z" fill="#E9C46F" stroke="#A8741D"/>'
+  };
+  const YEAR = String(new Date().getFullYear() + (new Date().getMonth() === 0 ? 0 : 1)), small = innerWidth < 600, seg = small ? 10 : 20, w = 1000 / seg, mid = seg / 2 - 2;
+  const order = small ? ['star', 'glass', 'clock', '', '', '', '', 'ball', 'glass', 'star'] : ['star', 'glass', 'ball', 'clock', 'star', 'glass', 'ball', 'star', '', '', '', '', 'star', 'clock', 'glass', 'star', 'ball', 'clock', 'glass', 'star'];
+  let d = 'M0 6'; for (let k = 0; k < seg; k++) d += ` Q${(k + .5) * w} 20 ${(k + 1) * w} 6`;
+  const hung = order.map((o, k) => {
+    const n = k - mid, y = !o;
+    return `<i class="${y ? 'yr' : o}" style="left:${((k + .5) / seg * 100).toFixed(2)}%;--l:${y ? 5 : [6, 13, 8, 11][k % 4]}px;--d:${(-(k * .73) % 3.4).toFixed(2)}s">${y ? `<b>${YEAR[n]}</b>` : `<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">${ART[o]}</svg>`}</i>`;
+  }).join('');
+  return `<div class="gar ${cls}" aria-hidden="true"><svg class="str" viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="${d}"/></svg>${hung}</div>`;
+}
+
+/* ---------- the era's decorations: string lights, light snow (or confetti) over the page, holiday line ---------- */
 function xmas() {
-  const COLS = ['#BC4749', '#F2C14E', '#A7C957', '#F2E8CF', '#4FA3D9'];
+  const COLS = NY ? ['#E3B95B', '#FFF1C9', '#F0CE83', '#C8922E', '#AEBBFF'] : ['#BC4749', '#F2C14E', '#A7C957', '#F2E8CF', '#4FA3D9'];
   const lights = (cls = '') => {
+    if (NY) return garland(cls);
     const seg = 20, w = 1000 / seg; let d = 'M0 6';
     for (let k = 0; k < seg; k++) d += ` Q${(k + .5) * w} 28 ${(k + 1) * w} 6`;
     const bulbs = Array.from({ length: seg }, (_, k) => `<i style="left:${((k + .5) / seg * 100).toFixed(2)}%;--c:${COLS[k % COLS.length]};--d:${(-(k * 0.37) % 2.4).toFixed(2)}s"></i>`).join('');
@@ -1304,13 +1398,13 @@ function xmas() {
   };
   const pr = $('#pricing'), ft = $('.foot');
   const nv = $('.nav'); if (nv) nv.insertAdjacentHTML('beforeend', lights('on-nav'));
-  if (ft) ft.insertAdjacentHTML('afterbegin', lights('on-dark'));
-  const yr = $('#year'); if (yr && yr.parentNode) yr.parentNode.insertAdjacentHTML('beforeend', ' <span class="hol">· Merry Christmas & happy holidays</span>');
+  if (ft && !NY) ft.insertAdjacentHTML('afterbegin', lights('on-dark'));
+  const yr = $('#year'); if (yr && yr.parentNode) yr.parentNode.insertAdjacentHTML('beforeend', ` <span class="hol">· ${NY ? 'Happy New Year' : 'Merry Christmas & happy holidays'}</span>`);
   // a light snowfall over the whole page (off with reduced motion)
   if (RM) return;
   const cv = document.createElement('canvas'); cv.className = 'xsnow'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
   const ctx = cv.getContext('2d'); let W = 0, H = 0, flakes = [];
-  const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; const n = W < 600 ? 34 : 70; flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.4, v: 18 + Math.random() * 38, s: Math.random() * 6, a: .35 + Math.random() * .5 })); };
+  const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; const n = (W < 600 ? 34 : 70) * (NY ? .55 : 1) | 0; flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.4, v: 18 + Math.random() * 38, s: Math.random() * 6, a: .35 + Math.random() * .5 })); };
   size(); addEventListener('resize', size);
   let last = performance.now();
   const f = t => {
@@ -1320,6 +1414,7 @@ function xmas() {
       for (const p of flakes) {
         p.y += p.v * dt; p.x += Math.sin(t / 1600 + p.s) * 12 * dt;
         if (p.y > H + 6) { p.y = -6; p.x = Math.random() * W; }
+        if (NY) { paper(ctx, p.x, p.y, p.r * .8 + .6, t / 700 + p.s, p.s + t / 2600, GOLD[Math.floor(p.s * 9) % 3], p.a); continue; }
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7);
         ctx.fillStyle = `rgba(255,255,255,${p.a})`; ctx.fill();
         ctx.lineWidth = .7; ctx.strokeStyle = `rgba(56,102,65,${p.a * .35})`; ctx.stroke();
@@ -1329,5 +1424,5 @@ function xmas() {
   };
   requestAnimationFrame(f);
 }
-run('xmas', xmas);
+run('xmas', xmas); if (NY) run('countdown', countdown);
 })();

@@ -1079,3 +1079,54 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .proj .side .share{cursor:pointer;color:var(--text);justify-content:space-between}
 .proj .side .share i::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1'/%3E%3C/svg%3E") center/contain no-repeat;background:currentColor}
 .proj .side .share.ok{border-color:#386641;color:#386641}
+
+/* ---------- New Year era: midnight blue and champagne gold (SITE.era = 'newyear' in content.js) ---------- */
+:root[data-era=newyear]{
+  --text:#11152B;
+  --pine:#141B42;      /* midnight */
+  --hunter:#24306E;    /* royal blue */
+  --sage:#C8922E;      /* old gold: dots, lines */
+  --yellow:#E9C46F;    /* champagne gold: accents */
+  --cream:#F7EDD6;
+  --brick:#8F5F12;     /* bronze: accent text and "With VFX" on white */
+  --ink:#0C1029;
+  --deep:#0F1536;
+  --tint:#F6F5FA;
+  --line:#11152b1f;
+  --soft:#11152bb0;
+  --gold:linear-gradient(135deg,#F9E6B0,#E3B95B 55%,#C8922E);
+  --night:#2F3C8C 0,#1A2358 40%,#0A0E26 100%;
+}
+[data-era=newyear] .intro .green{background:radial-gradient(ellipse at 50% 48%,var(--night))}
+[data-era=newyear] .foot{background:radial-gradient(ellipse at 50% 0%,var(--night))}
+[data-era=newyear] .about .photo{background:linear-gradient(160deg,#24306E,#0A0E26)}
+[data-era=newyear] .hud .tl>span{background:#0a0e2699}
+[data-era=newyear] :is(.cta.red,.cta i,.ig,.pl .big,.endscr .row a:first-child){background:var(--gold);color:#11152B}
+[data-era=newyear] .cta.red i{background:#11152b1f;color:#11152B}
+[data-era=newyear] .hud .rec i{background:#FF5A4F}
+[data-era=newyear] .tier.mid{box-shadow:0 24px 60px #141b4255}
+[data-era=newyear] .tier.mid::before{background:var(--gold)}
+[data-era=newyear] .dmsheet .dmcard{background:linear-gradient(#fff,#fff) padding-box,var(--gold) border-box}
+[data-era=newyear] .foot .hol{color:var(--yellow)}
+.hud .tl{flex-wrap:wrap}
+[data-era=newyear] .hud .tl{gap:8px}
+.nybig{margin:clamp(56px,8vw,90px) auto 0;color:var(--cream)}
+.nybig p{margin:0 0 14px;font:500 16px var(--ui)}
+.nybig strong{display:block;font:extra-condensed 800 clamp(90px,16vw,200px)/.85 var(--head);color:var(--yellow)}
+.nyr{display:flex;justify-content:center;gap:clamp(14px,3vw,38px)}
+.nyr span{display:grid;gap:8px;min-width:clamp(58px,9vw,120px)}
+.nyr b{font:extra-condensed 800 clamp(60px,9vw,124px)/.85 var(--head);font-variant-numeric:tabular-nums;color:var(--yellow)}
+.foot .nyr small{font:500 13px var(--ui);color:#f7edd6c0}
+.nybig+.logo{margin-top:clamp(50px,7vw,80px)}
+/* the New Year garland under the nav */
+.gar{position:absolute;left:0;right:0;top:0;height:46px;pointer-events:none;z-index:6}
+.gar.on-nav{top:calc(100% - 7px);left:26px;right:26px;z-index:-1}
+.gar .str{position:absolute;left:0;top:0;width:100%;height:40px;overflow:visible}
+.gar .str path{fill:none;stroke:#C8922E;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.gar i{position:absolute;top:12px;width:24px;margin-left:-12px;padding-top:var(--l);transform-origin:50% 0;animation:swing 3.4s ease-in-out infinite;animation-delay:var(--d);font-style:normal}
+.gar i::before{content:"";position:absolute;left:50%;top:0;width:1px;height:calc(var(--l) + 2px);background:#C8922E}
+.gar i svg{display:block;position:relative;width:24px;height:24px;filter:drop-shadow(0 3px 4px #141b4233)}
+.gar .yr b{display:grid;place-items:center;position:relative;width:26px;height:32px;margin-left:-1px;border-radius:7px;background:var(--gold);color:#141B42;font:extra-condensed 900 27px/1 var(--head);letter-spacing:0;box-shadow:inset 0 0 0 1px #fff8,0 4px 10px #141b4233}
+@keyframes swing{0%,100%{rotate:-6deg}50%{rotate:6deg}}
+@media(max-width:600px){.gar.on-nav{left:12px;right:12px}.gar i{scale:.82}[data-era=newyear] .insta .pin{padding-top:calc(var(--navh) + 60px)}[data-era=newyear]{scroll-padding-top:118px}}
+@media(prefers-reduced-motion:reduce){.gar i{animation:none}}
