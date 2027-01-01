@@ -46,7 +46,7 @@ video 1080p: https://www.dropbox.com/scl/fi/tjz8ifdrdx1sf0wykn22s/rod-dron-1080p
 video 720p: https://www.dropbox.com/scl/fi/lzc80hudgra4eve62d44i/rod-dron-720p.mp4?rlkey=t9z9w0du2tdjhl8mfppwyr43t&st=9d2z6l5e&dl=0
 no vfx: 
 cover: assets/uploads/dron-capa-mydeeh94.jpg
-post: 
+post: https://www.instagram.com/p/Dhqt9m9mTH3/
 
 [About the project]
 DRON: a project with director Exotics for La R.O.D. His main inspiration was the look of GTA 6, so I built 3D HUDs to make it feel like real gameplay and used Gaussian Splatting on some of the scenes.
