@@ -41,9 +41,9 @@ title: DRON
 artist: La R.O.D
 year: 2027
 type: VFX · Compositing · Tracking · 3D · AI Compositing · Motion Graphics
-video 4K: https://www.dropbox.com/scl/fi/gdycv71pl6gcglj7r97ks/ROD-DRON-RENDER_V3.mp4?rlkey=dqqkp8oyi9veylxw7ismmaov8&st=ckop2996&dl=0
-video 1080p: https://www.dropbox.com/scl/fi/5ug5hw6gxf88xqxypn8td/rod-dron-1080p.mp4?rlkey=sk579gtt3om8jkmy3kz2avl38&st=at5fn6ce&dl=0
-video 720p: https://www.dropbox.com/scl/fi/ixlv7vanitij9misr6co6/rod-dron-720p.mp4?rlkey=9cedpyw8eblt7t9bty9pkvc7l&st=5zt6y6ey&dl=0
+video 4K: https://www.dropbox.com/scl/fi/psk5usc9rcztfoa9l4zy2/ROD-DRON-RENDER_FINAL.mp4?rlkey=8k3hiu7tvw1jtki4jmvko8y77&st=ma25aihl&dl=0
+video 1080p: https://www.dropbox.com/scl/fi/tjz8ifdrdx1sf0wykn22s/rod-dron-1080p.mp4?rlkey=h9oxx8x5p923twaqt9f8ig6og&st=rnigc6bd&dl=0
+video 720p: https://www.dropbox.com/scl/fi/lzc80hudgra4eve62d44i/rod-dron-720p.mp4?rlkey=t9z9w0du2tdjhl8mfppwyr43t&st=9d2z6l5e&dl=0
 no vfx: 
 cover: assets/uploads/dron-capa-mydeeh94.jpg
 post: 
