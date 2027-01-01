@@ -53,6 +53,28 @@ DRON: a project with director Exotics for La R.O.D. His main inspiration was the
 
 This one pushed me from start to finish, and I loved every part of it. Big thanks to Exotics for bringing me in.
 
+[No VFX / With VFX]
+no vfx: assets/uploads/dron-antes-mydgss3z.jpg
+with vfx: assets/uploads/dron-depois-mydgsu4y.jpg
+
+[No VFX / With VFX]
+no vfx: assets/uploads/dron-antes-mydgszlf.jpg
+with vfx: assets/uploads/dron-depois-mydgt1wc.jpg
+
+[No VFX / With VFX]
+no vfx: assets/uploads/dron-antes-mydgt628.jpg
+with vfx: assets/uploads/dron-depois-mydgt8af.jpg
+
+[Image]
+file: assets/uploads/dron-img-mydgxapf.gif
+size: full
+
+[Frames]
+file: assets/uploads/dron-img-mydgxif7.jpg
+file: assets/uploads/dron-img-mydgxm1v.jpg
+file: assets/uploads/dron-img-mydgxotr.jpg
+cols: 3
+
 
 === memorized
 title: Memorized
