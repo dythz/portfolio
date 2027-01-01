@@ -872,6 +872,8 @@ function blocksHTML(p, ba) {
       const text = words || b.type === 'compare' ? `<div class="xt"><span class="xn">${num}</span>${kick}${b.caption ? `<p class="xlead">${esc(b.caption)}</p>` : ''}${steps}</div>` : '';
       return `<section class="xb xrow side-${side}${b.type === 'image' ? ' sz-' + (b.size || 'full') : ''}${b.type === 'compare' ? ' iscmp' : ''}"><div class="xm">${media}</div>${text}</section>`;
     }
+    // 2 to 6 frames: a wide gallery that leaves the column; one frame is open, the others wait as strips (frameStage)
+    if (b.type === 'frames' && b.files.length > 1 && b.files.length < 7) return `<figure class="xb xstage" style="--n:${b.files.length}"><div class="fs">${b.files.map((f, j) => `<button type="button" class="fp${j ? '' : ' on'}" aria-pressed="${!j}" aria-label="${esc(`${p.title}, frame ${j + 1}`)}">${pic(f, '')}<span>${String(j + 1).padStart(2, '0')}</span></button>`).join('')}</div>${b.caption ? `<figcaption class="xcap">${esc(b.caption)}</figcaption>` : ''}</figure>`;
     if (b.type === 'frames') return `<figure class="xb xfr c${b.cols || 3}"><div class="g">${b.files.map((f, j) => pic(f, `${p.title}, frame ${j + 1}`)).join('')}</div>${b.caption ? `<figcaption class="xcap">${esc(b.caption)}</figcaption>` : ''}</figure>`;
     if (b.type === 'imgtext') return `<div class="xb xit side-${b.side === 'right' ? 'right' : 'left'}">${b.src ? `<figure>${pic(b.src, b.title || p.title)}</figure>` : ''}<div class="t story">${b.title ? `<h3>${esc(b.title)}</h3>` : ''}<div class="xbody">${paras(b.body)}</div></div></div>`;
     if (b.type === 'video') return `<div class="xb xvid"><div class="player" data-xsrc="${esc(b.src)}" data-xcap="${esc(b.caption || '')}"></div>${cap}</div>`;
@@ -894,6 +896,10 @@ function wireBlocks(box, dlg) {
   };
   if (RM || !('IntersectionObserver' in window)) X.forEach(enter);
   else { blockIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { enter(e.target); blockIO.unobserve(e.target); } }), { root: dlg, threshold: .18 }); X.forEach(x => blockIO.observe(x)); }
+  $$('.xstage', box).forEach(st => {
+    const P = $$('.fp', st), open = x => P.forEach(o => { o.classList.toggle('on', o === x); o.setAttribute('aria-pressed', o === x); });
+    P.forEach(x => { x.addEventListener('click', () => open(x)); x.addEventListener('focus', () => open(x)); x.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') open(x); }); });
+  });
   $$('.xrow', box).forEach(row => {
     const hot = (k, on) => $$(`[data-a="${k}"]`, row).forEach(x => x.classList.toggle('hot', on));
     $$('[data-a]', row).forEach(x => {

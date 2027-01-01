@@ -816,6 +816,19 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .proj .xfr.c2{--c:2}.proj .xfr.c3{--c:3}.proj .xfr.c4{--c:4}
 @media(max-width:700px){.proj .xfr.c3,.proj .xfr.c4{--c:2}}
 .proj .xfr img,.proj .xfr video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#14201a10}
+/* frames as a wide gallery: wider than the text column, the open frame is a full 16:9 and the closed ones are strips */
+.proj .xstage{--w:min(92vw,1500px);--s:calc(var(--w)*.085);--gap:10px;width:var(--w);margin:clamp(20px,4vw,56px) 0 clamp(20px,4vw,56px) calc(50% - var(--w)/2)}
+.proj .xstage .fs{display:flex;gap:var(--gap);height:calc((var(--w) - (var(--n) - 1)*(var(--s) + var(--gap)))*.5625)}
+.proj .xstage .fp{position:relative;flex:0 0 var(--s);min-width:0;height:100%;padding:0;border:0;border-radius:var(--r);overflow:hidden;background:#0b0f12;cursor:pointer;transition:flex-basis .7s cubic-bezier(.22,1,.36,1)}
+.proj .xstage .fp.on{flex-basis:calc(var(--w) - (var(--n) - 1)*(var(--s) + var(--gap)));cursor:default}
+.proj .xstage .fp img,.proj .xstage .fp video{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.6);transition:filter .5s}
+.proj .xstage .fp.on img,.proj .xstage .fp.on video,.proj .xstage .fp:hover img{filter:none}
+.proj .xstage .fp span{position:absolute;left:0;right:0;bottom:18px;text-align:center;font:700 15px var(--ui);color:#fff;text-shadow:0 1px 8px #000a;transition:opacity .3s}
+.proj .xstage .fp.on span{opacity:0}
+.proj .xstage .fp:focus-visible{outline:3px solid var(--accent,#C8922E);outline-offset:3px}
+.proj .xstage .xcap{text-align:center}
+@media(max-width:700px){.proj .xstage .fs{flex-direction:column;height:auto}.proj .xstage .fp,.proj .xstage .fp.on{flex:none;width:100%;height:auto;aspect-ratio:16/9}.proj .xstage .fp img,.proj .xstage .fp video{filter:none}.proj .xstage .fp span{display:none}}
+@media(prefers-reduced-motion:reduce){.proj .xstage .fp,.proj .xstage .fp img{transition:none}}
 .proj .xit{display:grid;gap:28px;align-items:center}
 @media(min-width:760px){.proj .xit{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.proj .xit.side-right figure{order:2}}
 .proj .xit figure{margin:0}
