@@ -36,6 +36,22 @@
   =====================================================================
 */
 window.PROJETOS = `
+=== dron
+title: DRON
+artist: La R.O.D
+year: 2027
+type: VFX · Compositing · Tracking · 3D · AI Compositing · Motion Graphics
+video: 
+no vfx: 
+cover: assets/uploads/dron-capa-mydeeh94.jpg
+post: 
+
+[About the project]
+DRON: a project with director Exotics for La R.O.D. His main inspiration was the look of GTA 6, so I built 3D HUDs to make it feel like real gameplay and used Gaussian Splatting on some of the scenes.
+
+This one pushed me from start to finish, and I loved every part of it. Big thanks to Exotics for bringing me in.
+
+
 === memorized
 title: Memorized
 artist: BabyRu78 x Topoppgen
@@ -82,9 +98,6 @@ no vfx:
 cover: assets/ig/doa.jpg
 post: https://www.instagram.com/p/DginDeulR6l/
 
-[About the project]
-
-
 
 === no-hook
 title: No Hook
@@ -116,7 +129,7 @@ caption: A GIF showing the final result.
 title: HighHoe
 artist: nomoreleann
 year: 2026
-type: VFX ·  3D
+type: VFX · 3D
 video 4K: https://www.dropbox.com/scl/fi/4b747fzozccl4a8vuou36/NML_final_v2.mp4?rlkey=0i9pav6hyjfk090y6o3g2pkvk&dl=0
 video 1080p: https://www.dropbox.com/scl/fi/c93gqlzw4o4azgar33qe9/highhoe-1080p.mp4?rlkey=m2yf5s715of09rt0l1e4f3dxo&dl=0
 video 720p: https://www.dropbox.com/scl/fi/kz7oq0oen4l4qtjsxtdzh/highhoe-720p.mp4?rlkey=tgodl5hresfrkrffi7e15roi9&dl=0
@@ -156,7 +169,6 @@ Ducking Investigation: a 3-day project with director frogeyevisuals and two arti
 [Image]
 file: assets/projects/ducking-investigation/img1.gif
 size: full
-caption: 
 
 
 === top-dog
