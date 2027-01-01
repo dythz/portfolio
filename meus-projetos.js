@@ -56,24 +56,29 @@ This one pushed me from start to finish, and I loved every part of it. Big thank
 [No VFX / With VFX]
 no vfx: assets/uploads/dron-antes-mydgss3z.jpg
 with vfx: assets/uploads/dron-depois-mydgsu4y.jpg
+caption: The director asked me for a 3D title, so I built it in Blender. I matched the lighting to the scene and then refined it with Nano Banana Pro.
 
 [No VFX / With VFX]
 no vfx: assets/uploads/dron-antes-mydgszlf.jpg
 with vfx: assets/uploads/dron-depois-mydgt1wc.jpg
+caption: The director wanted GTA 6 references, so I did the research and built the 3D minimap and the HUDs down to the small details.
 
 [No VFX / With VFX]
 no vfx: assets/uploads/dron-antes-mydgt628.jpg
 with vfx: assets/uploads/dron-depois-mydgt8af.jpg
+caption: I used Blender and After Effects to make 3D weapon models that spin and swap, inspired by the way you switch guns in the GTA 6 store.
 
 [Image]
 file: assets/uploads/dron-img-mydgxapf.gif
 size: full
+caption: I made the explosion with Kling 4.0, tracked it into the shot and added glow and noise to make it more realistic. Then I added the HUDs and raised the wanted stars, as if he had caused the explosion.
 
 [Frames]
 file: assets/uploads/dron-img-mydgxif7.jpg
 file: assets/uploads/dron-img-mydgxm1v.jpg
 file: assets/uploads/dron-img-mydgxotr.jpg
 cols: 3
+caption: More frames from the video. It was a really creative project that I made together with the director, inspired by GTA 6.
 
 
 === memorized

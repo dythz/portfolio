@@ -826,7 +826,7 @@ html.booting:not(.ready) .intro .green canvas.px{opacity:0}
 .proj .xstage .fp span{position:absolute;left:0;right:0;bottom:18px;text-align:center;font:700 15px var(--ui);color:#fff;text-shadow:0 1px 8px #000a;transition:opacity .3s}
 .proj .xstage .fp.on span{opacity:0}
 .proj .xstage .fp:focus-visible{outline:3px solid var(--accent,#C8922E);outline-offset:3px}
-.proj .xstage .xcap{text-align:center}
+.proj .xstage .xcap{text-align:center;margin:18px auto 0;max-width:640px;font-size:18px;line-height:1.45;color:var(--text)}
 @media(max-width:700px){.proj .xstage .fs{flex-direction:column;height:auto}.proj .xstage .fp,.proj .xstage .fp.on{flex:none;width:100%;height:auto;aspect-ratio:16/9}.proj .xstage .fp img,.proj .xstage .fp video{filter:none}.proj .xstage .fp span{display:none}}
 @media(prefers-reduced-motion:reduce){.proj .xstage .fp,.proj .xstage .fp img{transition:none}}
 .proj .xit{display:grid;gap:28px;align-items:center}
